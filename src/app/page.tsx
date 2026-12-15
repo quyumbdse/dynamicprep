@@ -1,69 +1,119 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { AppLogo } from '@/components/AppLogo'
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 md:p-12">
+      {/* Top Navigation */}
+      <header className="max-w-6xl w-full mx-auto flex justify-between items-center">
+        <AppLogo size="md" />
+        <Link
+          href="/dashboard"
+          className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold text-slate-200 transition"
+        >
+          Owner Dashboard →
+        </Link>
+      </header>
+
+      {/* Hero Section & 4 Quick-Launch Cards */}
+      <main className="max-w-6xl w-full mx-auto my-12 space-y-10">
+        <div className="max-w-2xl space-y-4">
+          <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wide uppercase">
+            Built for Danish Kitchens 🇩🇰
+          </span>
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            Cut Kitchen Food Waste &amp; <span className="text-emerald-400">Optimize Daily Prep.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-slate-400 text-lg leading-relaxed">
+            Log food waste in 5 seconds, track costly ingredient expiry dates, and get smart prep targets to save thousands of DKK every month.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* 4 Main Screen Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* 1. Kitchen Waste Log */}
+          <Link
+            href="/kitchen/waste"
+            className="group p-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xl shadow-emerald-500/10 flex flex-col justify-between min-h-[190px]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-wider bg-slate-950/15 px-2.5 py-1 rounded-lg">
+                Chefs &amp; Line Cooks
+              </span>
+              <h2 className="text-xl font-extrabold mt-4">Kitchen Waste Log</h2>
+              <p className="text-slate-900/80 text-sm mt-1 font-medium">
+                Tap-friendly tablet mode to log waste in 5 seconds.
+              </p>
+            </div>
+            <span className="font-extrabold text-sm mt-6 group-hover:translate-x-1 transition-transform">
+              Open Kitchen Log →
+            </span>
+          </Link>
+
+          {/* 2. Expiry Radar & Dagens Ret */}
+          <Link
+            href="/kitchen/expiry"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-rose-500/40 hover:border-rose-400 transition flex flex-col justify-between min-h-[190px]"
           >
-            Documentation
-          </a>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">
+                FIFO &amp; Specials
+              </span>
+              <h2 className="text-xl font-bold mt-4 text-white">Expiry Radar</h2>
+              <p className="text-slate-400 text-sm mt-1">
+                Track costly expiry dates &amp; generate Dagens Ret specials.
+              </p>
+            </div>
+            <span className="font-bold text-sm text-rose-400 mt-6 group-hover:translate-x-1 transition-transform">
+              Open Expiry Radar →
+            </span>
+          </Link>
+
+          {/* 3. Owner Dashboard */}
+          <Link
+            href="/dashboard"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[190px]"
+          >
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">
+                Owners &amp; Head Chefs
+              </span>
+              <h2 className="text-xl font-bold mt-4 text-white">Smart Prep &amp; ROI</h2>
+              <p className="text-slate-400 text-sm mt-1">
+                Track DKK losses &amp; print tomorrow&apos;s adjusted prep sheet.
+              </p>
+            </div>
+            <span className="font-bold text-sm text-emerald-400 mt-6 group-hover:translate-x-1 transition-transform">
+              View Dashboard →
+            </span>
+          </Link>
+
+          {/* 4. Items & Costs */}
+          <Link
+            href="/dashboard/items"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[190px]"
+          >
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">
+                Kitchen Setup
+              </span>
+              <h2 className="text-xl font-bold mt-4 text-white">Items &amp; Costs</h2>
+              <p className="text-slate-400 text-sm mt-1">
+                Manage ingredients, DKK unit costs, and daily par levels.
+              </p>
+            </div>
+            <span className="font-bold text-sm text-slate-300 mt-6 group-hover:translate-x-1 transition-transform">
+              Manage Kitchen List →
+            </span>
+          </Link>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="max-w-6xl w-full mx-auto border-t border-slate-900 pt-6 flex flex-wrap justify-between items-center text-xs text-slate-500 gap-4">
+        <p>© {new Date().getFullYear()} DynamicPrep • Built in Copenhagen</p>
+        <p>Designed by Chefs &amp; Engineers to reduce Madspild</p>
+      </footer>
     </div>
-  );
+  )
 }
