@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
 import { DashboardAnalytics } from '@/components/DashboardAnalytics'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/lib/LanguageContext'
+
 
 type PrepItem = {
   id: string
@@ -36,6 +39,8 @@ const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
 export default function OwnerDashboardPage() {
   const supabase = createClient()
+  const { t } = useLanguage()
+
 
   const [logs, setLogs] = useState<WasteLog[]>([])
   const [allItems, setAllItems] = useState<PrepItem[]>([])
@@ -221,6 +226,7 @@ export default function OwnerDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 no-print">
+            <LanguageToggle />
             <button
               onClick={handleLoadDemoData}
               disabled={seeding}
@@ -232,13 +238,13 @@ export default function OwnerDashboardPage() {
               href="/dashboard/items"
               className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition"
             >
-              ⚙️ Items &amp; Prices
+              💰 {t.dishMargins}
             </Link>
             <Link
               href="/kitchen/waste"
               className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/15"
             >
-              + Kitchen Log
+              + {t.wasteLog}
             </Link>
           </div>
         </div>
@@ -271,14 +277,14 @@ export default function OwnerDashboardPage() {
               onClick={() => window.print()}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
             >
-              🖨️ Print Prep List
+               🖨️ {t.printPrepList}
             </button>
             <button
               onClick={handleExportCSV}
               disabled={filteredLogs.length === 0}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition disabled:opacity-40"
             >
-              📥 Export CSV
+             📥 {t.exportCsv}
             </button>
           </div>
         </div>

@@ -1,19 +1,25 @@
 import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
+import { LanguageToggle } from '@/components/LanguageToggle'
+
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 md:p-12">
       {/* Top Navigation */}
-      <header className="max-w-6xl w-full mx-auto flex justify-between items-center">
+            <header className="max-w-6xl w-full mx-auto flex justify-between items-center">
         <AppLogo size="md" />
-        <Link
-          href="/dashboard"
-          className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold text-slate-200 transition"
-        >
-          Owner Dashboard →
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <LanguageToggle />
+          <Link
+            href="/dashboard"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold text-slate-200 transition"
+          >
+            Owner Dashboard →
+          </Link>
+        </div>
       </header>
+
 
       {/* Hero Section & 4 Quick-Launch Cards */}
       <main className="max-w-6xl w-full mx-auto my-12 space-y-10">

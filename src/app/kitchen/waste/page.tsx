@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/lib/LanguageContext'
 
 type PrepItem = {
   id: string
@@ -16,6 +18,8 @@ const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
 export default function KitchenWastePage() {
   const supabase = createClient()
+  const { t, lang } = useLanguage()
+
   const [items, setItems] = useState<PrepItem[]>([])
   const [selectedItem, setSelectedItem] = useState<PrepItem | null>(null)
   const [quantity, setQuantity] = useState<number>(0.5)
@@ -25,7 +29,6 @@ export default function KitchenWastePage() {
   const [fetching, setFetching] = useState<boolean>(true)
   const [message, setMessage] = useState<string>('')
 
-  // ডাটাবেস থেকে কিচেন আইটেম লোড করা
   useEffect(() => {
     async function fetchItems() {
       setFetching(true)
@@ -42,7 +45,6 @@ export default function KitchenWastePage() {
     fetchItems()
   }, [supabase])
 
-  // ওয়েস্ট লগ সেভ করা
   async function handleSaveWaste() {
     if (!selectedItem || quantity <= 0) return
     setLoading(true)
@@ -62,9 +64,10 @@ export default function KitchenWastePage() {
     setLoading(false)
 
     if (error) {
-      setMessage('❌ Error saving log: ' + error.message)
+      setMessage('❌ Error: ' + error.message)
     } else {
-      setMessage(`✅ Saved: ${quantity} ${selectedItem.unit} ${selectedItem.name} (${totalCost.toFixed(0)} DKK)`)
+      const savedPrefix = lang === 'da' ? '✅ Gemt:' : '✅ Saved:'
+      setMessage(`${savedPrefix} ${quantity} ${selectedItem.unit} ${selectedItem.name} (${totalCost.toFixed(0)} DKK)`)
       setSelectedItem(null)
       setQuantity(0.5)
     }
@@ -74,19 +77,20 @@ export default function KitchenWastePage() {
     <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
         
-        {/* টপ হেডার: লোগো + শেফ সিলেকশন + ড্যাশবোর্ড বাটন */}
+        {/* Top Header: Logo + Chef Selection + Language Toggle + Dashboard */}
         <div className="flex flex-wrap justify-between items-center mb-8 gap-4 border-b border-slate-800 pb-6">
           <div>
             <AppLogo size="sm" />
-            <p className="text-slate-400 text-xs mt-1.5">Tap an item to log food waste in 5 seconds</p>
+            <p className="text-slate-400 text-xs mt-1.5">{t.kitchenWasteSub}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {['Chef 1', 'Chef 2', 'Head Chef'].map((chef) => (
               <button
                 key={chef}
+                type="button"
                 onClick={() => setChefName(chef)}
-                className={`px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+                className={`px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm transition ${
                   chefName === chef
                     ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -96,40 +100,44 @@ export default function KitchenWastePage() {
               </button>
             ))}
 
+            <LanguageToggle />
+
             <Link
               href="/dashboard"
-              className="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition ml-1"
+              className="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
             >
-              📊 Dashboard
+              📊 {t.dashboard}
             </Link>
           </div>
         </div>
 
-        {/* সফল বা এরর মেসেজ */}
+        {/* Success or Error Banner */}
         {message && (
           <div className="mb-6 p-4 rounded-xl bg-slate-900 border border-emerald-500/50 text-base font-medium text-emerald-300">
             {message}
           </div>
         )}
 
-        {/* ১. আইটেম বাছাই (বড় টাচ-ফ্রেন্ডলি বাটন গ্রিড) */}
+        {/* 1. Item Selection Grid */}
         <div className="flex justify-between items-center mb-3">
-          <h2 className="text-lg font-semibold text-slate-300">1. Select Item</h2>
+          <h2 className="text-lg font-semibold text-slate-300">{t.selectItem}</h2>
           <Link href="/dashboard/items" className="text-xs text-emerald-400 hover:underline">
-            + Add New Item
+            + {t.itemsAndPrices}
           </Link>
         </div>
 
         {fetching ? (
-          <p className="text-slate-400 py-8">Loading kitchen items...</p>
+          <p className="text-slate-400 py-8">Loading...</p>
         ) : items.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3 mb-8">
-            <p className="text-slate-400">No items found in the kitchen list.</p>
+            <p className="text-slate-400">
+              {lang === 'da' ? 'Ingen varer fundet i køkkenlisten.' : 'No items found in the kitchen list.'}
+            </p>
             <Link
               href="/dashboard/items"
               className="inline-block px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm"
             >
-              + Add Your First Kitchen Item
+              + {t.itemsAndPrices}
             </Link>
           </div>
         ) : (
@@ -137,6 +145,7 @@ export default function KitchenWastePage() {
             {items.map((item) => (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => {
                   setSelectedItem(item)
                   setQuantity(item.unit === 'pcs' ? 2 : 0.5)
@@ -157,17 +166,18 @@ export default function KitchenWastePage() {
           </div>
         )}
 
-        {/* ২. পরিমাণ ও কারণ (আইটেম সিলেক্ট করলে দেখাবে) */}
+        {/* 2. Quantity & Reason */}
         {selectedItem && (
           <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-6">
             <div>
               <h2 className="text-lg font-semibold mb-3 text-slate-300">
-                2. Quantity ({selectedItem.unit})
+                {t.selectQty} ({selectedItem.unit})
               </h2>
               <div className="flex flex-wrap items-center gap-3">
                 {[0.25, 0.5, 1, 2, 5].map((val) => (
                   <button
                     key={val}
+                    type="button"
                     onClick={() => setQuantity(val)}
                     className={`px-5 py-4 rounded-xl font-bold text-lg transition ${
                       quantity === val
@@ -179,7 +189,6 @@ export default function KitchenWastePage() {
                   </button>
                 ))}
 
-                {/* কাস্টম পরিমাণ লেখার বক্স */}
                 <div className="flex items-center gap-2 ml-2">
                   <input
                     type="number"
@@ -195,15 +204,16 @@ export default function KitchenWastePage() {
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold mb-3 text-slate-300">3. Reason</h2>
+              <h2 className="text-lg font-semibold mb-3 text-slate-300">{t.selectReason}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
-                  { id: 'over_prep', label: 'Over-Prepped' },
-                  { id: 'expired', label: 'Expired / Spoiled' },
-                  { id: 'dropped_mistake', label: 'Kitchen Mistake' },
+                  { id: 'over_prep', label: t.overPrep },
+                  { id: 'expired', label: t.expired },
+                  { id: 'dropped_mistake', label: t.kitchenMistake },
                 ].map((r) => (
                   <button
                     key={r.id}
+                    type="button"
                     onClick={() => setReason(r.id as 'over_prep' | 'expired' | 'dropped_mistake')}
                     className={`p-4 rounded-xl font-semibold text-center transition ${
                       reason === r.id
@@ -217,15 +227,15 @@ export default function KitchenWastePage() {
               </div>
             </div>
 
-            {/* সেভ বাটন */}
             <button
+              type="button"
               onClick={handleSaveWaste}
               disabled={loading || quantity <= 0}
               className="w-full py-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xl transition disabled:opacity-50"
             >
               {loading
-                ? 'Saving...'
-                : `SAVE WASTE (${(quantity * selectedItem.cost_per_unit).toFixed(0)} DKK)`}
+                ? '...'
+                : `${t.saveWasteBtn} (${(quantity * selectedItem.cost_per_unit).toFixed(0)} DKK)`}
             </button>
           </div>
         )}
