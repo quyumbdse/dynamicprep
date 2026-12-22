@@ -170,6 +170,7 @@ export default function AllergenRecipePage() {
                 recipe={recipe}
                 lang={lang}
                 onDelete={handleDeleteRecipe}
+                onUpdated={fetchRecipes}
               />
             ))}
           </div>
