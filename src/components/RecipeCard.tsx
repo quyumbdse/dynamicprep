@@ -6,7 +6,6 @@ import { EU_ALLERGENS } from '@/components/RecipeAddForm'
 import { PlatingVisualizer } from '@/components/PlatingVisualizer'
 import { polishDishPhoto } from '@/lib/polishDishPhoto'
 
-
 export type Recipe = {
   id: string
   dish_name: string
@@ -41,8 +40,13 @@ export function RecipeCard({
   const [multiplier, setMultiplier] = useState<number>(1)
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
 
-  // Editable field states
+  // 'photo' | 'blueprint' | 'hidden'
+  const [visualMode, setVisualMode] = useState<'photo' | 'blueprint' | 'hidden'>(
+    recipe.photo_url ? 'photo' : 'blueprint'
+  )
+
   const [dishName, setDishName] = useState(recipe.dish_name)
   const [category, setCategory] = useState(recipe.category)
   const [prepTime, setPrepTime] = useState(String(recipe.prep_time_mins))
@@ -56,19 +60,12 @@ export function RecipeCard({
     )
   }
 
-  const [uploadingPhoto, setUploadingPhoto] = useState(false)
-  const [visualMode, setVisualMode] = useState<'photo' | 'blueprint'>(
-  recipe.photo_url ? 'photo' : 'blueprint'
-)
-
-
-    async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setUploadingPhoto(true)
 
     try {
-      // Polish lighting, color & remove/darken messy pass background before upload
       const polishedBlob = await polishDishPhoto(file)
       const fileName = `${recipe.id}-${Date.now()}.jpg`
 
@@ -93,8 +90,6 @@ export function RecipeCard({
       setUploadingPhoto(false)
     }
   }
-
-
 
   async function handleSaveEdit() {
     if (!dishName.trim() || !ingredients.trim()) return
@@ -127,7 +122,6 @@ export function RecipeCard({
     setIsEditing(false)
   }
 
-  // EDIT MODE UI
   if (isEditing) {
     return (
       <div className="bg-slate-900 rounded-2xl border-2 border-amber-500/60 p-6 space-y-4 shadow-2xl no-print">
@@ -209,10 +203,11 @@ export function RecipeCard({
                   key={item}
                   type="button"
                   onClick={() => toggleAllergen(item)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold border transition ${active
-                    ? 'bg-rose-500 text-slate-950 border-rose-400'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
-                    }`}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold border transition ${
+                    active
+                      ? 'bg-rose-500 text-slate-950 border-rose-400'
+                      : 'bg-slate-800 text-slate-400 border-slate-700'
+                  }`}
                 >
                   {item}
                 </button>
@@ -242,7 +237,6 @@ export function RecipeCard({
     )
   }
 
-  // VIEW MODE UI
   const hasAllergens = recipe.allergens && recipe.allergens.length > 0
 
   return (
@@ -250,6 +244,7 @@ export function RecipeCard({
       <div className="h-2 w-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-500" />
 
       <div className="p-6 space-y-5 flex-1">
+        {/* Top Row: Category, Prep Time, Multiplier & Edit */}
         <div className="flex flex-wrap justify-between items-center gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
@@ -266,10 +261,11 @@ export function RecipeCard({
                 key={mult}
                 type="button"
                 onClick={() => setMultiplier(mult)}
-                className={`px-2 py-1 rounded-md text-xs font-extrabold transition ${multiplier === mult
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-400 hover:text-white'
-                  }`}
+                className={`px-2 py-1 rounded-md text-xs font-extrabold transition ${
+                  multiplier === mult
+                    ? 'bg-emerald-500 text-slate-950'
+                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                }`}
               >
                 {mult}x
               </button>
@@ -278,7 +274,6 @@ export function RecipeCard({
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              title="Edit recipe card"
               className="ml-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-bold transition"
             >
               ✏️ Edit
@@ -287,7 +282,6 @@ export function RecipeCard({
             <button
               type="button"
               onClick={() => onDelete(recipe.id)}
-              title="Delete recipe"
               className="text-xs px-2 py-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
             >
               ✕
@@ -306,6 +300,7 @@ export function RecipeCard({
           )}
         </div>
 
+        
 
         <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -318,7 +313,6 @@ export function RecipeCard({
                   key={a}
                   className="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-extrabold"
                 >
-
                   ⚠️ {a}
                 </span>
               ))}
@@ -349,39 +343,46 @@ export function RecipeCard({
             </p>
           </div>
         )}
-        <PlatingVisualizer
-          dishName={recipe.dish_name}
-          ingredients={recipe.ingredients}
-          lang={lang}
-        />
-{/* Live Plating Photo or Camera Upload */}
-        <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950/70">
-          {recipe.photo_url ? (
-            <div className="relative">
-              <img
-                src={recipe.photo_url}
-                alt={recipe.dish_name}
-                className="w-full h-52 object-cover"
-              />
-              <label className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 text-xs font-bold text-white cursor-pointer border border-slate-700 no-print">
-                {uploadingPhoto ? 'Uploading...' : '📸 Change Photo'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap justify-between items-center gap-2 no-print">
+            <div className="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
+              <button
+                type="button"
+                onClick={() => setVisualMode('photo')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                  visualMode === 'photo'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                📸 {lang === 'da' ? 'Foto' : 'Photo'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisualMode('blueprint')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                  visualMode === 'blueprint'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                🎯 {lang === 'da' ? 'Skitse' : 'Blueprint'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisualMode('hidden')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                  visualMode === 'hidden'
+                    ? 'bg-slate-700 text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                👁️ {lang === 'da' ? 'Skjul' : 'Hide'}
+              </button>
             </div>
-          ) : (
-            <label className="flex flex-col items-center justify-center p-5 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
-              <span className="text-sm font-bold text-sky-400">
-                {uploadingPhoto ? 'Uploading photo...' : '📸 Snap or Upload Live Plating Photo'}
-              </span>
-              <span className="text-[11px] text-slate-400 mt-1">
-                Opens iPad/phone camera directly at the pass
-              </span>
+
+            <label className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 cursor-pointer transition">
+              {uploadingPhoto ? 'Polishing...' : '📷 Snap / Upload'}
               <input
                 type="file"
                 accept="image/*"
@@ -390,6 +391,42 @@ export function RecipeCard({
                 className="hidden"
               />
             </label>
+          </div>
+
+          {visualMode === 'photo' && (
+            <div className="w-full rounded-xl overflow-hidden border border-slate-800 bg-slate-950/70">
+              {recipe.photo_url ? (
+                <img
+                  src={recipe.photo_url}
+                  alt={recipe.dish_name}
+                  className="w-full h-72 object-cover"
+                />
+              ) : (
+                <label className="flex flex-col items-center justify-center p-8 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
+                  <span className="text-sm font-bold text-sky-400">
+                    {uploadingPhoto ? 'Polishing photo...' : '📸 Tap to Snap Full-Size Dish Photo'}
+                  </span>
+                  <span className="text-[11px] text-slate-400 mt-1">
+                    Auto-polishes lighting &amp; cleans edges before upload
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
+          {visualMode === 'blueprint' && (
+            <PlatingVisualizer
+              dishName={recipe.dish_name}
+              ingredients={recipe.ingredients}
+              lang={lang}
+            />
           )}
         </div>
       </div>
