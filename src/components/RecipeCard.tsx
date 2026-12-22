@@ -393,16 +393,16 @@ export function RecipeCard({
             </label>
           </div>
 
-          {visualMode === 'photo' && (
-            <div className="w-full rounded-xl overflow-hidden border border-slate-800 bg-slate-950/70">
+                    {visualMode === 'photo' && (
+            <div className="w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
               {recipe.photo_url ? (
                 <img
                   src={recipe.photo_url}
                   alt={recipe.dish_name}
-                  className="w-full h-72 object-cover"
+                  className="w-full h-auto max-h-[520px] object-contain bg-slate-950 block mx-auto"
                 />
               ) : (
-                <label className="flex flex-col items-center justify-center p-8 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
+                <label className="w-full flex flex-col items-center justify-center p-10 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
                   <span className="text-sm font-bold text-sky-400">
                     {uploadingPhoto ? 'Polishing photo...' : '📸 Tap to Snap Full-Size Dish Photo'}
                   </span>
@@ -420,6 +420,7 @@ export function RecipeCard({
               )}
             </div>
           )}
+
 
           {visualMode === 'blueprint' && (
             <PlatingVisualizer
