@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { EU_ALLERGENS } from '@/components/RecipeAddForm'
+import { PlatingVisualizer } from '@/components/PlatingVisualizer'
+
 
 export type Recipe = {
   id: string
@@ -12,6 +14,7 @@ export type Recipe = {
   ingredients: string
   plating_steps: string
   allergens: string[]
+  photo_url?: string | null
 }
 
 function scaleIngredients(text: string, multiplier: number) {
@@ -51,6 +54,36 @@ export function RecipeCard({
       prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item]
     )
   }
+
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingPhoto(true)
+
+    const fileExt = file.name.split('.').pop()
+    const fileName = `${recipe.id}-${Date.now()}.${fileExt}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('plating-photos')
+      .upload(fileName, file)
+
+    if (!uploadError) {
+      const { data: urlData } = supabase.storage
+        .from('plating-photos')
+        .getPublicUrl(fileName)
+
+      await supabase
+        .from('recipes')
+        .update({ photo_url: urlData.publicUrl })
+        .eq('id', recipe.id)
+
+      onUpdated()
+    }
+    setUploadingPhoto(false)
+  }
+
 
   async function handleSaveEdit() {
     if (!dishName.trim() || !ingredients.trim()) return
@@ -166,8 +199,8 @@ export function RecipeCard({
                   type="button"
                   onClick={() => toggleAllergen(item)}
                   className={`px-2 py-1 rounded-md text-[11px] font-bold border transition ${active
-                      ? 'bg-rose-500 text-slate-950 border-rose-400'
-                      : 'bg-slate-800 text-slate-400 border-slate-700'
+                    ? 'bg-rose-500 text-slate-950 border-rose-400'
+                    : 'bg-slate-800 text-slate-400 border-slate-700'
                     }`}
                 >
                   {item}
@@ -223,8 +256,8 @@ export function RecipeCard({
                 type="button"
                 onClick={() => setMultiplier(mult)}
                 className={`px-2 py-1 rounded-md text-xs font-extrabold transition ${multiplier === mult
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
                   }`}
               >
                 {mult}x
@@ -261,6 +294,7 @@ export function RecipeCard({
             </span>
           )}
         </div>
+
 
         <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -304,6 +338,49 @@ export function RecipeCard({
             </p>
           </div>
         )}
+        <PlatingVisualizer
+          dishName={recipe.dish_name}
+          ingredients={recipe.ingredients}
+          lang={lang}
+        />
+{/* Live Plating Photo or Camera Upload */}
+        <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950/70">
+          {recipe.photo_url ? (
+            <div className="relative">
+              <img
+                src={recipe.photo_url}
+                alt={recipe.dish_name}
+                className="w-full h-52 object-cover"
+              />
+              <label className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 text-xs font-bold text-white cursor-pointer border border-slate-700 no-print">
+                {uploadingPhoto ? 'Uploading...' : '📸 Change Photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          ) : (
+            <label className="flex flex-col items-center justify-center p-5 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
+              <span className="text-sm font-bold text-sky-400">
+                {uploadingPhoto ? 'Uploading photo...' : '📸 Snap or Upload Live Plating Photo'}
+              </span>
+              <span className="text-[11px] text-slate-400 mt-1">
+                Opens iPad/phone camera directly at the pass
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhotoUpload}
+                className="hidden"
+              />
+            </label>
+          )}
+        </div>
       </div>
 
       <div className="px-6 py-3 bg-slate-950/60 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-500">
