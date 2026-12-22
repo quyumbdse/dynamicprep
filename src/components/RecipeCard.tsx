@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { EU_ALLERGENS } from '@/components/RecipeAddForm'
 import { PlatingVisualizer } from '@/components/PlatingVisualizer'
+import { polishDishPhoto } from '@/lib/polishDishPhoto'
 
 
 export type Recipe = {
@@ -56,33 +57,43 @@ export function RecipeCard({
   }
 
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [visualMode, setVisualMode] = useState<'photo' | 'blueprint'>(
+  recipe.photo_url ? 'photo' : 'blueprint'
+)
 
-  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+
+    async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
     setUploadingPhoto(true)
 
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${recipe.id}-${Date.now()}.${fileExt}`
+    try {
+      // Polish lighting, color & remove/darken messy pass background before upload
+      const polishedBlob = await polishDishPhoto(file)
+      const fileName = `${recipe.id}-${Date.now()}.jpg`
 
-    const { error: uploadError } = await supabase.storage
-      .from('plating-photos')
-      .upload(fileName, file)
-
-    if (!uploadError) {
-      const { data: urlData } = supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('plating-photos')
-        .getPublicUrl(fileName)
+        .upload(fileName, polishedBlob, { contentType: 'image/jpeg' })
 
-      await supabase
-        .from('recipes')
-        .update({ photo_url: urlData.publicUrl })
-        .eq('id', recipe.id)
+      if (!uploadError) {
+        const { data: urlData } = supabase.storage
+          .from('plating-photos')
+          .getPublicUrl(fileName)
 
-      onUpdated()
+        await supabase
+          .from('recipes')
+          .update({ photo_url: urlData.publicUrl })
+          .eq('id', recipe.id)
+
+        setVisualMode('photo')
+        onUpdated()
+      }
+    } finally {
+      setUploadingPhoto(false)
     }
-    setUploadingPhoto(false)
   }
+
 
 
   async function handleSaveEdit() {
