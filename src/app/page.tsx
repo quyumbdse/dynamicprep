@@ -2,12 +2,11 @@ import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
 import { LanguageToggle } from '@/components/LanguageToggle'
 
-
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 md:p-12">
       {/* Top Navigation */}
-            <header className="max-w-6xl w-full mx-auto flex justify-between items-center">
+      <header className="max-w-6xl w-full mx-auto flex justify-between items-center gap-4">
         <AppLogo size="md" />
         <div className="flex items-center gap-2.5">
           <LanguageToggle />
@@ -20,8 +19,7 @@ export default function HomePage() {
         </div>
       </header>
 
-
-      {/* Hero Section & 4 Quick-Launch Cards */}
+      {/* Hero Section & Quick-Launch Cards */}
       <main className="max-w-6xl w-full mx-auto my-12 space-y-10">
         <div className="max-w-2xl space-y-4">
           <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wide uppercase">
@@ -31,16 +29,16 @@ export default function HomePage() {
             Cut Kitchen Food Waste &amp; <span className="text-emerald-400">Optimize Daily Prep.</span>
           </h1>
           <p className="text-slate-400 text-lg leading-relaxed">
-            Log food waste in 5 seconds, track costly ingredient expiry dates, and get smart prep targets to save thousands of DKK every month.
+            Log food waste in 5 seconds, track costly expiry dates, manage EU 14 allergens, and save thousands of DKK every month.
           </p>
         </div>
 
-        {/* 4 Main Screen Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* 5 Core Modules Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* 1. Kitchen Waste Log */}
           <Link
             href="/kitchen/waste"
-            className="group p-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xl shadow-emerald-500/10 flex flex-col justify-between min-h-[190px]"
+            className="group p-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xl shadow-emerald-500/10 flex flex-col justify-between min-h-[180px]"
           >
             <div>
               <span className="text-xs font-extrabold uppercase tracking-wider bg-slate-950/15 px-2.5 py-1 rounded-lg">
@@ -59,7 +57,7 @@ export default function HomePage() {
           {/* 2. Expiry Radar & Dagens Ret */}
           <Link
             href="/kitchen/expiry"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-rose-500/40 hover:border-rose-400 transition flex flex-col justify-between min-h-[190px]"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-rose-500/40 hover:border-rose-400 transition flex flex-col justify-between min-h-[180px]"
           >
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">
@@ -75,10 +73,29 @@ export default function HomePage() {
             </span>
           </Link>
 
-          {/* 3. Owner Dashboard */}
+          {/* 3. Allergen & Recipe Cards */}
+          <Link
+            href="/kitchen/recipes"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-sky-500/40 hover:border-sky-400 transition flex flex-col justify-between min-h-[180px]"
+          >
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-2.5 py-1 rounded-lg">
+                Fødevarestyrelsen Ready
+              </span>
+              <h2 className="text-xl font-bold mt-4 text-white">Allergens &amp; Recipes</h2>
+              <p className="text-slate-400 text-sm mt-1">
+                EU 14 allergen filter &amp; printable line plating cards.
+              </p>
+            </div>
+            <span className="font-bold text-sm text-sky-400 mt-6 group-hover:translate-x-1 transition-transform">
+              Open Recipe Cards →
+            </span>
+          </Link>
+
+          {/* 4. Owner Dashboard & Smart Prep */}
           <Link
             href="/dashboard"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[190px]"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
           >
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">
@@ -94,10 +111,29 @@ export default function HomePage() {
             </span>
           </Link>
 
-          {/* 4. Items & Costs */}
+          {/* 5. Dish Margins */}
+          <Link
+            href="/dashboard/products"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
+          >
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-lg">
+                Menu Engineering
+              </span>
+              <h2 className="text-xl font-bold mt-4 text-white">Dish Margins</h2>
+              <p className="text-slate-400 text-sm mt-1">
+                See true dish profitability after ingredient waste in DKK.
+              </p>
+            </div>
+            <span className="font-bold text-sm text-emerald-400 mt-6 group-hover:translate-x-1 transition-transform">
+              View Margins →
+            </span>
+          </Link>
+
+          {/* 6. Items & Costs */}
           <Link
             href="/dashboard/items"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[190px]"
+            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
           >
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">
