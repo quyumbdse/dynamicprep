@@ -8,6 +8,7 @@ import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/lib/LanguageContext'
 import { RecipeCard, type Recipe } from '@/components/RecipeCard'
 import { RecipeAddForm, EU_ALLERGENS } from '@/components/RecipeAddForm'
+import { BatchPrepCalculator } from '@/components/BatchPrepCalculator'
 
 const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
@@ -18,6 +19,7 @@ export default function AllergenRecipePage() {
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [showMarinade, setShowMarinade] = useState(false)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
@@ -72,22 +74,48 @@ export default function AllergenRecipePage() {
                 : 'EU 14 Allergen Matrix & Dynamic Kitchen Cards'}
             </p>
           </div>
+
           <div className="flex flex-wrap items-center gap-2.5 no-print">
             <LanguageToggle />
+
+            {/* Tactile House Marinade Toggle Switch right after DA/EN */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showMarinade}
+              onClick={() => setShowMarinade(!showMarinade)}
+              className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold transition flex items-center gap-2 ${
+                showMarinade
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
+              }`}
+            >
+              <span>⚡ {lang === 'da' ? 'Kogebogen' : 'Recipe Books'}</span>
+              <span
+                className={`w-8 h-4 rounded-full p-0.5 transition-colors flex items-center ${
+                  showMarinade ? 'bg-amber-400 justify-end' : 'bg-slate-700 justify-start'
+                }`}
+              >
+                <span className="w-3 h-3 rounded-full bg-slate-950 block" />
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowForm(!showForm)}
               className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition"
             >
-              {showForm ? '✕ Close Form' : lang === 'da' ? '+ Ny Opskrift' : '+ New Recipe Card'}
+              {showForm ? '✕ Close' : lang === 'da' ? '+ Ny Opskrift' : '+ New Recipe Card'}
             </button>
+
             <button
               type="button"
               onClick={() => window.print()}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
             >
-              🖨️ {lang === 'da' ? 'Print Kort' : 'Print Cards'}
+              🖨️ {lang === 'da' ? 'Print' : 'Print'}
             </button>
+
             <Link
               href="/dashboard"
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition"
@@ -96,6 +124,9 @@ export default function AllergenRecipePage() {
             </Link>
           </div>
         </div>
+
+        {/* House Marinade Scaler (Shown when toggle is ON) */}
+        {showMarinade && <BatchPrepCalculator lang={lang} />}
 
         {showForm && (
           <RecipeAddForm
