@@ -1,8 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
+import { AppLogo } from '@/components/AppLogo'
+import { ItemsLogo } from '@/components/ItemsLogo'
+import { DashboardLogo } from '@/components/DashboardLogo'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/lib/LanguageContext'
 
 type PrepItem = {
   id: string
@@ -15,251 +20,337 @@ type PrepItem = {
 
 const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
-export default function ManageItemsPage() {
+export default function ItemsAndPricesPage() {
   const supabase = createClient()
-  const [items, setItems] = useState<PrepItem[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
-  const [saving, setSaving] = useState<boolean>(false)
+  const { lang } = useLanguage()
 
-  // নতুন আইটেম ফর্মের স্টেট
+  const [items, setItems] = useState<PrepItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('All')
+
+  // Add new item states
   const [name, setName] = useState('')
-  const [category, setCategory] = useState('Meat')
+  const [category, setCategory] = useState('Protein & Fish')
   const [unit, setUnit] = useState('kg')
   const [costPerUnit, setCostPerUnit] = useState('')
-  const [parLevel, setParLevel] = useState('')
-  const [message, setMessage] = useState('')
+  const [parLevel, setParLevel] = useState('5')
+  const [saving, setSaving] = useState(false)
 
-  // ডাটাবেস থেকে বর্তমান আইটেমগুলো লোড করা
-  async function fetchItems() {
+  // Inline edit state
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editCost, setEditCost] = useState('')
+  const [editPar, setEditPar] = useState('')
+
+  const fetchItems = useCallback(async () => {
     setLoading(true)
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('prep_items')
       .select('*')
       .eq('restaurant_id', RESTAURANT_ID)
       .order('name', { ascending: true })
 
     if (data) setItems(data)
-    if (error) console.error('Error fetching items:', error)
     setLoading(false)
-  }
+  }, [supabase])
 
   useEffect(() => {
     fetchItems()
-  }, [])
+  }, [fetchItems])
 
-  // নতুন আইটেম সেভ করা
   async function handleAddItem(e: React.FormEvent) {
     e.preventDefault()
-    if (!name || !costPerUnit) return
-
+    if (!name.trim() || !costPerUnit) return
     setSaving(true)
-    setMessage('')
 
-    const { error } = await supabase.from('prep_items').insert({
+    await supabase.from('prep_items').insert({
       restaurant_id: RESTAURANT_ID,
       name: name.trim(),
       category,
       unit,
-      cost_per_unit: parseFloat(costPerUnit),
-      default_par_level: parLevel ? parseFloat(parLevel) : 0,
+      cost_per_unit: parseFloat(costPerUnit) || 0,
+      default_par_level: parseFloat(parLevel) || 0,
     })
 
+    setName('')
+    setCostPerUnit('')
+    setParLevel('5')
     setSaving(false)
-
-    if (error) {
-      setMessage('❌ Error: ' + error.message)
-    } else {
-      setMessage(`✅ "${name}" added successfully!`)
-      setName('')
-      setCostPerUnit('')
-      setParLevel('')
-      fetchItems() // তালিকা রিফ্রেশ করা
-    }
+    fetchItems()
   }
 
-  // আইটেম ডিলিট করা
-  async function handleDeleteItem(id: string, itemName: string) {
-    const confirmDelete = window.confirm(`Are you sure you want to delete "${itemName}"?`)
-    if (!confirmDelete) return
+  async function handleSaveInlineEdit(id: string) {
+    await supabase
+      .from('prep_items')
+      .update({
+        cost_per_unit: parseFloat(editCost) || 0,
+        default_par_level: parseFloat(editPar) || 0,
+      })
+      .eq('id', id)
 
-    const { error } = await supabase.from('prep_items').delete().eq('id', id)
-    if (!error) {
-      fetchItems()
-    }
+    setEditingId(null)
+    fetchItems()
   }
+
+  async function handleDeleteItem(id: string) {
+    await supabase.from('prep_items').delete().eq('id', id)
+    setItems((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const visibleItems = useMemo(() => {
+    return items.filter((item) => {
+      const matchSearch = !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchCat = categoryFilter === 'All' || item.category === categoryFilter
+      return matchSearch && matchCat
+    })
+  }, [items, searchQuery, categoryFilter])
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
-      <div className="max-w-5xl mx-auto space-y-8">
-        
-        {/* হেডার ও নেভিগেশন */}
-        <div className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-6">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">
-              Manage Kitchen Items & Costs
-            </h1>
-            <p className="text-slate-400 text-sm">
-              Add prep items and ingredient costs (DKK) for accurate waste tracking
-            </p>
+    <main className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Top Header with Unified Modular Logos */}
+        <header className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-6">
+          <div className="flex flex-wrap items-center gap-5">
+            <AppLogo size="sm" />
+            <div className="hidden sm:block h-8 w-px bg-slate-800" />
+            <ItemsLogo lang={lang} />
           </div>
-          <div className="flex gap-3">
+
+          <nav className="flex flex-wrap items-center gap-2.5 no-print">
+            <LanguageToggle />
             <Link
               href="/dashboard"
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition"
             >
-              ← Dashboard
+              <DashboardLogo lang={lang} compact />
             </Link>
-            <Link
-              href="/kitchen/waste"
-              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
-            >
-              Kitchen Log
-            </Link>
-          </div>
-        </div>
+          </nav>
+        </header>
 
-        {/* ১. নতুন আইটেম যোগ করার ফর্ম */}
-        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800">
-          <h2 className="text-lg font-bold text-emerald-400 mb-4">+ Add New Prep Item</h2>
-          
-          {message && (
-            <div className="mb-4 p-3 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm">
-              {message}
-            </div>
-          )}
+        {/* Add New Kitchen Ingredient Form */}
+        <section className="bg-slate-900 p-6 rounded-2xl border border-slate-800 no-print">
+          <h2 className="text-base font-bold text-emerald-400 mb-4">
+            + {lang === 'da' ? 'Tilføj Råvare & Indkøbspris (DKK)' : 'Add Ingredient & DKK Unit Price'}
+          </h2>
 
-          <form onSubmit={handleAddItem} className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="md:col-span-2">
-              <label className="block text-xs text-slate-400 mb-1">Item Name *</label>
+          <form onSubmit={handleAddItem} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+            <div className="lg:col-span-2">
+              <span className="block text-xs text-slate-400 mb-1">Ingredient Name *</span>
               <input
                 type="text"
                 required
-                placeholder="e.g., Ribeye Steak, Bearnaise Sauce"
+                placeholder="e.g., Fresh Salmon Fillet"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Category</label>
+              <span className="block text-xs text-slate-400 mb-1">Category</span>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
               >
-                <option value="Meat">Meat</option>
-                <option value="Seafood">Seafood</option>
-                <option value="Veg">Vegetables</option>
-                <option value="Dairy">Dairy / Sauce</option>
-                <option value="Bakery">Bakery</option>
-                <option value="Other">Other</option>
+                <option value="Protein & Fish">Protein &amp; Fish</option>
+                <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+                <option value="Produce & Herbs">Produce &amp; Herbs</option>
+                <option value="Bakery & Dry">Bakery &amp; Dry</option>
+                <option value="Prep & Sauces">Prep &amp; Sauces</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Unit</label>
-              <select
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
-              >
-                <option value="kg">kg (Kilogram)</option>
-                <option value="g">g (Gram)</option>
-                <option value="pcs">pcs (Pieces)</option>
-                <option value="liters">liters</option>
-              </select>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <span className="block text-xs text-slate-400 mb-1">Cost (DKK) *</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  placeholder="145"
+                  value={costPerUnit}
+                  onChange={(e) => setCostPerUnit(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
+                />
+              </div>
+              <div className="w-20">
+                <span className="block text-xs text-slate-400 mb-1">Unit</span>
+                <select
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
+                >
+                  <option value="kg">kg</option>
+                  <option value="pcs">pcs</option>
+                  <option value="liters">liters</option>
+                </select>
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Cost / Unit (DKK) *</label>
+              <span className="block text-xs text-slate-400 mb-1">Daily Par Level</span>
               <input
                 type="number"
-                step="0.01"
-                required
-                placeholder="e.g., 120"
-                value={costPerUnit}
-                onChange={(e) => setCostPerUnit(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-xs text-slate-400 mb-1">
-                Normal Daily Prep (Par Level)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                placeholder="e.g., 10 (Optional)"
+                step="0.5"
                 value={parLevel}
                 onChange={(e) => setParLevel(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
               />
             </div>
 
-            <div className="md:col-span-3 flex items-end">
+            <div className="flex items-end">
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full py-3 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition disabled:opacity-50"
+                className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition"
               >
-                {saving ? 'Adding...' : 'Save Item to Kitchen List'}
+                {saving ? 'Saving...' : '+ Add Item'}
               </button>
             </div>
           </form>
+        </section>
+
+        {/* Search & Category Filter */}
+        <div className="flex flex-wrap justify-between items-center gap-3 bg-slate-900/70 p-4 rounded-2xl border border-slate-800 no-print">
+          <input
+            type="text"
+            placeholder={lang === 'da' ? '🔍 Søg råvare...' : '🔍 Search ingredient...'}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="flex-1 min-w-[200px] p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+          />
+
+          <div className="flex flex-wrap gap-1.5">
+            {['All', 'Protein & Fish', 'Dairy & Eggs', 'Produce & Herbs', 'Bakery & Dry', 'Prep & Sauces'].map(
+              (cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    categoryFilter === cat
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              )
+            )}
+          </div>
         </div>
 
-        {/* ২. বর্তমান আইটেমগুলোর তালিকা */}
-        <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
-          <div className="p-6 border-b border-slate-800">
-            <h2 className="text-lg font-bold">Current Kitchen Items ({items.length})</h2>
+        {/* Ingredients & DKK Price Table */}
+        <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+          <div className="p-5 border-b border-slate-800 flex justify-between items-center">
+            <h2 className="text-base font-bold text-white">
+              {lang === 'da' ? 'Registrerede Råvarer' : 'Kitchen Ingredients'} ({visibleItems.length})
+            </h2>
           </div>
 
-          {loading ? (
+                    {loading ? (
             <p className="p-6 text-slate-400">Loading items...</p>
-          ) : items.length === 0 ? (
-            <p className="p-6 text-slate-400">No items added yet. Add your first item above!</p>
+          ) : visibleItems.length === 0 ? (
+            <p className="p-6 text-slate-500 text-sm">No ingredients match your filter.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-800/50 text-slate-400 text-xs uppercase">
-                    <th className="p-4">Item Name</th>
-                    <th className="p-4">Category</th>
-                    <th className="p-4">Cost (DKK)</th>
-                    <th className="p-4">Normal Prep</th>
-                    <th className="p-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800 text-sm">
-                  {items.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-800/30">
-                      <td className="p-4 font-bold text-white">{item.name}</td>
-                      <td className="p-4 text-slate-400">{item.category}</td>
-                      <td className="p-4 font-semibold text-emerald-400">
-                        {item.cost_per_unit} DKK / {item.unit}
-                      </td>
-                      <td className="p-4 text-slate-300">
-                        {item.default_par_level > 0 ? `${item.default_par_level} ${item.unit}` : '-'}
-                      </td>
-                      <td className="p-4 text-right">
-                        <button
-                          onClick={() => handleDeleteItem(item.id, item.name)}
-                          className="text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="divide-y divide-slate-800">
+              {visibleItems.map((item) => {
+                const isEditing = editingId === item.id
+                return (
+                  <div
+                    key={item.id}
+                    className="grid grid-cols-2 md:grid-cols-12 items-center gap-3 p-4 text-sm hover:bg-slate-800/30"
+                  >
+                    <div className="md:col-span-4 font-bold text-white">{item.name}</div>
+
+                    <div className="md:col-span-2">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    {isEditing ? (
+                      <>
+                        <div className="md:col-span-2 flex items-center gap-1">
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editCost}
+                            onChange={(e) => setEditCost(e.target.value)}
+                            className="w-20 p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-xs text-white font-bold"
+                          />
+                          <span className="text-xs text-slate-400">DKK/{item.unit}</span>
+                        </div>
+
+                        <div className="md:col-span-2 flex items-center gap-1">
+                          <span className="text-xs text-slate-400">Par:</span>
+                          <input
+                            type="number"
+                            step="0.5"
+                            value={editPar}
+                            onChange={(e) => setEditPar(e.target.value)}
+                            className="w-16 p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-xs text-white font-bold"
+                          />
+                        </div>
+
+                        <div className="md:col-span-2 flex justify-end gap-1.5 no-print">
+                          <button
+                            type="button"
+                            onClick={() => handleSaveInlineEdit(item.id)}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold"
+                          >
+                            ✓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            className="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="md:col-span-2 font-extrabold text-emerald-400">
+                          {Number(item.cost_per_unit).toFixed(2)} DKK / {item.unit}
+                        </div>
+
+                        <div className="md:col-span-2 text-slate-300 text-xs">
+                          Par: <strong>{item.default_par_level}</strong> {item.unit}
+                        </div>
+
+                        <div className="md:col-span-2 flex justify-end gap-1.5 no-print">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingId(item.id)
+                              setEditCost(String(item.cost_per_unit))
+                              setEditPar(String(item.default_par_level))
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 text-xs font-bold"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteItem(item.id)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
-        </div>
-
+        </section>
       </div>
-    </div>
+    </main>
   )
 }
+

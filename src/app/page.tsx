@@ -1,161 +1,117 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { useLanguage } from '@/lib/LanguageContext'
+import { HomeHeroPulse, type LivePulseStats } from '@/components/HomeHeroPulse'
+import { HomeModuleGrid } from '@/components/HomeModuleGrid'
+import { DashboardLogo } from '@/components/DashboardLogo'
+import { WasteLogLogo } from '@/components/WasteLogLogo'
 
-export default function HomePage() {
+const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
+
+export default function DynamicHomePage() {
+  const supabase = createClient()
+  const { lang } = useLanguage()
+
+  const [stats, setStats] = useState<LivePulseStats>({
+    activeBatches: 0,
+    rescuedDkk: 0,
+    recipeCount: 0,
+    houseRecipeCount: 0,
+    dishCount: 0,
+    weeklyWasteDkk: 0,
+  })
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadLivePulse() {
+      const sevenDaysAgo = new Date()
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
+      const [activeRes, usedRes, recipesRes, houseRes, dishesRes, wasteRes] = await Promise.all([
+        supabase
+          .from('inventory_batches')
+          .select('id', { count: 'exact', head: true })
+          .eq('restaurant_id', RESTAURANT_ID)
+          .eq('status', 'active'),
+        supabase
+          .from('inventory_batches')
+          .select('total_value_dkk')
+          .eq('restaurant_id', RESTAURANT_ID)
+          .eq('status', 'used'),
+        supabase
+          .from('recipes')
+          .select('id', { count: 'exact', head: true })
+          .eq('restaurant_id', RESTAURANT_ID),
+        supabase
+          .from('prep_formulas')
+          .select('id', { count: 'exact', head: true })
+          .eq('restaurant_id', RESTAURANT_ID),
+        supabase
+          .from('menu_products')
+          .select('id', { count: 'exact', head: true })
+          .eq('restaurant_id', RESTAURANT_ID),
+        supabase
+          .from('waste_logs')
+          .select('total_cost')
+          .eq('restaurant_id', RESTAURANT_ID)
+          .gte('logged_at', sevenDaysAgo.toISOString()),
+      ])
+
+      const rescuedTotal = (usedRes.data || []).reduce(
+        (sum, row) => sum + Number(row.total_value_dkk || 0),
+        0
+      )
+      const wasteTotal = (wasteRes.data || []).reduce(
+        (sum, row) => sum + Number(row.total_cost || 0),
+        0
+      )
+
+      setStats({
+        activeBatches: activeRes.count || 0,
+        rescuedDkk: Math.round(rescuedTotal),
+        recipeCount: recipesRes.count || 0,
+        houseRecipeCount: houseRes.count || 0,
+        dishCount: dishesRes.count || 0,
+        weeklyWasteDkk: Math.round(wasteTotal),
+      })
+      setLoading(false)
+    }
+
+    loadLivePulse()
+  }, [supabase])
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 md:p-12">
-      {/* Top Navigation */}
-      <header className="max-w-6xl w-full mx-auto flex justify-between items-center gap-4">
-        <AppLogo size="md" />
-        <div className="flex items-center gap-2.5">
-          <LanguageToggle />
-          <Link
-            href="/dashboard"
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold text-slate-200 transition"
-          >
-            Owner Dashboard →
-          </Link>
-        </div>
-      </header>
+    <main className="min-h-screen bg-slate-950 text-white p-4 sm:p-6 md:p-8">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
+        <header className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-5">
+          <AppLogo size="md" />
 
-      {/* Hero Section & Quick-Launch Cards */}
-      <main className="max-w-6xl w-full mx-auto my-12 space-y-10">
-        <div className="max-w-2xl space-y-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wide uppercase">
-            Built for Danish Kitchens 🇩🇰
-          </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
-            Cut Kitchen Food Waste &amp; <span className="text-emerald-400">Optimize Daily Prep.</span>
-          </h1>
-          <p className="text-slate-400 text-lg leading-relaxed">
-            Log food waste in 5 seconds, track costly expiry dates, manage EU 14 allergens, and save thousands of DKK every month.
-          </p>
-        </div>
+          <nav className="flex flex-wrap items-center gap-2.5">
+            <LanguageToggle />
+            <Link
+              href="/kitchen/waste"
+              className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm transition"
+            >
+              <WasteLogLogo lang={lang} compact />
+            </Link>
+            <Link
+              href="/dashboard"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs sm:text-sm transition"
+            >
+              <DashboardLogo lang={lang} compact />
+            </Link>
+          </nav>
+        </header>
 
-        {/* 5 Core Modules Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {/* 1. Kitchen Waste Log */}
-          <Link
-            href="/kitchen/waste"
-            className="group p-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-xl shadow-emerald-500/10 flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider bg-slate-950/15 px-2.5 py-1 rounded-lg">
-                Chefs &amp; Line Cooks
-              </span>
-              <h2 className="text-xl font-extrabold mt-4">Kitchen Waste Log</h2>
-              <p className="text-slate-900/80 text-sm mt-1 font-medium">
-                Tap-friendly tablet mode to log waste in 5 seconds.
-              </p>
-            </div>
-            <span className="font-extrabold text-sm mt-6 group-hover:translate-x-1 transition-transform">
-              Open Kitchen Log →
-            </span>
-          </Link>
+        <HomeHeroPulse lang={lang} loading={loading} stats={stats} />
 
-          {/* 2. Expiry Radar & Dagens Ret */}
-          <Link
-            href="/kitchen/expiry"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-rose-500/40 hover:border-rose-400 transition flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded-lg">
-                FIFO &amp; Specials
-              </span>
-              <h2 className="text-xl font-bold mt-4 text-white">Expiry Radar</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                Track costly expiry dates &amp; generate Dagens Ret specials.
-              </p>
-            </div>
-            <span className="font-bold text-sm text-rose-400 mt-6 group-hover:translate-x-1 transition-transform">
-              Open Expiry Radar →
-            </span>
-          </Link>
-
-          {/* 3. Allergen & Recipe Cards */}
-          <Link
-            href="/kitchen/recipes"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-sky-500/40 hover:border-sky-400 transition flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-2.5 py-1 rounded-lg">
-                Fødevarestyrelsen Ready
-              </span>
-              <h2 className="text-xl font-bold mt-4 text-white">Allergens &amp; Recipes</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                EU 14 allergen filter &amp; printable line plating cards.
-              </p>
-            </div>
-            <span className="font-bold text-sm text-sky-400 mt-6 group-hover:translate-x-1 transition-transform">
-              Open Recipe Cards →
-            </span>
-          </Link>
-
-          {/* 4. Owner Dashboard & Smart Prep */}
-          <Link
-            href="/dashboard"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">
-                Owners &amp; Head Chefs
-              </span>
-              <h2 className="text-xl font-bold mt-4 text-white">Smart Prep &amp; ROI</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                Track DKK losses &amp; print tomorrow&apos;s adjusted prep sheet.
-              </p>
-            </div>
-            <span className="font-bold text-sm text-emerald-400 mt-6 group-hover:translate-x-1 transition-transform">
-              View Dashboard →
-            </span>
-          </Link>
-
-          {/* 5. Dish Margins */}
-          <Link
-            href="/dashboard/products"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-lg">
-                Menu Engineering
-              </span>
-              <h2 className="text-xl font-bold mt-4 text-white">Dish Margins</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                See true dish profitability after ingredient waste in DKK.
-              </p>
-            </div>
-            <span className="font-bold text-sm text-emerald-400 mt-6 group-hover:translate-x-1 transition-transform">
-              View Margins →
-            </span>
-          </Link>
-
-          {/* 6. Items & Costs */}
-          <Link
-            href="/dashboard/items"
-            className="group p-6 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between min-h-[180px]"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">
-                Kitchen Setup
-              </span>
-              <h2 className="text-xl font-bold mt-4 text-white">Items &amp; Costs</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                Manage ingredients, DKK unit costs, and daily par levels.
-              </p>
-            </div>
-            <span className="font-bold text-sm text-slate-300 mt-6 group-hover:translate-x-1 transition-transform">
-              Manage Kitchen List →
-            </span>
-          </Link>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="max-w-6xl w-full mx-auto border-t border-slate-900 pt-6 flex flex-wrap justify-between items-center text-xs text-slate-500 gap-4">
-        <p>© {new Date().getFullYear()} DynamicPrep • Built in Copenhagen</p>
-        <p>Designed by Chefs &amp; Engineers to reduce Madspild</p>
-      </footer>
-    </div>
+        <HomeModuleGrid lang={lang} />
+      </div>
+    </main>
   )
 }

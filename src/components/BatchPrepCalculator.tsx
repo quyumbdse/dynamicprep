@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
 import { CustomFormulaForm, type EditableFormula } from '@/components/CustomFormulaForm'
+import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 
 const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
@@ -141,16 +142,14 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
 
   return (
     <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 md:p-8 space-y-6 shadow-2xl">
+      {/* Top Brand Logo & Formula Switcher */}
       <div className="flex flex-wrap justify-between items-start gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-            ⚡ {lang === 'da' ? 'Husets Opskrift & Prep Beregner' : 'House Recipe & Prep Scaler'}
-          </span>
-          <h2 className="text-2xl font-extrabold text-white mt-1">
-            {formula ? formula.name : lang === 'da' ? 'Ingen husets opskrifter endnu' : 'No House Recipes Yet'}
-          </h2>
+        <div className="space-y-3">
+          <HouseRecipeLogo lang={lang} />
+
           {formula && (
-            <div className="mt-1.5 space-y-2">
+            <div className="pt-1 space-y-2">
+              <h2 className="text-2xl font-extrabold text-white">{formula.name}</h2>
               <p className="text-xs text-slate-400">
                 {formula.marinateHours && (
                   <span>
@@ -185,7 +184,7 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition"
                 >
-                  ✏️ {lang === 'da' ? 'Rediger' : 'Edit House Recipe'}
+                  ✏️ {lang === 'da' ? 'Rediger' : 'Edit'}
                 </button>
 
                 <button
@@ -230,7 +229,7 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
             }}
             className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition"
           >
-            {showBuilder ? '✕ Close' : lang === 'da' ? '+ Husets Opskrift' : '+ House Recipe'}
+            {showBuilder ? '✕ Close' : lang === 'da' ? '+ Ny StamOpskrift' : '+ New House Recipe'}
           </button>
         </div>
       </div>
@@ -252,13 +251,13 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
       )}
 
             {loading ? (
-        <p className="text-sm text-slate-400">Loading house recipes...</p>
+        <p className="text-sm text-slate-400">Loading StamOpskrift...</p>
       ) : !formula ? (
         <div className="p-8 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-3">
           <p className="text-sm text-slate-300 font-semibold">
             {lang === 'da'
-              ? 'Klik på "+ Husets Opskrift" ovenfor for at oprette jeres egen opskrift.'
-              : 'Click "+ House Recipe" above to add your kitchen’s first custom recipe or prep ratio.'}
+              ? 'Klik på "+ Ny StamOpskrift" ovenfor for at oprette jeres egen grundopskrift.'
+              : 'Click "+ New House Recipe" above to add your kitchen’s first custom formula.'}
           </p>
         </div>
       ) : (

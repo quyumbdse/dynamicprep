@@ -4,9 +4,18 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { AppLogo } from '@/components/AppLogo'
+import { DashboardLogo } from '@/components/DashboardLogo'
 import { DashboardAnalytics } from '@/components/DashboardAnalytics'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useLanguage } from '@/lib/LanguageContext'
+import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
+import { WasteLogLogo } from '@/components/WasteLogLogo'
+import { RecipeCardLogo } from '@/components/RecipeCardLogo'
+import { DishMarginLogo } from '@/components/DishMarginLogo'
+import { ItemsLogo } from '@/components/ItemsLogo'
+
+
+
 
 
 type PrepItem = {
@@ -21,6 +30,7 @@ type PrepItem = {
 type WasteLog = {
   id: string
   item_id: string
+  custom_item_name?: string | null
   quantity: number
   total_cost: number
   reason: 'over_prep' | 'expired' | 'dropped_mistake'
@@ -39,8 +49,7 @@ const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
 export default function OwnerDashboardPage() {
   const supabase = createClient()
-  const { t } = useLanguage()
-
+  const { t, lang } = useLanguage()
 
   const [logs, setLogs] = useState<WasteLog[]>([])
   const [allItems, setAllItems] = useState<PrepItem[]>([])
@@ -56,6 +65,7 @@ export default function OwnerDashboardPage() {
         .select(`
           id,
           item_id,
+          custom_item_name,
           quantity,
           total_cost,
           reason,
@@ -109,7 +119,7 @@ export default function OwnerDashboardPage() {
   const topWastedItems = useMemo(() => {
     const map: Record<string, { name: string; cost: number; qty: number; unit: string }> = {}
     filteredLogs.forEach((log) => {
-      const name = log.prep_items?.name || 'Unknown'
+      const name = log.prep_items?.name || log.custom_item_name || 'Unknown'
       const unit = log.prep_items?.unit || ''
       if (!map[name]) map[name] = { name, cost: 0, qty: 0, unit }
       map[name].cost += Number(log.total_cost)
@@ -196,7 +206,7 @@ export default function OwnerDashboardPage() {
     const headers = ['Date', 'Item', 'Quantity', 'Unit', 'Reason', 'Logged By', 'Loss (DKK)']
     const rows = filteredLogs.map((l) => [
       new Date(l.logged_at).toLocaleDateString('da-DK'),
-      `"${l.prep_items?.name || 'Unknown'}"`,
+      `"${l.prep_items?.name || l.custom_item_name || 'Unknown'}"`,
       l.quantity,
       l.prep_items?.unit || '',
       l.reason,
@@ -207,65 +217,93 @@ export default function OwnerDashboardPage() {
       'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
     const link = document.createElement('a')
     link.setAttribute('href', encodeURI(csvContent))
-    link.setAttribute('download', `prepsense-waste-${dateFilter}.csv`)
+    link.setAttribute('download', `dynamicprep-waste-${dateFilter}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
+    <main className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
       <div className="max-w-6xl mx-auto space-y-8">
-        {/* Top Header */}
-        <div className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-6">
-          <div>
+        {/* Top Header with AppLogo, DashboardLogo & Module Links */}
+        <header className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-6">
+          <div className="flex flex-wrap items-center gap-5">
             <AppLogo size="sm" />
-            <p className="text-slate-400 text-sm mt-2">
-              <span className="text-emerald-400 font-semibold">Copenhagen Bistro</span> • Executive Kitchen Intelligence
-            </p>
+            <div className="hidden sm:block h-8 w-px bg-slate-800" />
+            <DashboardLogo lang={lang} restaurantName="Copenhagen Bistro" />
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 no-print">
+          <nav className="flex flex-wrap items-center gap-2 no-print">
             <LanguageToggle />
+
             <button
+              type="button"
               onClick={handleLoadDemoData}
               disabled={seeding}
-              className="px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-xs transition"
+              className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-xs transition"
             >
-              {seeding ? 'Adding...' : '✨ + Demo Data'}
+              {seeding ? '...' : '✨ + Demo'}
             </button>
+
+            <Link
+              href="/kitchen/recipes"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs transition"
+            >
+              <RecipeCardLogo lang={lang} compact />
+            </Link>
+
+            <Link
+              href="/kitchen/expiry"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-rose-300 font-bold text-xs transition"
+            >
+              <ExpiryRadarLogo lang={lang} compact />
+            </Link>
+
+            <Link
+              href="/dashboard/products"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-bold text-xs transition"
+            >
+              <DishMarginLogo lang={lang} compact />
+            </Link>
+
+
             <Link
               href="/dashboard/items"
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition"
             >
-              💰 {t.dishMargins}
+              <ItemsLogo lang={lang} compact />
             </Link>
+
             <Link
               href="/kitchen/waste"
-              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/15"
+              className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs transition"
             >
-              + {t.wasteLog}
+              <WasteLogLogo lang={lang} compact />
             </Link>
-          </div>
-        </div>
+          </nav>
 
-        {/* Filter Bar & Actions */}
+        </header>
+
+        {/* Last Item Stock Alerts */}
+
+
+        {/* Date Filter & Print / Export Controls */}
         <div className="flex flex-wrap justify-between items-center gap-4 no-print">
           <div className="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
             {[
-              { id: 'today', label: 'Last 24h' },
-              { id: '7d', label: '7 Days' },
-              { id: '30d', label: '30 Days' },
-              { id: 'all', label: 'All Time' },
+              { id: 'today', label: '24h' },
+              { id: '7d', label: '7d' },
+              { id: '30d', label: '30d' },
+              { id: 'all', label: 'All' },
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setDateFilter(tab.id as DateFilter)}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
-                  dateFilter === tab.id
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${dateFilter === tab.id
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 {tab.label}
               </button>
@@ -274,30 +312,90 @@ export default function OwnerDashboardPage() {
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => window.print()}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
             >
-               🖨️ {t.printPrepList}
+              🖨️ {t.printPrepList}
             </button>
             <button
+              type="button"
               onClick={handleExportCSV}
               disabled={filteredLogs.length === 0}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition disabled:opacity-40"
             >
-             📥 {t.exportCsv}
+              📥 {t.exportCsv}
             </button>
           </div>
         </div>
 
-        {/* Modular Visual KPIs, Bar Charts & Smart Prep Sheet */}
+        {/* KPI Cards, Top Costly Items & Tomorrow's Smart Prep Board */}
         <DashboardAnalytics
-  totalLossDKK={totalLossDKK}
-  overPrepLossDKK={overPrepLoss}
-  expiredLossDKK={expiredLoss}
-  logCount={filteredLogs.length}
-  topItems={topWastedItems}
-  prepPlan={fullSmartPrepPlan}
-/>
+          totalLossDKK={totalLossDKK}
+          overPrepLossDKK={overPrepLoss}
+          expiredLossDKK={expiredLoss}
+          logCount={filteredLogs.length}
+          topItems={topWastedItems}
+          prepPlan={fullSmartPrepPlan}
+        />
 
-</div>
-</div>)}
+
+        {/* Detailed Waste Logs Table */}
+        <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden print-card">
+          <div className="p-6 border-b border-slate-800 flex justify-between items-center">
+            <h2 className="text-lg font-bold">{t.wasteLog}</h2>
+            <span className="text-xs text-slate-400">{filteredLogs.length}</span>
+          </div>
+
+          {loading ? (
+            <p className="p-6 text-slate-400">Loading...</p>
+          ) : filteredLogs.length === 0 ? (
+            <p className="p-6 text-slate-400">No waste logs recorded for this period.</p>
+          ) : (
+            <div className="divide-y divide-slate-800">
+              {filteredLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="grid grid-cols-2 md:grid-cols-12 items-center gap-2 p-4 text-sm hover:bg-slate-800/30"
+                >
+                  <div className="md:col-span-2 text-slate-400 text-xs">
+                    {new Date(log.logged_at).toLocaleDateString('da-DK', {
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </div>
+                  <div className="md:col-span-3 font-semibold text-white">
+                    {log.prep_items?.name || log.custom_item_name || 'Unknown Item'}
+                  </div>
+                  <div className="md:col-span-2 text-slate-300">
+                    {log.quantity} {log.prep_items?.unit}
+                  </div>
+                  <div className="md:col-span-2">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-amber-300">
+                      {log.reason.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <div className="md:col-span-1 text-slate-400 text-xs">{log.logged_by}</div>
+                  <div className="md:col-span-1 text-right font-bold text-rose-400">
+                    -{Number(log.total_cost).toFixed(0)} DKK
+                  </div>
+                  <div className="md:col-span-1 text-right no-print">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteLog(log.id)}
+                      className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  )
+}
