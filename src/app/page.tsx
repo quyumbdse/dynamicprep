@@ -110,7 +110,8 @@ export default function DynamicHomePage() {
 
         <HomeHeroPulse lang={lang} loading={loading} stats={stats} />
 
-        <HomeModuleGrid lang={lang} />
+        <HomeModuleGrid lang={lang} stats={stats} />
+
       </div>
     </main>
   )

@@ -8,8 +8,15 @@ import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/ItemsLogo'
 import { DashboardLogo } from '@/components/DashboardLogo'
+import { type LivePulseStats } from '@/components/HomeHeroPulse'
 
-export function HomeModuleGrid({ lang }: { lang: 'en' | 'da' }) {
+export function HomeModuleGrid({
+  lang,
+  stats,
+}: {
+  lang: 'en' | 'da'
+  stats?: LivePulseStats
+}) {
   const kitchenCards = [
     {
       href: '/kitchen/waste',
@@ -30,7 +37,7 @@ export function HomeModuleGrid({ lang }: { lang: 'en' | 'da' }) {
       borderHover: 'hover:border-sky-500/50',
       ctaColor: 'text-sky-400',
       cta: lang === 'da' ? 'Se kort & allergener' : 'Open Recipe Cards',
-      logo: <RecipeCardLogo lang={lang} />,
+      logo: <RecipeCardLogo lang={lang} count={stats?.recipeCount} />,
     },
   ]
 
@@ -47,7 +54,7 @@ export function HomeModuleGrid({ lang }: { lang: 'en' | 'da' }) {
       borderHover: 'hover:border-amber-500/50',
       ctaColor: 'text-amber-400',
       cta: lang === 'da' ? 'Skaler StamOpskrift' : 'Open StamOpskrift',
-      logo: <HouseRecipeLogo lang={lang} />,
+      logo: <HouseRecipeLogo lang={lang} count={stats?.houseRecipeCount} />,
     },
     {
       href: '/dashboard/products',
@@ -67,7 +74,6 @@ export function HomeModuleGrid({ lang }: { lang: 'en' | 'da' }) {
 
   return (
     <div className="space-y-10">
-      {/* Kitchen Line Stations */}
       <section className="space-y-4">
         <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-400">
           👨‍🍳 {lang === 'da' ? 'Køkken & Service Moduler' : 'Kitchen & Line Stations'}
@@ -92,7 +98,6 @@ export function HomeModuleGrid({ lang }: { lang: 'en' | 'da' }) {
         </div>
       </section>
 
-      {/* Executive & Owner Modules */}
       <section className="space-y-4">
         <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-400">
           💼 {lang === 'da' ? 'Ejer & Økonomi Moduler' : 'Executive & Owner Intelligence'}

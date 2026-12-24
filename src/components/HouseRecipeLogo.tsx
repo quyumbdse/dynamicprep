@@ -1,9 +1,11 @@
 export function HouseRecipeLogo({
   lang = 'en',
   compact = false,
+  count,
 }: {
   lang?: 'en' | 'da'
   compact?: boolean
+  count?: number
 }) {
   if (compact) {
     return (
@@ -30,7 +32,7 @@ export function HouseRecipeLogo({
     )
   }
 
-    return (
+  return (
     <div className="flex items-start gap-3.5 min-w-0">
       <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
         <svg
@@ -59,6 +61,11 @@ export function HouseRecipeLogo({
           <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
             {lang === 'da' ? 'Husets Kode' : 'House Formula'}
           </span>
+          {typeof count === 'number' && (
+            <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold shrink-0">
+              {count}
+            </span>
+          )}
         </div>
         <p className="text-xs text-slate-400 mt-1 leading-relaxed">
           {lang === 'da'
