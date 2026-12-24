@@ -103,14 +103,14 @@ export function HomeModuleGrid({
           💼 {lang === 'da' ? 'Ejer & Økonomi Moduler' : 'Executive & Owner Intelligence'}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {ownerCards.map((card, idx) => (
             <Link
               key={`${card.href}-${idx}`}
               href={card.href}
-              className={`group p-5 sm:p-6 rounded-3xl bg-slate-900 hover:bg-slate-800/80 border border-slate-800 ${card.borderHover} transition flex flex-col justify-between space-y-5 shadow-xl`}
+              className={`group p-5 sm:p-6 rounded-3xl bg-slate-900 hover:bg-slate-800/80 border border-slate-800 ${card.borderHover} transition flex flex-col justify-between space-y-5 shadow-xl min-w-0`}
             >
-              <div>{card.logo}</div>
+              <div className="min-w-0">{card.logo}</div>
               <div
                 className={`flex justify-between items-center text-xs font-extrabold ${card.ctaColor} pt-3 border-t border-slate-800/80`}
               >
@@ -120,6 +120,7 @@ export function HomeModuleGrid({
             </Link>
           ))}
         </div>
+
       </section>
     </div>
   )
