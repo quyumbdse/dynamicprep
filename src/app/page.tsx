@@ -86,22 +86,30 @@ export default function DynamicHomePage() {
   }, [supabase])
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white p-4 sm:p-6 md:p-8">
+    <main className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-white px-3.5 py-5 sm:p-6 md:p-8">
       <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
-        <header className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-5">
-          <AppLogo size="md" />
+        {/* Responsive Header: Stacks cleanly on phones, horizontal on tablet/desktop */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div className="flex items-center justify-between">
+            <AppLogo size="md" />
+            <div className="sm:hidden">
+              <LanguageToggle />
+            </div>
+          </div>
 
-          <nav className="flex flex-wrap items-center gap-2.5">
-            <LanguageToggle />
+          <nav className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <div className="hidden sm:block">
+              <LanguageToggle />
+            </div>
             <Link
               href="/kitchen/waste"
-              className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm transition"
+              className="flex items-center justify-center px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm transition"
             >
               <WasteLogLogo lang={lang} compact />
             </Link>
             <Link
               href="/dashboard"
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs sm:text-sm transition"
+              className="flex items-center justify-center px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs sm:text-sm transition"
             >
               <DashboardLogo lang={lang} compact />
             </Link>
@@ -111,7 +119,6 @@ export default function DynamicHomePage() {
         <HomeHeroPulse lang={lang} loading={loading} stats={stats} />
 
         <HomeModuleGrid lang={lang} stats={stats} />
-
       </div>
     </main>
   )

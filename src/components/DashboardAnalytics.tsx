@@ -1,6 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { useLanguage } from '@/lib/LanguageContext'
+
+export type CostlyItemStat = {
+  name: string
+  cost: number
+  qty: number
+  unit: string
+}
 
 export type SmartPrepSuggestion = {
   id: string
@@ -11,13 +19,6 @@ export type SmartPrepSuggestion = {
   reduction: number
   savedDKK: number
   isAdjusted: boolean
-}
-
-export type CostlyItemStat = {
-  name: string
-  unit: string
-  qty: number
-  cost: number
 }
 
 export function DashboardAnalytics({
@@ -35,95 +36,143 @@ export function DashboardAnalytics({
   topItems: CostlyItemStat[]
   prepPlan: SmartPrepSuggestion[]
 }) {
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const { lang } = useLanguage()
 
-  const dailySavings = prepPlan.reduce((sum, item) => sum + item.savedDKK, 0)
-  const yearlySavings = dailySavings * 300 // ~300 operating days/year
-  const maxItemCost = topItems[0]?.cost || 1
+  const [onlyAdjusted, setOnlyAdjusted] = useState(false)
+  const [prepSearch, setPrepSearch] = useState('')
+  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({})
+
+  const totalSmartPrepSavingsDKK = prepPlan.reduce((sum, item) => sum + item.savedDKK, 0)
+  const adjustedCount = prepPlan.filter((p) => p.isAdjusted).length
+  const maxItemCost = topItems.length > 0 ? Math.max(...topItems.map((i) => i.cost)) : 1
+
+  // Dynamic Waste Breakdown Percentages
+  const mistakeLossDKK = Math.max(0, totalLossDKK - overPrepLossDKK - expiredLossDKK)
+  const overPrepPct = totalLossDKK > 0 ? Math.round((overPrepLossDKK / totalLossDKK) * 100) : 0
+  const expiredPct = totalLossDKK > 0 ? Math.round((expiredLossDKK / totalLossDKK) * 100) : 0
+  const mistakePct = totalLossDKK > 0 ? Math.max(0, 100 - overPrepPct - expiredPct) : 0
+
+  const visiblePrepPlan = useMemo(() => {
+    return prepPlan.filter((item) => {
+      const matchesToggle = !onlyAdjusted || item.isAdjusted
+      const matchesSearch =
+        !prepSearch || item.name.toLowerCase().includes(prepSearch.toLowerCase())
+      return matchesToggle && matchesSearch
+    })
+  }, [prepPlan, onlyAdjusted, prepSearch])
+
+  const completedPrepCount = prepPlan.filter((item) => checkedIds[item.id]).length
+
+  function toggleChecked(id: string) {
+    setCheckedIds((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
 
   return (
-    <div className="space-y-8">
-      {/* 1. Executive KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 print-card">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Total Waste Loss
+    <div className="space-y-6 sm:space-y-8">
+      {/* 1. Responsive 4-Card KPI Row */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+          <p className="text-xs text-slate-400 font-semibold truncate">
+            {lang === 'da' ? 'Samlet Madspild' : 'Total Waste Loss'}
           </p>
-          <p className="text-3xl font-extrabold text-rose-400 mt-2">
-            {totalLossDKK.toFixed(0)} DKK
+          <p className="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1.5 truncate">
+            -{totalLossDKK.toLocaleString('da-DK', { maximumFractionDigits: 0 })} DKK
           </p>
-          <p className="text-xs text-slate-500 mt-2">From {logCount} kitchen entries</p>
-        </div>
-
-        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 print-card">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Over-Prep Waste
-          </p>
-          <p className="text-3xl font-extrabold text-amber-400 mt-2">
-            {overPrepLossDKK.toFixed(0)} DKK
-          </p>
-          <p className="text-xs text-slate-500 mt-2">
-            {totalLossDKK > 0 ? Math.round((overPrepLossDKK / totalLossDKK) * 100) : 0}% preventable
+          <p className="text-[11px] text-slate-500 mt-1">
+            {logCount} {lang === 'da' ? 'registreringer' : 'logged entries'}
           </p>
         </div>
 
-        <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 print-card">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Expired / Spoiled
+        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+          <p className="text-xs text-slate-400 font-semibold truncate">
+            {lang === 'da' ? 'Overproduktion Tab' : 'Over-Prep Loss'}
           </p>
-          <p className="text-3xl font-extrabold text-orange-400 mt-2">
-            {expiredLossDKK.toFixed(0)} DKK
+          <p className="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1.5 truncate">
+            -{overPrepLossDKK.toLocaleString('da-DK', { maximumFractionDigits: 0 })} DKK
           </p>
-          <p className="text-xs text-slate-500 mt-2">FIFO &amp; storage indicator</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 p-6 rounded-2xl border border-emerald-500/40 print-card">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            Est. Yearly Savings
-          </p>
-          <p className="text-3xl font-extrabold text-emerald-400 mt-2">
-            +{yearlySavings.toLocaleString('da-DK')} DKK
-          </p>
-          <p className="text-xs text-emerald-300/80 mt-2">
-            ~{dailySavings} DKK saved per prep cycle
+          <p className="text-[11px] text-slate-500 mt-1">
+            {overPrepPct}% {lang === 'da' ? 'af samlet spild' : 'of total waste'}
           </p>
         </div>
-      </div>
 
-      {/* 2. Side-by-Side Visual Bars + Interactive Smart Prep Board */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left 5 Columns: Where Money Is Lost */}
-        <div className="lg:col-span-5 bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-5 print-card">
-          <div>
-            <h2 className="text-lg font-bold text-white">🔥 Top Costly Waste Items</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Highest DKK loss by ingredient
-            </p>
+        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+          <p className="text-xs text-slate-400 font-semibold truncate">
+            {lang === 'da' ? 'Udløbet Råvaretab' : 'Expired Loss'}
+          </p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-orange-400 mt-1.5 truncate">
+            -{expiredLossDKK.toLocaleString('da-DK', { maximumFractionDigits: 0 })} DKK
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {expiredPct}% {lang === 'da' ? 'af samlet spild' : 'of total waste'}
+          </p>
+        </div>
+
+        <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 min-w-0">
+          <p className="text-xs text-emerald-300 font-bold truncate">
+            {lang === 'da' ? 'Smart Prep Besparelse / Dag' : 'Daily Smart Prep Savings'}
+          </p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1.5 truncate">
+            +{totalSmartPrepSavingsDKK.toLocaleString('da-DK')} DKK
+          </p>
+          <p className="text-[11px] text-emerald-200/70 mt-1">
+            ~{(totalSmartPrepSavingsDKK * 30).toLocaleString('da-DK')} DKK / {lang === 'da' ? 'md.' : 'mo'}
+          </p>
+        </div>
+      </section>
+
+      {/* 2. Interactive Split Section: Cost Drivers + Interactive Smart Prep Board */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 5 Cols: Top Costly Items & Dynamic Waste Breakdown Bar */}
+        <div className="lg:col-span-5 bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-5 min-w-0">
+          <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h2 className="text-sm sm:text-base font-extrabold text-white">
+              🔥 {lang === 'da' ? 'Top Dyreste Madspild' : 'Top Costly Waste Items'}
+            </h2>
+            <span className="text-[11px] text-slate-400">DKK</span>
           </div>
 
+          {/* Stacked Reason Breakdown Bar */}
+          {totalLossDKK > 0 && (
+            <div className="space-y-2 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+              <div className="flex justify-between text-[11px] font-bold">
+                <span className="text-amber-400">Over-Prep {overPrepPct}%</span>
+                <span className="text-orange-400">Expired {expiredPct}%</span>
+                <span className="text-rose-400">Drop/Err {mistakePct}%</span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+                {overPrepPct > 0 && (
+                  <div className="bg-amber-400 h-full" style={{ width: `${overPrepPct}%` }} />
+                )}
+                {expiredPct > 0 && (
+                  <div className="bg-orange-500 h-full" style={{ width: `${expiredPct}%` }} />
+                )}
+                {mistakeLossDKK > 0 && (
+                  <div className="bg-rose-500 h-full" style={{ width: `${mistakePct}%` }} />
+                )}
+              </div>
+            </div>
+          )}
+
           {topItems.length === 0 ? (
-            <p className="text-sm text-slate-500 py-8 text-center">
-              No waste logged in this period yet.
+            <p className="text-xs text-slate-500 py-4">
+              {lang === 'da' ? 'Ingen spilddata i valgte periode.' : 'No waste recorded in this period.'}
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {topItems.map((item) => {
-                const pct = Math.max(8, Math.round((item.cost / maxItemCost) * 100))
+                const widthPct = Math.max(8, Math.round((item.cost / maxItemCost) * 100))
                 return (
                   <div key={item.name} className="space-y-1.5">
-                    <div className="flex justify-between text-sm">
-                      <span className="font-semibold text-slate-200">
-                        {item.name}{' '}
-                        <span className="text-xs text-slate-500">
-                          ({item.qty} {item.unit})
-                        </span>
+                    <div className="flex justify-between items-baseline gap-2 text-xs">
+                      <span className="font-bold text-slate-200 truncate">{item.name}</span>
+                      <span className="font-extrabold text-rose-400 shrink-0">
+                        -{item.cost.toFixed(0)} DKK ({item.qty} {item.unit})
                       </span>
-                      <span className="font-bold text-rose-400">{item.cost.toFixed(0)} DKK</span>
                     </div>
-                    <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full transition-all duration-500"
-                        style={{ width: `${pct}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500"
+                        style={{ width: `${widthPct}%` }}
                       />
                     </div>
                   </div>
@@ -133,88 +182,131 @@ export function DashboardAnalytics({
           )}
         </div>
 
-        {/* Right 7 Columns: Tomorrow's Smart Prep Action Board */}
-        <div className="lg:col-span-7 bg-slate-900 p-6 rounded-2xl border border-amber-500/30 space-y-4 print-card">
-          <div className="flex justify-between items-start gap-4">
+        {/* Right 7 Cols: Interactive Tomorrow's Smart Prep Checklist */}
+        <div className="lg:col-span-7 bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-4 min-w-0 print-card">
+          <div className="flex flex-wrap justify-between items-start gap-3 border-b border-slate-800 pb-3">
             <div>
-              <h2 className="text-lg font-bold text-amber-400">
-                📋 Tomorrow&apos;s Smart Prep Sheet
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Auto-adjusted targets based on over-prep history (tap to check off)
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-extrabold text-emerald-400">
+                  ⚡ {lang === 'da' ? 'I Morgens Smart Prep Plan' : "Tomorrow's Smart Prep Plan"}
+                </h2>
+                {prepPlan.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">
+                    {completedPrepCount}/{prepPlan.length}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                {lang === 'da'
+                  ? 'Tryk på en vare for at markere som klar til service'
+                  : 'Tap items as prepped • Auto-adjusted from recent over-prep'}
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300 shrink-0 no-print">
-              {Object.values(checked).filter(Boolean).length}/{prepPlan.length} Done
-            </span>
+
+            {/* Filter Toggle: Adjusted Only vs All */}
+            <div className="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1 no-print">
+              <button
+                type="button"
+                onClick={() => setOnlyAdjusted(false)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  !onlyAdjusted ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {lang === 'da' ? `Alle (${prepPlan.length})` : `All (${prepPlan.length})`}
+              </button>
+              <button
+                type="button"
+                                onClick={() => setOnlyAdjusted(true)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  onlyAdjusted ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {lang === 'da' ? `Justeret (${adjustedCount})` : `Adjusted (${adjustedCount})`}
+              </button>
+            </div>
           </div>
 
-          {prepPlan.length === 0 ? (
-            <p className="text-sm text-slate-500 py-8 text-center">
-              Add kitchen items in &quot;Items &amp; Prices&quot; to generate your prep sheet.
+          {/* Instant Search Input */}
+          {prepPlan.length > 0 && (
+            <input
+              type="text"
+              placeholder={lang === 'da' ? '🔍 Søg i prep-listen...' : '🔍 Filter prep items...'}
+              value={prepSearch}
+              onChange={(e) => setPrepSearch(e.target.value)}
+              className="w-full p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500 no-print"
+            />
+          )}
+
+          {visiblePrepPlan.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">
+              {prepPlan.length === 0
+                ? lang === 'da'
+                  ? 'Tilføj råvarer under Varer & Priser.'
+                  : 'Add kitchen items in Items & Prices.'
+                : lang === 'da'
+                ? 'Ingen prep-varer matcher dit filter.'
+                : 'No prep items match your current filter.'}
             </p>
           ) : (
-            <div className="space-y-2.5">
-              {prepPlan.map((item) => {
-                const isDone = !!checked[item.id]
+            <div className="divide-y divide-slate-800 max-h-[380px] overflow-y-auto pr-1">
+              {visiblePrepPlan.map((row) => {
+                const isDone = !!checkedIds[row.id]
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setChecked((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
-                    className={`w-full p-4 rounded-xl border text-left transition flex justify-between items-center ${
-                      isDone
-                        ? 'bg-emerald-950/20 border-emerald-500/30 opacity-50'
-                        : item.isAdjusted
-                        ? 'bg-slate-800/90 border-amber-500/40 hover:border-amber-400'
-                        : 'bg-slate-800/40 border-slate-800 hover:border-slate-700'
+                  <div
+                    key={row.id}
+                    onClick={() => toggleChecked(row.id)}
+                    className={`py-3 px-2 rounded-xl cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+                      isDone ? 'opacity-50 bg-emerald-950/10' : 'hover:bg-slate-800/40'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold no-print ${
+                        className={`w-5 h-5 rounded-md flex items-center justify-center font-bold shrink-0 transition ${
                           isDone
                             ? 'bg-emerald-500 text-slate-950'
-                            : 'border border-slate-500 text-transparent'
+                            : 'border border-slate-600 text-transparent'
                         }`}
                       >
                         ✓
                       </span>
-                      <div>
-                        <p className={`font-bold text-sm ${isDone ? 'line-through text-slate-400' : 'text-white'}`}>
-                          {item.name}
+                      <div className="min-w-0">
+                        <p
+                          className={`font-extrabold text-sm truncate ${
+                            isDone ? 'line-through text-slate-400' : 'text-white'
+                          }`}
+                        >
+                          {row.name}
                         </p>
-                        {item.isAdjusted ? (
-                          <p className="text-xs text-amber-400">
-                            ↓ Cut by {item.reduction} {item.unit} • Saves ~{item.savedDKK} DKK
-                          </p>
-                        ) : (
-                          <p className="text-xs text-slate-500">Standard par level</p>
-                        )}
+                        <p className="text-slate-400">
+                          {lang === 'da' ? 'Normal par:' : 'Normal par:'} {row.normalPar} {row.unit}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="text-right">
-                      {item.isAdjusted && (
-                        <p className="text-[11px] text-slate-400 line-through">
-                          {item.normalPar} {item.unit}
-                        </p>
-                      )}
-                      <p
-                        className={`text-sm font-extrabold ${
-                          item.isAdjusted ? 'text-emerald-400' : 'text-slate-200'
+                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-8 sm:pl-0">
+                      <span
+                        className={`px-3 py-1 rounded-xl font-extrabold text-xs ${
+                          row.isAdjusted
+                            ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                            : 'bg-slate-800 text-slate-300'
                         }`}
                       >
-                        {item.suggestedPrep > 0 ? `${item.suggestedPrep} ${item.unit}` : 'As needed'}
-                      </p>
+                        {lang === 'da' ? 'Prep:' : 'Prep:'} {row.suggestedPrep} {row.unit}
+                      </span>
+
+                      {row.isAdjusted && (
+                        <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 font-bold text-[11px]">
+                          -{row.reduction} {row.unit} (+{row.savedDKK} DKK)
+                        </span>
+                      )}
                     </div>
-                  </button>
+                  </div>
                 )
               })}
             </div>
           )}
         </div>
-      </div>
+      </section>
     </div>
   )
 }
