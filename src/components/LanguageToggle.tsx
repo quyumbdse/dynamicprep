@@ -6,6 +6,7 @@ export function LanguageToggle() {
   const { lang, toggleLang } = useLanguage()
 
   return (
+    <div className="inline-flex items-center bg-slate-900 p-0.5 rounded-xl  shrink-0 whitespace-nowrap">
     <button
       type="button"
       onClick={toggleLang}
@@ -14,5 +15,7 @@ export function LanguageToggle() {
     >
       <span>{lang === 'en' ? '🇩🇰 DA' : '🇬🇧 EN'}</span>
     </button>
+     
+  </div>
   )
 }
