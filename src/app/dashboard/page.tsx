@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
-import { TopAppNav } from '@/components/TopAppNav'
 import { DashboardAnalytics } from '@/components/DashboardAnalytics'
 import { useLanguage } from '@/lib/LanguageContext'
+import { usePageNavAction } from '@/lib/NavActionContext'
 
 type PrepItem = {
   id: string
@@ -83,6 +83,48 @@ export default function OwnerDashboardPage() {
     fetchDashboardData()
   }, [fetchDashboardData])
 
+  const handleLoadDemoData = useCallback(async () => {
+    if (allItems.length === 0) {
+      alert('Please add at least 1 kitchen item first!')
+      return
+    }
+    setSeeding(true)
+    const sampleEntries = allItems.slice(0, 4).map((item, idx) => {
+      const reasons: ('over_prep' | 'expired' | 'dropped_mistake')[] = [
+        'over_prep',
+        'over_prep',
+        'expired',
+        'dropped_mistake',
+      ]
+      const chefs = ['Head Chef', 'Chef 1', 'Chef 2', 'Head Chef']
+      const qty = item.unit === 'pcs' ? 6 : 1.5
+      return {
+        restaurant_id: RESTAURANT_ID,
+        item_id: item.id,
+        quantity: qty,
+        total_cost: qty * Number(item.cost_per_unit),
+        reason: reasons[idx % reasons.length],
+        logged_by: chefs[idx % chefs.length],
+      }
+    })
+
+    await supabase.from('waste_logs').insert(sampleEntries)
+    await fetchDashboardData()
+    setSeeding(false)
+  }, [allItems, supabase, fetchDashboardData])
+
+  usePageNavAction(
+    <button
+      type="button"
+      onClick={handleLoadDemoData}
+      disabled={seeding}
+      className="px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs transition whitespace-nowrap"
+    >
+      {seeding ? '...' : '✨ + Demo'}
+    </button>,
+    [seeding, handleLoadDemoData]
+  )
+
   const filteredLogs = useMemo(() => {
     const now = new Date()
     return logs.filter((log) => {
@@ -155,36 +197,6 @@ export default function OwnerDashboardPage() {
     })
   }, [allItems, filteredLogs])
 
-  async function handleLoadDemoData() {
-    if (allItems.length === 0) {
-      alert('Please add at least 1 kitchen item first!')
-      return
-    }
-    setSeeding(true)
-    const sampleEntries = allItems.slice(0, 4).map((item, idx) => {
-      const reasons: ('over_prep' | 'expired' | 'dropped_mistake')[] = [
-        'over_prep',
-        'over_prep',
-        'expired',
-        'dropped_mistake',
-      ]
-      const chefs = ['Head Chef', 'Chef 1', 'Chef 2', 'Head Chef']
-      const qty = item.unit === 'pcs' ? 6 : 1.5
-      return {
-        restaurant_id: RESTAURANT_ID,
-        item_id: item.id,
-        quantity: qty,
-        total_cost: qty * Number(item.cost_per_unit),
-        reason: reasons[idx % reasons.length],
-        logged_by: chefs[idx % chefs.length],
-      }
-    })
-
-    await supabase.from('waste_logs').insert(sampleEntries)
-    await fetchDashboardData()
-    setSeeding(false)
-  }
-
   async function handleDeleteLog(id: string) {
     await supabase.from('waste_logs').delete().eq('id', id)
     setLogs((prev) => prev.filter((l) => l.id !== id))
@@ -212,155 +224,148 @@ export default function OwnerDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-white pb-20 md:pb-8">
-      {/* Shared Single-Line Top Bar + Mobile Bottom App Dock */}
-      <TopAppNav />
-
-      <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-        {/* Responsive Date Filter & Print / Export Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-          <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
-            {[
-              { id: 'today', label: '24h' },
-              { id: '7d', label: '7d' },
-              { id: '30d', label: '30d' },
-              { id: 'all', label: 'All' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setDateFilter(tab.id as DateFilter)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                  dateFilter === tab.id
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+          {[
+            { id: 'today', label: '24h' },
+            { id: '7d', label: '7d' },
+            { id: '30d', label: '30d' },
+            { id: 'all', label: 'All' },
+          ].map((tab) => (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => window.print()}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
+              onClick={() => setDateFilter(tab.id as DateFilter)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                dateFilter === tab.id
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'text-slate-400 hover:text-white'
+              }`}
             >
-              🖨️ {t.printPrepList}
+              {tab.label}
             </button>
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              disabled={filteredLogs.length === 0}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition disabled:opacity-40"
-            >
-              📥 {t.exportCsv}
-            </button>
-          </div>
+          ))}
         </div>
 
-        {/* KPI Cards, Top Costly Items & Tomorrow's Smart Prep Board */}
-        <DashboardAnalytics
-          totalLossDKK={totalLossDKK}
-          overPrepLossDKK={overPrepLoss}
-          expiredLossDKK={expiredLoss}
-          logCount={filteredLogs.length}
-          topItems={topWastedItems}
-          prepPlan={fullSmartPrepPlan}
-        />
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            🖨️ {t.printPrepList}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            disabled={filteredLogs.length === 0}
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition disabled:opacity-40"
+          >
+            📥 {t.exportCsv}
+          </button>
+        </div>
+      </div>
 
-                {/* Responsive Waste Logs (Stacked Cards on Mobile, 12-Col Table on Tablet/Desktop) */}
-        <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden print-card">
-          <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center">
-            <h2 className="text-base sm:text-lg font-bold">{t.wasteLog}</h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs text-slate-300 font-bold">
-              {filteredLogs.length}
-            </span>
-          </div>
+      <DashboardAnalytics
+        totalLossDKK={totalLossDKK}
+        overPrepLossDKK={overPrepLoss}
+        expiredLossDKK={expiredLoss}
+        logCount={filteredLogs.length}
+        topItems={topWastedItems}
+        prepPlan={fullSmartPrepPlan}
+      />
 
-          {loading ? (
-            <p className="p-6 text-slate-400 text-sm">Loading...</p>
-          ) : filteredLogs.length === 0 ? (
-            <p className="p-6 text-slate-400 text-sm">No waste logs recorded for this period.</p>
-          ) : (
-            <div className="divide-y divide-slate-800">
-              {filteredLogs.map((log) => {
-                const itemName = log.prep_items?.name || log.custom_item_name || 'Unknown Item'
-                const formattedDate = new Date(log.logged_at).toLocaleDateString('da-DK', {
-                  day: '2-digit',
-                  month: 'short',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })
+      <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden print-card">
+        <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center">
+          <h2 className="text-base sm:text-lg font-bold">{t.wasteLog}</h2>
+          <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs text-slate-300 font-bold">
+            {filteredLogs.length}
+          </span>
+        </div>
 
-                return (
-                  <div key={log.id} className="p-4 hover:bg-slate-800/30 transition">
-                    {/* Mobile Card View (< 768px) */}
-                    <div className="md:hidden space-y-2">
-                      <div className="flex justify-between items-start gap-2">
-                        <div className="min-w-0">
-                          <p className="font-bold text-white text-sm truncate">{itemName}</p>
-                          <p className="text-[11px] text-slate-400">
-                            {formattedDate} • {log.logged_by}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-extrabold text-rose-400 text-sm">
-                            -{Number(log.total_cost).toFixed(0)} DKK
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteLog(log.id)}
-                            className="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 no-print"
-                          >
-                            ✕
-                          </button>
-                        </div>
+                {loading ? (
+          <p className="p-6 text-slate-400 text-sm">Loading...</p>
+        ) : filteredLogs.length === 0 ? (
+          <p className="p-6 text-slate-400 text-sm">No waste logs recorded for this period.</p>
+        ) : (
+          <div className="divide-y divide-slate-800">
+            {filteredLogs.map((log) => {
+              const itemName = log.prep_items?.name || log.custom_item_name || 'Unknown Item'
+              const formattedDate = new Date(log.logged_at).toLocaleDateString('da-DK', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+
+              return (
+                <div key={log.id} className="p-4 hover:bg-slate-800/30 transition">
+                  {/* Mobile Card View (< 768px) */}
+                  <div className="md:hidden space-y-2">
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-white text-sm truncate">{itemName}</p>
+                        <p className="text-[11px] text-slate-400">
+                          {formattedDate} • {log.logged_by}
+                        </p>
                       </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-300 font-semibold">
-                          {log.quantity} {log.prep_items?.unit}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-extrabold text-rose-400 text-sm">
+                          -{Number(log.total_cost).toFixed(0)} DKK
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-amber-300">
-                          {log.reason.replace('_', ' ')}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Tablet & Desktop 12-Col Row View (>= 768px) */}
-                    <div className="hidden md:grid md:grid-cols-12 items-center gap-2 text-sm">
-                      <div className="md:col-span-2 text-slate-400 text-xs">{formattedDate}</div>
-                      <div className="md:col-span-3 font-semibold text-white truncate">{itemName}</div>
-                      <div className="md:col-span-2 text-slate-300">
-                        {log.quantity} {log.prep_items?.unit}
-                      </div>
-                      <div className="md:col-span-2">
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-amber-300">
-                          {log.reason.replace('_', ' ')}
-                        </span>
-                      </div>
-                      <div className="md:col-span-1 text-slate-400 text-xs truncate">{log.logged_by}</div>
-                      <div className="md:col-span-1 text-right font-bold text-rose-400">
-                        -{Number(log.total_cost).toFixed(0)} DKK
-                      </div>
-                      <div className="md:col-span-1 text-right no-print">
                         <button
                           type="button"
                           onClick={() => handleDeleteLog(log.id)}
-                          className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition"
+                          className="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 no-print"
                         >
                           ✕
                         </button>
                       </div>
                     </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-300 font-semibold">
+                        {log.quantity} {log.prep_items?.unit}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-amber-300">
+                        {log.reason.replace('_', ' ')}
+                      </span>
+                    </div>
                   </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+
+                  {/* Tablet & Desktop 12-Col Row View (>= 768px) */}
+                  <div className="hidden md:grid md:grid-cols-12 items-center gap-2 text-sm">
+                    <div className="md:col-span-2 text-slate-400 text-xs">{formattedDate}</div>
+                    <div className="md:col-span-3 font-semibold text-white truncate">{itemName}</div>
+                    <div className="md:col-span-2 text-slate-300">
+                      {log.quantity} {log.prep_items?.unit}
+                    </div>
+                    <div className="md:col-span-2">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-amber-300">
+                        {log.reason.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="md:col-span-1 text-slate-400 text-xs truncate">{log.logged_by}</div>
+                    <div className="md:col-span-1 text-right font-bold text-rose-400">
+                      -{Number(log.total_cost).toFixed(0)} DKK
+                    </div>
+                    <div className="md:col-span-1 text-right no-print">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLog(log.id)}
+                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+    </main>
   )
 }
+

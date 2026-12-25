@@ -1,22 +1,13 @@
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import './globals.css'
 import { LanguageProvider } from '@/lib/LanguageContext'
+import { NavActionProvider } from '@/lib/NavActionContext'
+import { AppShell } from '@/components/AppShell'
 
 export const metadata: Metadata = {
-  title: 'DynamicPrep — Kitchen Intelligence',
-  description: 'Food waste tracking, expiry radar & smart prep list for kitchens',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'DynamicPrep',
-  },
-}
-
-export const viewport: Viewport = {
-  themeColor: '#10b981',
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
+  title: 'DynamicPrep | Kitchen Waste, Expiry Radar & Smart Prep',
+  description: 'Copenhagen Kitchen Intelligence, Food Waste Tracker & EU 14 Allergen Cards',
+  manifest: '/manifest.json',
 }
 
 export default function RootLayout({
@@ -27,7 +18,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-slate-950 text-white antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <NavActionProvider>
+            <AppShell>{children}</AppShell>
+          </NavActionProvider>
+        </LanguageProvider>
       </body>
     </html>
   )
