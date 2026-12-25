@@ -34,6 +34,12 @@ export type EditableFormula = {
   steps: string[]
 }
 
+type SimpleIngredientRow = {
+  item: string
+  amount: number
+  unit: 'g' | 'ml'
+}
+
 export function CustomFormulaForm({
   lang = 'en',
   initialData,
@@ -67,26 +73,52 @@ export function CustomFormulaForm({
   const [addingStorage, setAddingStorage] = useState(false)
   const [newStorageName, setNewStorageName] = useState('')
 
-  const [baseIngredient, setBaseIngredient] = useState(initialData?.baseIngredient || '')
-  const [defaultWeightKg, setDefaultWeightKg] = useState(String(initialData?.defaultWeightKg || '10'))
   const [shelfLifeDays, setShelfLifeDays] = useState(String(initialData?.shelfLifeDays || '3'))
   const [marinateHours, setMarinateHours] = useState(initialData?.marinateHours || '')
 
-  const [ratios, setRatios] = useState<RatioRow[]>(
-    initialData?.ratios && initialData.ratios.length > 0
-      ? initialData.ratios
-      : [
-          { item: 'Olive / Rapeseed Oil', gramsPerKg: 50, unit: 'ml' },
-          { item: 'Fine Sea Salt (1.8%)', gramsPerKg: 18, unit: 'g' },
-        ]
-  )
+  // Simple list of ingredients with exact recipe amounts (grams or ml)
+  const [ingredients, setIngredients] = useState<SimpleIngredientRow[]>(() => {
+    if (initialData?.ratios && initialData.ratios.length > 0) {
+      const baseKg = Number(initialData.defaultWeightKg || 1)
+      const list: SimpleIngredientRow[] = initialData.ratios.map((r) => ({
+        item: r.item,
+        amount: Math.round(r.gramsPerKg * baseKg),
+        unit: r.unit === 'ml' ? 'ml' : 'g',
+      }))
+      // Include legacy baseIngredient if it wasn't already inside ratios
+      if (
+        initialData.baseIngredient &&
+        initialData.baseIngredient !== 'Total Batch' &&
+        !list.some((x) => x.item.toLowerCase() === initialData.baseIngredient.toLowerCase())
+      ) {
+        list.unshift({
+          item: initialData.baseIngredient,
+          amount: Math.round(baseKg * 1000),
+          unit: 'g',
+        })
+      }
+      return list
+    }
+    return [
+      { item: 'Tipo 00 Flour', amount: 1350, unit: 'g' },
+      { item: 'Øland Flour', amount: 450, unit: 'g' },
+      { item: 'Water', amount: 1500, unit: 'ml' },
+      { item: 'Surdej', amount: 200, unit: 'g' },
+      { item: 'Gær', amount: 15, unit: 'g' },
+      { item: 'Salt', amount: 55, unit: 'g' },
+    ]
+  })
 
   const [stepsText, setStepsText] = useState(
     initialData?.steps && initialData.steps.length > 0
       ? initialData.steps.join('\n')
-      : '1. Mix all ingredients thoroughly.\n2. Coat base item evenly and seal in gastro tray.\n3. Label with date & expiry and rest in cooler.'
+      : '1. Weigh and mix all ingredients.\n2. Ferment / rest as required.\n3. Label tray with date and expiry.'
   )
   const [saving, setSaving] = useState(false)
+
+  // Auto-sum total weight in kg from every ingredient entered
+  const totalGrams = ingredients.reduce((sum, row) => sum + (Number(row.amount) || 0), 0)
+  const autoTotalKg = Number((totalGrams / 1000).toFixed(2))
 
   function handleNameChange(val: string) {
     setName(val)
@@ -113,22 +145,22 @@ export function CustomFormulaForm({
     setAddingStorage(false)
   }
 
-  function updateRatio(idx: number, field: keyof RatioRow, value: string | number) {
-    setRatios((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)))
+  function updateRow(idx: number, field: keyof SimpleIngredientRow, value: string | number) {
+    setIngredients((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)))
   }
 
-  function addRatioRow() {
-    setRatios((prev) => [...prev, { item: '', gramsPerKg: 15, unit: 'g' }])
+  function addRow() {
+    setIngredients((prev) => [...prev, { item: '', amount: 100, unit: 'g' }])
   }
 
-  function removeRatioRow(idx: number) {
-    setRatios((prev) => prev.filter((_, i) => i !== idx))
+  function removeRow(idx: number) {
+    setIngredients((prev) => prev.filter((_, i) => i !== idx))
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const cleanRatios = ratios.filter((r) => r.item.trim() && r.gramsPerKg > 0)
-    if (!name.trim() || !baseIngredient.trim() || cleanRatios.length === 0) return
+    const validRows = ingredients.filter((r) => r.item.trim() && r.amount > 0)
+    if (!name.trim() || validRows.length === 0 || autoTotalKg <= 0) return
 
     setSaving(true)
     const cleanSteps = stepsText
@@ -136,16 +168,23 @@ export function CustomFormulaForm({
       .map((s) => s.trim())
       .filter(Boolean)
 
+    // Store normalized ratios per 1 kg of total batch so any target weight (e.g. 25 kg) scales effortlessly
+    const normalizedRatios: RatioRow[] = validRows.map((r) => ({
+      item: r.item.trim(),
+      gramsPerKg: Number((r.amount / autoTotalKg).toFixed(3)),
+      unit: r.unit,
+    }))
+
     const payload = {
       restaurant_id: RESTAURANT_ID,
       name: `${selectedEmoji} ${name.trim()}`,
       category,
-      base_ingredient: baseIngredient.trim(),
-      default_weight_kg: parseFloat(defaultWeightKg) || 10,
+      base_ingredient: 'Total Batch',
+      default_weight_kg: autoTotalKg,
       shelf_life_days: parseInt(shelfLifeDays) || 3,
       marinate_hours: marinateHours.trim() || null,
       storage_zone: storageZone,
-      ratios: cleanRatios,
+      ratios: normalizedRatios,
       steps: cleanSteps,
     }
 
@@ -181,9 +220,10 @@ export function CustomFormulaForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Row 1: SmartEmojiPicker + Recipe Name + Station */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 space-y-1.5">
-            <span className="block text-xs text-slate-400">Icon &amp; House Recipe Name *</span>
+            <span className="block text-xs text-slate-400">Icon &amp; Recipe Name *</span>
             <div className="flex items-center gap-2.5">
               <SmartEmojiPicker
                 value={selectedEmoji}
@@ -195,7 +235,7 @@ export function CustomFormulaForm({
               <input
                 type="text"
                 required
-                placeholder="e.g., Tomat Suppe or Caesar Dressing"
+                placeholder="e.g., Sourdough Bread"
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
@@ -218,7 +258,7 @@ export function CustomFormulaForm({
               <div className="flex gap-1.5">
                 <input
                   type="text"
-                  placeholder="e.g., Garde Manger"
+                  placeholder="e.g., Bakery"
                   value={newStationName}
                   onChange={(e) => setNewStationName(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-slate-800 border border-amber-400 text-sm text-white"
@@ -247,54 +287,105 @@ export function CustomFormulaForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
-          <div className="lg:col-span-4">
-            <span className="block text-xs text-slate-400 mb-1">Base Ingredient *</span>
+             {/* Row 2: Zero-Math Ingredient List (Type exact grams / ml) */}
+        <div className="space-y-3 bg-slate-900/60 p-3.5 sm:p-4 rounded-2xl border border-slate-800">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                {lang === 'da'
+                  ? 'Indtast ingredienser direkte (ingen omregning)'
+                  : 'Enter Exact Recipe Ingredients (No Math Needed)'}
+              </span>
+              <span className="text-[11px] text-slate-400">
+                {lang === 'da'
+                  ? 'Skriv dine præcise gram/ml — totalvægten beregnes automatisk'
+                  : 'Type your exact grams or ml — total batch weight updates automatically'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={addRow}
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-extrabold transition"
+            >
+              + Add Ingredient
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {ingredients.map((row, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <input
+                  type="text"
+                  placeholder="Ingredient (e.g., Tipo 00, Water, Salt)"
+                  value={row.item}
+                  onChange={(e) => updateRow(idx, 'item', e.target.value)}
+                  className="col-span-12 sm:col-span-6 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white font-medium"
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="Amount"
+                  value={row.amount || ''}
+                  onChange={(e) => updateRow(idx, 'amount', parseFloat(e.target.value) || 0)}
+                  className="col-span-5 sm:col-span-3 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white text-center font-extrabold"
+                />
+                <select
+                  value={row.unit}
+                  onChange={(e) => updateRow(idx, 'unit', e.target.value as 'g' | 'ml')}
+                  className="col-span-5 sm:col-span-2 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white font-bold"
+                >
+                  <option value="g">g</option>
+                  <option value="ml">ml</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => removeRow(idx)}
+                  className="col-span-2 sm:col-span-1 py-2 text-center text-xs text-slate-400 hover:text-rose-400 font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Live Auto-Summed Batch Weight Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+            <span className="text-xs font-bold text-slate-300">
+              {lang === 'da' ? 'Automatisk samlet opskriftsvægt:' : 'Auto-Calculated Recipe Yield:'}
+            </span>
+            <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-sm font-extrabold">
+              ⚡ {autoTotalKg} kg ({totalGrams.toLocaleString('da-DK')} g)
+            </span>
+          </div>
+        </div>
+
+        {/* Row 3: Shelf Life + Rest Time + Storage */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <span className="block text-xs text-slate-400 mb-1">Shelf Life (Days)</span>
             <input
-              type="text"
-              required
-              placeholder="e.g., Egg Yolk / Oil"
-              value={baseIngredient}
-              onChange={(e) => setBaseIngredient(e.target.value)}
+              type="number"
+              min="1"
+              value={shelfLifeDays}
+              onChange={(e) => setShelfLifeDays(e.target.value)}
               className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
             />
           </div>
 
-          <div className="lg:col-span-3 grid grid-cols-2 gap-2">
-            <div>
-              <span className="block text-xs text-slate-400 mb-1">Default kg</span>
-              <input
-                type="number"
-                step="0.5"
-                value={defaultWeightKg}
-                onChange={(e) => setDefaultWeightKg(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
-              />
-            </div>
-            <div>
-              <span className="block text-xs text-slate-400 mb-1">Shelf Life (d)</span>
-              <input
-                type="number"
-                min="1"
-                                value={shelfLifeDays}
-                onChange={(e) => setShelfLifeDays(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-2">
-            <span className="block text-xs text-slate-400 mb-1">Rest Time</span>
+          <div>
+            <span className="block text-xs text-slate-400 mb-1">Rest / Proof Time</span>
             <input
               type="text"
-              placeholder="Optional"
+              placeholder="e.g., Overnight cold proof"
               value={marinateHours}
               onChange={(e) => setMarinateHours(e.target.value)}
               className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
             />
           </div>
 
-          <div className="lg:col-span-3">
+          <div>
             <div className="flex justify-between items-center mb-1">
               <span className="text-xs text-slate-400">Storage Location</span>
               <button
@@ -305,12 +396,11 @@ export function CustomFormulaForm({
                 {addingStorage ? 'Cancel' : '+ New'}
               </button>
             </div>
-
             {addingStorage ? (
               <div className="flex gap-1.5">
                 <input
                   type="text"
-                  placeholder="e.g., Cold Sauce"
+                  placeholder="e.g., Walk-in Fridge"
                   value={newStorageName}
                   onChange={(e) => setNewStorageName(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-slate-800 border border-emerald-400 text-xs text-white"
@@ -339,58 +429,6 @@ export function CustomFormulaForm({
           </div>
         </div>
 
-        {/* Row 3: Responsive Ratios per 1 kg */}
-        <div className="space-y-2">
-          <div className="flex flex-wrap justify-between items-center gap-2">
-            <span className="text-xs font-bold text-slate-300">
-              Ratios per 1 kg (1000g) of {baseIngredient || 'Base'}:
-            </span>
-            <button
-              type="button"
-              onClick={addRatioRow}
-              className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold"
-            >
-              + Add Ingredient
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            {ratios.map((row, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                <input
-                  type="text"
-                  placeholder="Ingredient (e.g., Crushed Garlic)"
-                  value={row.item}
-                  onChange={(e) => updateRatio(idx, 'item', e.target.value)}
-                  className="col-span-12 sm:col-span-6 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white"
-                />
-                <input
-                  type="number"
-                  step="0.5"
-                  value={row.gramsPerKg}
-                  onChange={(e) => updateRatio(idx, 'gramsPerKg', parseFloat(e.target.value) || 0)}
-                  className="col-span-5 sm:col-span-3 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white text-center font-bold"
-                />
-                <select
-                  value={row.unit}
-                  onChange={(e) => updateRatio(idx, 'unit', e.target.value as 'g' | 'ml')}
-                  className="col-span-5 sm:col-span-2 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white"
-                >
-                  <option value="g">g / kg</option>
-                  <option value="ml">ml / kg</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={() => removeRatioRow(idx)}
-                  className="col-span-2 sm:col-span-1 py-2 text-center text-xs text-slate-400 hover:text-rose-400 font-bold"
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Row 4: Prep Steps */}
         <div>
           <span className="block text-xs text-slate-400 mb-1">Prep Steps (one per line)</span>
@@ -404,12 +442,17 @@ export function CustomFormulaForm({
 
         <button
           type="submit"
-          disabled={saving}
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+          disabled={saving || autoTotalKg <= 0}
+          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition disabled:opacity-40"
         >
-          {saving ? 'Saving...' : isEditing ? '✓ Update House Recipe' : '✓ Save House Recipe'}
+          {saving
+            ? 'Saving...'
+            : isEditing
+            ? `✓ Update Recipe (${autoTotalKg} kg)`
+            : `✓ Save House Recipe (${autoTotalKg} kg)`}
         </button>
       </form>
     </div>
   )
 }
+

@@ -3,13 +3,24 @@
 import { useState, useMemo } from 'react'
 
 const CULINARY_EMOJI_INDEX = [
+  { emoji: '🫙', label: 'Surdej / Starter / Levain / Poolish / Biga / Ferment / Pickle' },
+  { emoji: '🍞', label: 'Bread / Sourdough / Rugbrød / Brød / Loaf' },
+  { emoji: '🥖', label: 'Baguette / Boller / Bun / Roll / Focaccia' },
+  { emoji: '🌾', label: 'Flour / Mel / Tipo / Øland / Grain / Wheat / Rye' },
+  { emoji: '🥐', label: 'Croissant / Pastry / Wienerbrød / Dough' },
+  { emoji: '🍪', label: 'Cookie / Cookies / Småkager / Biscuit / Choc Chip' },
+  { emoji: '🥧', label: 'Pie / Tart / Tærte / Quiche / Galette' },
+  { emoji: '🍰', label: 'Cake / Kage / Cheesecake / Sponge / Lagkage' },
+  { emoji: '🍫', label: 'Chocolate / Chokolade / Ganache / Brownie / Mousse' },
+  { emoji: '🍨', label: 'Ice Cream / Sorbet / Gelato / Is / Parfait' },
+  { emoji: '🧁', label: 'Dessert / Cream / Cupcake / Muffin' },
+  { emoji: '🥗', label: 'Caesar / Ceaser / Romaine / Romain / Salad / Salat' },
+  { emoji: '🥬', label: 'Leafy / Cabbage / Kale / Grønkål / Spidskål / Greens' },
+  { emoji: '🥣', label: 'Mayo / Aioli / Tartar / Sauce / Dressing' },
   { emoji: '🍗', label: 'Chicken / Poultry / Kylling' },
   { emoji: '🥩', label: 'Beef / Pork / Steak / Okse / Svin' },
   { emoji: '🐟', label: 'Fish / Salmon / Cod / Laks / Fisk' },
   { emoji: '🦐', label: 'Seafood / Shrimp / Rejer' },
-  { emoji: '🍞', label: 'Bread / Sourdough / Surdej / Brød' },
-  { emoji: '🥣', label: 'Mayo / Aioli / Tartar / Sauce / Dressing' },
-  { emoji: '🥗', label: 'Caesar / Romaine / Salad / Salat' },
   { emoji: '🍲', label: 'Soup / Stock / Jus / Fond / Suppe' },
   { emoji: '🍅', label: 'Tomato / Tomat / Marinara' },
   { emoji: '🫛', label: 'Pea / Ært / Green Veg' },
@@ -19,7 +30,6 @@ const CULINARY_EMOJI_INDEX = [
   { emoji: '🍋', label: 'Lemon / Citron / Citrus / Lime' },
   { emoji: '🥒', label: 'Pickle / Cucumber / Agurk / Remoulade' },
   { emoji: '🧀', label: 'Cheese / Parmesan / Ost / Dairy' },
-  { emoji: '🧁', label: 'Dessert / Pastry / Cream / Kage' },
   { emoji: '🌶️', label: 'Chili / Spicy / Harissa' },
 ]
 
@@ -82,7 +92,7 @@ export function SmartEmojiPicker({
           <input
             type="text"
             autoFocus
-            placeholder="🔍 Search (e.g., mayo, pea, laks)..."
+            placeholder="🔍 Search (e.g., romain, cookies, surdej)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full p-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"

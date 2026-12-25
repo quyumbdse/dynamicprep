@@ -43,10 +43,19 @@ export function HouseFormulaWorkspace({
 }) {
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({})
 
-  const weightKg = Math.max(0.1, parseFloat(actualWeightKg) || 0)
+  const baseDefaultKg = Math.max(0.1, Number(formula.defaultWeightKg || 1))
+  const targetKg = Math.max(0.1, parseFloat(actualWeightKg) || 0)
+  const isUnifiedBatch = formula.baseIngredient === 'Total Batch'
+  const currentMultiplier = Number((targetKg / baseDefaultKg).toFixed(2))
+
   const expiryDateObj = new Date()
   expiryDateObj.setDate(expiryDateObj.getDate() + (formula.shelfLifeDays || 3))
   const expiryStr = expiryDateObj.toISOString().split('T')[0]
+
+  function applyMultiplier(times: number) {
+    const scaled = Number((baseDefaultKg * times).toFixed(2))
+    onWeightChange(String(scaled))
+  }
 
   return (
     <div className="space-y-5">
@@ -107,57 +116,110 @@ export function HouseFormulaWorkspace({
         </div>
       </div>
 
-      {/* 1. Responsive Weight Input & Quick Presets */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-emerald-500/30">
-        <div className="md:col-span-6 space-y-1.5">
-          <span className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+      {/* 1. 1-Tap Batch Multiplier (1×, 2×, 3×, 4×, 5×) + Exact kg Input */}
+      <div className="bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             1.{' '}
-            {lang === 'da'
-              ? `Indtast vægt på ${formula.baseIngredient} (kg):`
-              : `Enter ${formula.baseIngredient} Weight (kg):`}
+            {isUnifiedBatch
+              ? lang === 'da'
+                ? 'Gang opskrift (1×, 2×, 3×...) eller indtast kg:'
+                : 'Multiply Batch (1×, 2×, 3×...) or Enter kg:'
+              : lang === 'da'
+              ? `Gang ${formula.baseIngredient} (1×, 2×, 3×...) eller indtast kg:`
+              : `Multiply ${formula.baseIngredient} (1×, 2×, 3×...) or Enter kg:`}
           </span>
-          <div className="flex items-center gap-3">
+
+          <span className="px-2.5 py-0.5 rounded-md bg-slate-800 text-amber-300 text-xs font-extrabold">
+            {currentMultiplier}× {lang === 'da' ? 'opskrift' : 'batch'}
+          </span>
+        </div>
+
+        {/* 1-Tap Multiplier Buttons */}
+        <div className="grid grid-cols-5 gap-2 no-print">
+          {[1, 2, 3, 4, 5].map((times) => {
+            const isSelected = Math.abs(currentMultiplier - times) < 0.02
+            const previewKg = Number((baseDefaultKg * times).toFixed(2))
+            return (
+              <button
+                key={times}
+                type="button"
+                onClick={() => applyMultiplier(times)}
+                className={`py-2.5 px-2 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+                  isSelected
+                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/15'
+                    : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400/60'
+                }`}
+              >
+                <span className="text-sm sm:text-base font-extrabold leading-tight">
+                  {times}×
+                </span>
+                <span
+                  className={`text-[10px] font-bold mt-0.5 ${
+                    isSelected ? 'text-slate-900' : 'text-slate-400'
+                  }`}
+                >
+                  {previewKg} kg
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Custom Weight Input + Quick kg Presets */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+          <div className="flex items-center gap-2">
             <input
               type="number"
-              step="0.1"
+              step="0.01"
               min="0.1"
               value={actualWeightKg}
               onChange={(e) => onWeightChange(e.target.value)}
-              className="w-28 sm:w-32 p-3 rounded-xl bg-slate-800 border-2 border-emerald-500 text-white text-xl sm:text-2xl font-extrabold text-center focus:outline-none"
+              className="w-28 sm:w-32 p-2.5 rounded-xl bg-slate-800 border-2 border-emerald-500 text-white text-lg sm:text-xl font-extrabold text-center focus:outline-none"
             />
-            <span className="text-base font-extrabold text-slate-300">kg</span>
+            <span className="text-sm font-extrabold text-slate-300">kg</span>
           </div>
-        </div>
 
-        <div className="md:col-span-6 flex flex-wrap gap-1.5 no-print">
-          {[2.5, 5, 10, 15, 20].map((presetKg) => (
-            <button
-              key={presetKg}
-              type="button"
-              onClick={() => onWeightChange(String(presetKg))}
-              className={`px-3 py-2 rounded-xl text-xs font-bold border transition ${
-                Number(actualWeightKg) === presetKg
-                  ? 'bg-amber-500 text-slate-950 border-amber-400'
-                  : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
-              }`}
-            >
-              {presetKg} kg
-            </button>
-          ))}
+          <div className="flex flex-wrap gap-1.5 no-print">
+            {[5, 10, 15, 20, 25].map((presetKg) => (
+              <button
+                key={presetKg}
+                type="button"
+                onClick={() => onWeightChange(String(presetKg))}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  Number(actualWeightKg) === presetKg
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                }`}
+              >
+                {presetKg} kg
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 2. Scaled Ingredient Weights */}
+      {/* 2. Exact Scaled Ingredients */}
       <div className="space-y-2.5">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
           2.{' '}
           {lang === 'da'
-            ? `Afvej ingredienser til ${weightKg} kg:`
-            : `Weigh Ingredients for ${weightKg} kg:`}
+            ? `Afvej ingredienser (${targetKg} kg • ${currentMultiplier}×):`
+            : `Weigh Ingredients (${targetKg} kg • ${currentMultiplier}×):`}
         </h3>
+
         <div className="divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-slate-950/50 overflow-hidden">
+          {!isUnifiedBatch && formula.baseIngredient && (
+            <div className="flex justify-between items-center gap-3 p-3.5 text-sm bg-emerald-500/5">
+              <span className="text-white font-bold">{formula.baseIngredient}</span>
+              <span className="font-extrabold text-amber-300 text-base shrink-0">
+                {targetKg} kg
+              </span>
+            </div>
+          )}
+
           {formula.ratios.map((r) => {
-            const totalGrams = Math.round(r.gramsPerKg * weightKg)
+            const totalGrams = Math.round(r.gramsPerKg * targetKg)
             const displayAmount =
               totalGrams >= 1000
                 ? `${(totalGrams / 1000).toFixed(2)} ${r.unit === 'ml' ? 'L' : 'kg'}`
@@ -175,7 +237,7 @@ export function HouseFormulaWorkspace({
         </div>
       </div>
 
-      {/* 3. Interactive Execution Steps */}
+      {/* 3. Prep Steps */}
       <div className="space-y-2.5">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
           3.{' '}
@@ -188,7 +250,7 @@ export function HouseFormulaWorkspace({
             const done = !!checkedSteps[idx]
             return (
               <button
-                key={idx}
+                                key={idx}
                 type="button"
                 onClick={() => setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                 className={`w-full p-3.5 rounded-xl border text-left text-xs flex items-start gap-3 transition ${
@@ -222,7 +284,7 @@ export function HouseFormulaWorkspace({
         <button
           type="button"
           onClick={onLogToRadar}
-          disabled={savingToRadar || batchLogged || weightKg <= 0}
+          disabled={savingToRadar || batchLogged || targetKg <= 0}
           className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg ${
             batchLogged
               ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 cursor-not-allowed'
@@ -233,11 +295,11 @@ export function HouseFormulaWorkspace({
             ? 'Logging Batch...'
             : batchLogged
             ? lang === 'da'
-              ? `🔒 Aktiv på Udløbsradar (${activeBatch?.quantity || weightKg} kg • Udløber: ${activeBatch?.expiry_date || expiryStr})`
-              : `🔒 Active on Expiry Radar (${activeBatch?.quantity || weightKg} kg • Exp: ${activeBatch?.expiry_date || expiryStr})`
+              ? `🔒 Aktiv på Udløbsradar (${activeBatch?.quantity || targetKg} kg • Udløber: ${activeBatch?.expiry_date || expiryStr})`
+              : `🔒 Active on Expiry Radar (${activeBatch?.quantity || targetKg} kg • Exp: ${activeBatch?.expiry_date || expiryStr})`
             : lang === 'da'
-            ? `🏷️ Færdig! Send ${weightKg} kg til Udløbsradar (${expiryStr})`
-            : `🏷️ Done! Log ${weightKg} kg Batch to Expiry Radar (${expiryStr})`}
+            ? `🏷️ Færdig! Send ${targetKg} kg til Udløbsradar (${expiryStr})`
+            : `🏷️ Done! Log ${targetKg} kg Batch to Expiry Radar (${expiryStr})`}
         </button>
       </div>
     </div>
