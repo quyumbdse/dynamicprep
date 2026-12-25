@@ -8,7 +8,17 @@ export const metadata: Metadata = {
   title: 'DynamicPrep | Kitchen Waste, Expiry Radar & Smart Prep',
   description: 'Copenhagen Kitchen Intelligence, Food Waste Tracker & EU 14 Allergen Cards',
   manifest: '/manifest.json',
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icon.svg',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'DynamicPrep',
+  },
 }
+
 
 export default function RootLayout({
   children,

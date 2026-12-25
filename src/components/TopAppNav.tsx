@@ -81,17 +81,18 @@ export function TopAppNav() {
     activeTabs.length + 1 === 2
       ? 'grid-cols-2'
       : activeTabs.length + 1 === 3
-      ? 'grid-cols-3'
-      : 'grid-cols-4'
+        ? 'grid-cols-3'
+        : 'grid-cols-4'
 
   return (
     <>
       <header className="sticky top-0 z-40 w-full overflow-hidden bg-slate-950/95 backdrop-blur-md border-b border-slate-800 no-print">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 md:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
           {/* Left: Brand Logo (Never shrinks) */}
-          <Link href="/" className="shrink-0">
+          <div className="shrink-0">
             <AppLogo size="sm" />
-          </Link>
+          </div>
+
 
           {/* Center: Scrollable Flex-1 Zone so it never pushes Right Controls off-screen */}
           <nav className="hidden md:flex flex-1 min-w-0 items-center justify-center gap-1.5 overflow-x-auto no-scrollbar px-1">
@@ -101,11 +102,10 @@ export function TopAppNav() {
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`shrink-0 px-2.5 lg:px-3 py-1.5 rounded-xl border text-xs font-extrabold transition whitespace-nowrap ${
-                    isActive
+                  className={`shrink-0 px-2.5 lg:px-3 py-1.5 rounded-xl border text-xs font-extrabold transition whitespace-nowrap ${isActive
                       ? tab.activeStyle
                       : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
-                  }`}
+                    }`}
                 >
                   {tab.logo}
                 </Link>
@@ -152,11 +152,10 @@ export function TopAppNav() {
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${
-                  isActive
+                className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${isActive
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : 'text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 <span className="text-base leading-none mb-1">{tab.mobileIcon}</span>
                 <span className="truncate w-full text-center">{tab.mobileLabel}</span>
@@ -175,8 +174,8 @@ export function TopAppNav() {
                   ? 'Madspild'
                   : 'Waste Log'
                 : lang === 'da'
-                ? 'Overblik'
-                : 'Dashboard'}
+                  ? 'Overblik'
+                  : 'Dashboard'}
             </span>
           </Link>
         </div>
