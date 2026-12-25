@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { DashboardAnalytics } from '@/components/DashboardAnalytics'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 
 type PrepItem = {
   id: string
@@ -33,21 +34,25 @@ type WasteLog = {
 
 type DateFilter = 'today' | '7d' | '30d' | 'all'
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
-
 export default function OwnerDashboardPage() {
   const supabase = createClient()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
+  const { restaurants, activeRestaurant, setActiveRestaurantId } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [logs, setLogs] = useState<WasteLog[]>([])
   const [allItems, setAllItems] = useState<PrepItem[]>([])
+  const [hqTotals, setHqTotals] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState<boolean>(true)
   const [seeding, setSeeding] = useState<boolean>(false)
   const [dateFilter, setDateFilter] = useState<DateFilter>('7d')
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true)
-    const [logsRes, itemsRes] = await Promise.all([
+    const sevenDaysAgo = new Date()
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
+    const [logsRes, itemsRes, hqRes] = await Promise.all([
       supabase
         .from('waste_logs')
         .select(`
@@ -72,12 +77,31 @@ export default function OwnerDashboardPage() {
         .select('*')
         .eq('restaurant_id', RESTAURANT_ID)
         .order('name', { ascending: true }),
+      restaurants.length > 1
+        ? supabase
+            .from('waste_logs')
+            .select('restaurant_id, total_cost')
+            .in(
+              'restaurant_id',
+              restaurants.map((r) => r.id)
+            )
+            .gte('logged_at', sevenDaysAgo.toISOString())
+        : Promise.resolve({ data: null }),
     ])
 
     if (logsRes.data) setLogs(logsRes.data as unknown as WasteLog[])
     if (itemsRes.data) setAllItems(itemsRes.data)
+
+    if (hqRes.data) {
+      const grouped: Record<string, number> = {}
+      hqRes.data.forEach((row: { restaurant_id: string; total_cost: number }) => {
+        grouped[row.restaurant_id] = (grouped[row.restaurant_id] || 0) + Number(row.total_cost || 0)
+      })
+      setHqTotals(grouped)
+    }
+
     setLoading(false)
-  }, [supabase])
+  }, [supabase, RESTAURANT_ID, restaurants])
 
   useEffect(() => {
     fetchDashboardData()
@@ -85,7 +109,11 @@ export default function OwnerDashboardPage() {
 
   const handleLoadDemoData = useCallback(async () => {
     if (allItems.length === 0) {
-      alert('Please add at least 1 kitchen item first!')
+      alert(
+        lang === 'da'
+          ? 'Tilføj mindst 1 råvare under Varer & Priser først!'
+          : 'Please add at least 1 kitchen item in Costs & Par first!'
+      )
       return
     }
     setSeeding(true)
@@ -111,7 +139,7 @@ export default function OwnerDashboardPage() {
     await supabase.from('waste_logs').insert(sampleEntries)
     await fetchDashboardData()
     setSeeding(false)
-  }, [allItems, supabase, fetchDashboardData])
+  }, [allItems, supabase, RESTAURANT_ID, fetchDashboardData, lang])
 
   usePageNavAction(
     <button
@@ -203,8 +231,9 @@ export default function OwnerDashboardPage() {
   }
 
   function handleExportCSV() {
-    const headers = ['Date', 'Item', 'Quantity', 'Unit', 'Reason', 'Logged By', 'Loss (DKK)']
+    const headers = ['Location', 'Date', 'Item', 'Quantity', 'Unit', 'Reason', 'Logged By', 'Loss (DKK)']
     const rows = filteredLogs.map((l) => [
+      `"${activeRestaurant.name}"`,
       new Date(l.logged_at).toLocaleDateString('da-DK'),
       `"${l.prep_items?.name || l.custom_item_name || 'Unknown'}"`,
       l.quantity,
@@ -217,14 +246,84 @@ export default function OwnerDashboardPage() {
       'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
     const link = document.createElement('a')
     link.setAttribute('href', encodeURI(csvContent))
-    link.setAttribute('download', `dynamicprep-waste-${dateFilter}.csv`)
+    link.setAttribute(
+      'download',
+      `dynamicprep-${activeRestaurant.name.toLowerCase().replace(/\s+/g, '-')}-${dateFilter}.csv`
+    )
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
   }
 
+  const combinedHq7dLoss = Object.values(hqTotals).reduce((sum, val) => sum + val, 0)
+
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
+      {/* Multi-Restaurant HQ Combined Summary (Visible when Owner has 2+ Restaurants) */}
+      {restaurants.length > 1 && (
+        <section className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-3 no-print">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">
+                🏢 {lang === 'da' ? `HQ Overblik (${restaurants.length} Restauranter)` : `HQ Group Pulse (${restaurants.length} Locations)`}
+              </span>
+              <span className="text-xs text-slate-400">
+                {lang === 'da' ? 'Samlet 7-dages spild:' : 'Combined 7-day waste:'}{' '}
+                <strong className="text-rose-400">
+                  -{Math.round(combinedHq7dLoss).toLocaleString('da-DK')} DKK
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {restaurants.map((rest) => {
+              const isSelected = rest.id === activeRestaurant.id
+                            const restLoss = Math.round(hqTotals[rest.id] || 0)
+
+              return (
+                <button
+                  key={rest.id}
+                  type="button"
+                  onClick={() => setActiveRestaurantId(rest.id)}
+                  className={`p-3 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                    isSelected
+                      ? 'bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-500/10'
+                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-white text-xs sm:text-sm truncate">
+                      📍 {rest.name}
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate">
+                      {rest.city || 'København'}
+                    </p>
+                  </div>
+                  <span className="font-extrabold text-rose-400 text-xs sm:text-sm shrink-0">
+                    -{restLoss.toLocaleString('da-DK')} DKK
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Active Restaurant Location Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white">
+            📍 {activeRestaurant.name}
+          </h1>
+          <p className="text-xs text-slate-400">
+            {lang === 'da' ? 'Økonomi & Smart Prep Overblik' : 'Financial & Smart Prep Overview'}
+          </p>
+        </div>
+      </div>
+
+
+      {/* Date Filter & Print / Export Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
           {[
@@ -267,6 +366,7 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
+      {/* KPI Cards, Top Costly Items & Tomorrow's Smart Prep Board */}
       <DashboardAnalytics
         totalLossDKK={totalLossDKK}
         overPrepLossDKK={overPrepLoss}
@@ -276,15 +376,18 @@ export default function OwnerDashboardPage() {
         prepPlan={fullSmartPrepPlan}
       />
 
+      {/* Responsive Waste Logs */}
       <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden print-card">
         <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center">
-          <h2 className="text-base sm:text-lg font-bold">{t.wasteLog}</h2>
+          <h2 className="text-base sm:text-lg font-bold">
+            {t.wasteLog} — {activeRestaurant.name}
+          </h2>
           <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs text-slate-300 font-bold">
             {filteredLogs.length}
           </span>
         </div>
 
-                {loading ? (
+        {loading ? (
           <p className="p-6 text-slate-400 text-sm">Loading...</p>
         ) : filteredLogs.length === 0 ? (
           <p className="p-6 text-slate-400 text-sm">No waste logs recorded for this period.</p>

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { LanguageProvider } from '@/lib/LanguageContext'
+import { AuthProvider } from '@/lib/AuthContext'
+import { RestaurantProvider } from '@/lib/RestaurantContext'
 import { NavActionProvider } from '@/lib/NavActionContext'
 import { AppShell } from '@/components/AppShell'
 
@@ -23,9 +25,13 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-slate-950 text-white antialiased">
         <LanguageProvider>
-          <NavActionProvider>
-            <AppShell>{children}</AppShell>
-          </NavActionProvider>
+          <AuthProvider>
+            <RestaurantProvider>
+              <NavActionProvider>
+                <AppShell>{children}</AppShell>
+              </NavActionProvider>
+            </RestaurantProvider>
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>

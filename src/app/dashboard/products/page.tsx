@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 import { DishMarginCard, type MenuProduct } from '@/components/DishMarginCard'
 import { DishAddForm, type PrepOption } from '@/components/DishAddForm'
 
@@ -14,11 +15,11 @@ type WasteEntry = {
   prep_items: { name: string } | null
 }
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
-
 export default function BossProductMatrixPage() {
   const supabase = createClient()
   const { lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [products, setProducts] = useState<MenuProduct[]>([])
   const [wasteLogs, setWasteLogs] = useState<WasteEntry[]>([])
@@ -60,11 +61,11 @@ export default function BossProductMatrixPage() {
         .order('name', { ascending: true }),
     ])
 
-    if (prodRes.data) setProducts(prodRes.data)
-    if (wasteRes.data) setWasteLogs(wasteRes.data as unknown as WasteEntry[])
-    if (itemsRes.data) setPrepItems(itemsRes.data)
+    setProducts(prodRes.data || [])
+    setWasteLogs((wasteRes.data as unknown as WasteEntry[]) || [])
+    setPrepItems(itemsRes.data || [])
     setLoading(false)
-  }, [supabase])
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
     fetchData()
@@ -95,7 +96,13 @@ export default function BossProductMatrixPage() {
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <DishMarginLogo lang={lang} />
+        <div className="flex flex-wrap items-center gap-3">
+          <DishMarginLogo lang={lang} />
+          <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+            📍 {activeRestaurant.name}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={() => window.print()}
@@ -112,8 +119,8 @@ export default function BossProductMatrixPage() {
       ) : products.length === 0 ? (
         <p className="text-slate-500 bg-slate-900 p-6 rounded-2xl border border-slate-800 text-sm">
           {lang === 'da'
-            ? 'Ingen retter tilføjet endnu. Brug formularen ovenfor for at beregne dækningsbidrag.'
-            : 'No menu dishes added yet. Use the simulator above to calculate your first dish margin.'}
+            ? `Ingen retter tilføjet for ${activeRestaurant.name} endnu.`
+            : `No menu dishes added for ${activeRestaurant.name} yet.`}
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

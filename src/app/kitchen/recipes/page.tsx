@@ -5,22 +5,33 @@ import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 import { type Recipe } from '@/components/RecipeCard'
 import { RecipeCardsSection } from '@/components/RecipeCardsSection'
 import { BatchPrepCalculator } from '@/components/BatchPrepCalculator'
 import { RecipeCardLogo } from '@/components/RecipeCardLogo'
 import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
-
 export default function AllergenRecipePage() {
   const supabase = createClient()
   const { lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [showRecipeCards, setShowRecipeCards] = useState(true)
   const [showHouseRecipe, setShowHouseRecipe] = useState(false)
+
+  usePageNavAction(
+    <Link
+      href="/kitchen/recipes/book"
+      className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition whitespace-nowrap"
+    >
+      📖 {lang === 'da' ? 'Opskriftsbog' : 'Recipe Book'}
+    </Link>,
+    [lang]
+  )
 
   const fetchRecipes = useCallback(async () => {
     setLoading(true)
@@ -30,9 +41,9 @@ export default function AllergenRecipePage() {
       .eq('restaurant_id', RESTAURANT_ID)
       .order('dish_name', { ascending: true })
 
-    if (data) setRecipes(data)
+    setRecipes(data || [])
     setLoading(false)
-  }, [supabase])
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
     fetchRecipes()
@@ -45,10 +56,8 @@ export default function AllergenRecipePage() {
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-      {/* Sub-Bar: Recipe Cards / StamOpskrift Switches + Print */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 p-3.5 sm:p-4 rounded-2xl border border-slate-800 no-print">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Recipe Cards Toggle */}
           <button
             type="button"
             role="switch"
@@ -70,7 +79,6 @@ export default function AllergenRecipePage() {
             </span>
           </button>
 
-          {/* House Recipe (StamOpskrift) Toggle */}
           <button
             type="button"
             role="switch"
@@ -93,13 +101,18 @@ export default function AllergenRecipePage() {
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
-        >
-          🖨️ {lang === 'da' ? 'Print' : 'Print'}
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300">
+            📍 {activeRestaurant.name}
+          </span>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            🖨️ {lang === 'da' ? 'Print' : 'Print'}
+          </button>
+        </div>
       </div>
 
       {showHouseRecipe && <BatchPrepCalculator lang={lang} />}

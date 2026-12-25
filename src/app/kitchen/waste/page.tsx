@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useLanguage } from '@/lib/LanguageContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 import { WasteLogLogo } from '@/components/WasteLogLogo'
 
 type PrepItem = {
@@ -13,11 +14,11 @@ type PrepItem = {
   cost_per_unit: number
 }
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
-
 export default function KitchenWastePage() {
   const supabase = createClient()
   const { lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [items, setItems] = useState<PrepItem[]>([])
   const [selectedItemId, setSelectedItemId] = useState<string>('')
@@ -44,10 +45,13 @@ export default function KitchenWastePage() {
 
     if (data && data.length > 0) {
       setItems(data)
-      if (!selectedItemId) setSelectedItemId(data[0].id)
+      setSelectedItemId(data[0].id)
+    } else {
+      setItems([])
+      setSelectedItemId('')
     }
     setLoading(false)
-  }, [supabase, selectedItemId])
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
     fetchItems()
@@ -91,9 +95,10 @@ export default function KitchenWastePage() {
     const loggedLabel = isCustomMode ? customItemName.trim() : selectedItem?.name || 'Item'
     setSuccessMsg(
       lang === 'da'
-        ? `✅ Registreret ${quantity} ${activeUnit} ${loggedLabel} (-${estimatedLossDKK} DKK)`
-        : `✅ Logged ${quantity} ${activeUnit} ${loggedLabel} (-${estimatedLossDKK} DKK)`
+        ? `✅ Registreret (${activeRestaurant.name}): ${quantity} ${activeUnit} ${loggedLabel} (-${estimatedLossDKK} DKK)`
+        : `✅ Logged (${activeRestaurant.name}): ${quantity} ${activeUnit} ${loggedLabel} (-${estimatedLossDKK} DKK)`
     )
+
     setQuantity(0)
     if (isCustomMode) setCustomItemName('')
     setSubmitting(false)
@@ -101,15 +106,17 @@ export default function KitchenWastePage() {
 
   return (
     <main className="max-w-5xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 sm:space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <WasteLogLogo lang={lang} />
+        <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+          📍 {activeRestaurant.name}
+        </span>
       </div>
 
       <form
         onSubmit={handleLogWaste}
         className="bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl"
       >
-        {/* Step 1: Responsive Item Picker */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
@@ -211,7 +218,6 @@ export default function KitchenWastePage() {
           )}
         </div>
 
-        {/* Step 2: Responsive Tap Quantity & Live Total Readout */}
         <div className="space-y-3 pt-2 border-t border-slate-800">
           <div className="flex justify-between items-center">
             <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
@@ -234,7 +240,7 @@ export default function KitchenWastePage() {
                 <button
                   key={amt}
                   type="button"
-                  onClick={() => setQuantity((prev) => Number((prev + amt).toFixed(2)))}
+                                    onClick={() => setQuantity((prev) => Number((prev + amt).toFixed(2)))}
                   className="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-extrabold text-sm sm:text-base transition active:scale-95 text-center"
                 >
                   +{amt} {activeUnit}
@@ -258,7 +264,6 @@ export default function KitchenWastePage() {
           </div>
         </div>
 
-        {/* Step 3: Responsive Waste Reason & Chef Selector */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-slate-800">
           <div className="md:col-span-8 space-y-2">
             <span className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">

@@ -8,13 +8,14 @@ import { ExpiryBatchCard, type BatchItem } from '@/components/ExpiryBatchCard'
 import { ExpiryAddForm } from '@/components/ExpiryAddForm'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
-
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 
 export default function CreativeExpiryRadarPage() {
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [batches, setBatches] = useState<BatchItem[]>([])
   const [savedDkkTotal, setSavedDkkTotal] = useState<number>(0)
@@ -46,14 +47,17 @@ export default function CreativeExpiryRadarPage() {
         .eq('status', 'used'),
     ])
 
-    if (activeRes.data) setBatches(activeRes.data)
+    setBatches(activeRes.data || [])
     if (savedRes.data) {
       setSavedCount(savedRes.data.length)
       const total = savedRes.data.reduce((sum, row) => sum + Number(row.total_value_dkk || 0), 0)
       setSavedDkkTotal(total)
+    } else {
+      setSavedCount(0)
+      setSavedDkkTotal(0)
     }
     setLoading(false)
-  }, [supabase])
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
     fetchBatches()
@@ -105,7 +109,7 @@ export default function CreativeExpiryRadarPage() {
 
     if (remaining && remaining.length === 1) {
       const lastBatch = remaining[0]
-      const alertMsg = `⚠️ LAST ONE LEFT: Only 1 batch of ${batch.item_name} (${lastBatch.quantity} ${lastBatch.unit} in ${lastBatch.storage_location}) left in stock!`
+      const alertMsg = `⚠️ LAST ONE LEFT (${activeRestaurant.name}): Only 1 batch of ${batch.item_name} (${lastBatch.quantity} ${lastBatch.unit} in ${lastBatch.storage_location}) left in stock!`
 
       await supabase.from('boss_notifications').insert({
         restaurant_id: RESTAURANT_ID,
@@ -146,8 +150,11 @@ export default function CreativeExpiryRadarPage() {
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <ExpiryRadarLogo lang={lang} />
+        <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+          📍 {activeRestaurant.name}
+        </span>
       </div>
 
       {spotlightBatch && (

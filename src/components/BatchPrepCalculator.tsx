@@ -2,217 +2,244 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
-import { CustomFormulaForm, type EditableFormula } from '@/components/CustomFormulaForm'
+import { useRestaurant } from '@/lib/RestaurantContext'
+import { OwnerOnly } from '@/components/OwnerOnly'
 import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 import { HouseFormulaSidebar } from '@/components/HouseFormulaSidebar'
 import { HouseFormulaWorkspace, type ActiveFormula } from '@/components/HouseFormulaWorkspace'
+import { CustomFormulaForm, type EditableFormula } from '@/components/CustomFormulaForm'
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
+const DEFAULT_FORMULAS: ActiveFormula[] = [
+  {
+    id: 'house-sourdough',
+    name: '🍞 House Sourdough (Tipo & Øland)',
+    category: 'Sourdough & Bakery',
+    baseIngredient: 'Total Batch',
+    defaultWeightKg: 3.57,
+    shelfLifeDays: 3,
+    marinateHours: '12–16 hours cold proof',
+    storageZone: 'Walk-in Fridge',
+    ratios: [
+      { item: 'Tipo 00 Flour', gramsPerKg: 378.15, unit: 'g' },
+      { item: 'Øland Flour', gramsPerKg: 126.05, unit: 'g' },
+      { item: 'Water', gramsPerKg: 420.17, unit: 'ml' },
+      { item: 'Surdej', gramsPerKg: 56.02, unit: 'g' },
+      { item: 'Gær', gramsPerKg: 4.2, unit: 'g' },
+      { item: 'Fine Sea Salt', gramsPerKg: 15.41, unit: 'g' },
+    ],
+    steps: [
+      '1. Weigh and mix flours, water, surdej, and gær; autolyse 30 min.',
+      '2. Fold in salt, bulk ferment with 4 coil folds, and shape.',
+      '3. Cold proof overnight and label batch with date and expiry.',
+    ],
+  },
+]
 
 export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
   const supabase = createClient()
-  const [formulas, setFormulas] = useState<ActiveFormula[]>([])
-  const [selectedId, setSelectedId] = useState<string>('')
-  const [actualWeightKg, setActualWeightKg] = useState<string>('10')
-  const [savingToRadar, setSavingToRadar] = useState(false)
-  const [batchLogged, setBatchLogged] = useState(false)
-  const [activeBatch, setActiveBatch] = useState<{ quantity: number; expiry_date: string } | null>(null)
-  const [savedMsg, setSavedMsg] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [showBuilder, setShowBuilder] = useState(false)
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
+
+  const [formulas, setFormulas] = useState<ActiveFormula[]>(DEFAULT_FORMULAS)
+  const [selectedId, setSelectedId] = useState<string>(DEFAULT_FORMULAS[0].id)
+  const [actualWeightKg, setActualWeightKg] = useState<string>(
+    String(DEFAULT_FORMULAS[0].defaultWeightKg)
+  )
+
+  const [showForm, setShowForm] = useState(false)
   const [editingFormula, setEditingFormula] = useState<EditableFormula | null>(null)
 
-  const fetchHouseFormulas = useCallback(async () => {
-    setLoading(true)
+  const [batchLogged, setBatchLogged] = useState(false)
+  const [activeBatch, setActiveBatch] = useState<{ quantity: number; expiry_date: string } | null>(
+    null
+  )
+  const [savingToRadar, setSavingToRadar] = useState(false)
+  const [savedMsg, setSavedMsg] = useState('')
+
+  const fetchFormulas = useCallback(async () => {
     const { data } = await supabase
       .from('prep_formulas')
       .select('*')
       .eq('restaurant_id', RESTAURANT_ID)
-      .order('name', { ascending: true })
+      .order('created_at', { ascending: true })
 
-    if (data) {
+    if (data && data.length > 0) {
       const mapped: ActiveFormula[] = data.map((row) => ({
         id: row.id,
         name: row.name,
-        category: row.category || 'Marinades & Rubs',
-        baseIngredient: row.base_ingredient,
-        defaultWeightKg: Number(row.default_weight_kg || 10),
+        category: row.category || 'Prep & Sauces',
+        baseIngredient: row.base_ingredient || 'Total Batch',
+        defaultWeightKg: Number(row.default_weight_kg || 5),
         shelfLifeDays: Number(row.shelf_life_days || 3),
         marinateHours: row.marinate_hours || '',
-        storageZone: row.storage_zone || 'Fish / Meat Cooler',
+        storageZone: row.storage_zone || 'Walk-in Fridge',
         ratios: Array.isArray(row.ratios) ? row.ratios : [],
         steps: Array.isArray(row.steps) ? row.steps : [],
       }))
       setFormulas(mapped)
-      if (mapped.length > 0 && !mapped.some((f) => f.id === selectedId)) {
-        setSelectedId(mapped[0].id)
-        setActualWeightKg(String(mapped[0].defaultWeightKg))
-      }
-    }
-    setLoading(false)
-  }, [supabase, selectedId])
-
-  useEffect(() => {
-    fetchHouseFormulas()
-  }, [fetchHouseFormulas])
-
-  const formula = formulas.find((f) => f.id === selectedId) || formulas[0] || null
-
-  useEffect(() => {
-    async function checkExistingActiveBatch() {
-      if (!formula) {
-        setActiveBatch(null)
-        setBatchLogged(false)
-        return
-      }
-
-      const { data } = await supabase
-        .from('inventory_batches')
-        .select('quantity, expiry_date')
-        .eq('restaurant_id', RESTAURANT_ID)
-        .eq('item_name', `${formula.name} (Prepped Batch)`)
-        .eq('status', 'active')
-        .limit(1)
-
-      if (data && data.length > 0) {
-        setActiveBatch(data[0])
-        setBatchLogged(true)
-      } else {
-        setActiveBatch(null)
-        setBatchLogged(false)
-      }
-    }
-
-    checkExistingActiveBatch()
-  }, [formula, supabase])
-
-  async function handleDeleteFormula(id: string) {
-    await supabase.from('prep_formulas').delete().eq('id', id)
-    const remaining = formulas.filter((item) => item.id !== id)
-    setFormulas(remaining)
-    setSavedMsg('')
-    if (remaining.length > 0) {
-      setSelectedId(remaining[0].id)
-      setActualWeightKg(String(remaining[0].defaultWeightKg))
+      setSelectedId(mapped[0].id)
+      setActualWeightKg(String(mapped[0].defaultWeightKg))
     } else {
-      setSelectedId('')
+      setFormulas(DEFAULT_FORMULAS)
+      setSelectedId(DEFAULT_FORMULAS[0].id)
+      setActualWeightKg(String(DEFAULT_FORMULAS[0].defaultWeightKg))
     }
+  }, [supabase, RESTAURANT_ID])
+
+  useEffect(() => {
+    fetchFormulas()
+  }, [fetchFormulas])
+
+  const activeFormula = formulas.find((f) => f.id === selectedId) || formulas[0]
+
+  const checkRadarStatus = useCallback(async () => {
+    if (!activeFormula) return
+    setSavedMsg('')
+    const { data } = await supabase
+      .from('inventory_batches')
+      .select('quantity, expiry_date')
+      .eq('restaurant_id', RESTAURANT_ID)
+      .eq('status', 'active')
+      .ilike('item_name', `%${activeFormula.name}%`)
+      .limit(1)
+
+    if (data && data.length > 0) {
+      setBatchLogged(true)
+      setActiveBatch(data[0])
+    } else {
+      setBatchLogged(false)
+      setActiveBatch(null)
+    }
+  }, [supabase, RESTAURANT_ID, activeFormula])
+
+  useEffect(() => {
+    checkRadarStatus()
+  }, [checkRadarStatus])
+
+  function handleSelectFormula(formula: { id: string; defaultWeightKg?: number }) {
+    setSelectedId(formula.id)
+    const found = formulas.find((f) => f.id === formula.id)
+    if (found) setActualWeightKg(String(found.defaultWeightKg))
   }
 
-  async function handleLogPrepToRadar() {
-    if (!formula || batchLogged) return
+  async function handleLogToRadar() {
+    if (!activeFormula) return
     setSavingToRadar(true)
-    setSavedMsg('')
-
-    const weightKg = Math.max(0.1, parseFloat(actualWeightKg) || 0)
-    const expiryDateObj = new Date()
-    expiryDateObj.setDate(expiryDateObj.getDate() + (formula.shelfLifeDays || 3))
-    const expiryStr = expiryDateObj.toISOString().split('T')[0]
+    const targetKg = Math.max(0.1, parseFloat(actualWeightKg) || activeFormula.defaultWeightKg)
+    const expDate = new Date()
+    expDate.setDate(expDate.getDate() + (activeFormula.shelfLifeDays || 3))
+    const expiryStr = expDate.toISOString().split('T')[0]
 
     await supabase.from('inventory_batches').insert({
       restaurant_id: RESTAURANT_ID,
-      item_name: `${formula.name} (Prepped Batch)`,
-      quantity: weightKg,
+      item_name: activeFormula.name,
+      quantity: targetKg,
       unit: 'kg',
-      total_value_dkk: Math.round(weightKg * 85),
+      total_value_dkk: Math.round(targetKg * 65),
+      storage_location: activeFormula.storageZone || 'Walk-in Fridge',
       expiry_date: expiryStr,
-      storage_location: formula.storageZone,
       status: 'active',
     })
 
     setSavingToRadar(false)
-    setActiveBatch({ quantity: weightKg, expiry_date: expiryStr })
-    setBatchLogged(true)
     setSavedMsg(
       lang === 'da'
-        ? `✅ Tilføjet ${weightKg} kg til Udløbsradar (Udløber: ${expiryStr})`
-        : `✅ Sent ${weightKg} kg batch to Expiry Radar (Exp: ${expiryStr})`
+        ? `✅ Sendt ${targetKg} kg til Udløbsradar for ${activeRestaurant.name}!`
+        : `✅ Logged ${targetKg} kg to Expiry Radar for ${activeRestaurant.name}!`
     )
+    checkRadarStatus()
+  }
+
+  async function handleDeleteFormula(id: string) {
+    if (id.startsWith('house-')) {
+      setFormulas((prev) => prev.filter((f) => f.id !== id))
+      return
+    }
+    await supabase.from('prep_formulas').delete().eq('id', id)
+    fetchFormulas()
   }
 
   return (
-    <div className="bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl">
-      <div className="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-5">
-        <HouseRecipeLogo lang={lang} count={formulas.length} />
+    <section className="bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <HouseRecipeLogo lang={lang} />
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingFormula(null)
-            setShowBuilder((prev) => !prev)
-          }}
-          className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-lg shadow-amber-500/15 no-print"
+        <OwnerOnly
+          permission="canCreateRecipe"
+          fallback={
+            <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400 no-print">
+              🔒 {lang === 'da' ? 'Køkken Læse-Tilstand' : 'Kitchen Read-Only Mode'}
+            </span>
+          }
         >
-          {showBuilder ? '✕ Close' : lang === 'da' ? '+ Ny StamOpskrift' : '+ New House Recipe'}
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingFormula(null)
+              setShowForm((prev) => !prev)
+            }}
+            className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition no-print"
+          >
+            {showForm
+              ? lang === 'da'
+                ? '✕ Luk Formular'
+                : '✕ Close Form'
+              : lang === 'da'
+              ? '+ Ny StamOpskrift'
+              : '+ Create House Recipe'}
+          </button>
+        </OwnerOnly>
       </div>
 
-      {showBuilder && (
-        <CustomFormulaForm
-          lang={lang}
-          initialData={editingFormula}
-          onCancel={() => {
-            setShowBuilder(false)
-            setEditingFormula(null)
-          }}
-          onSaved={() => {
-            setShowBuilder(false)
-            setEditingFormula(null)
-            fetchHouseFormulas()
-          }}
-        />
-      )}
+      <OwnerOnly permission="canCreateRecipe">
+        {showForm && (
+          <CustomFormulaForm
+            lang={lang}
+            initialData={editingFormula}
+            onSaved={() => {
+              setShowForm(false)
+              setEditingFormula(null)
+              fetchFormulas()
+            }}
+            onCancel={() => {
+              setShowForm(false)
+              setEditingFormula(null)
+            }}
+          />
+        )}
+      </OwnerOnly>
 
-      {loading ? (
-        <p className="text-sm text-slate-400">Loading StamOpskrift...</p>
-      ) : formulas.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-3">
-          <p className="text-sm text-slate-300 font-semibold">
-            {lang === 'da'
-              ? 'Klik på "+ Ny StamOpskrift" ovenfor for at oprette jeres egen grundopskrift.'
-              : 'Click "+ New House Recipe" above to add your kitchen’s first custom formula.'}
-          </p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-4">
+          <HouseFormulaSidebar
+            formulas={formulas}
+            selectedId={activeFormula?.id || ''}
+            lang={lang}
+            onSelect={handleSelectFormula}
+          />
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-4">
-            <HouseFormulaSidebar
-              formulas={formulas}
-              selectedId={formula?.id || ''}
-              lang={lang}
-              onSelect={(picked) => {
-                setSelectedId(picked.id)
-                setActualWeightKg(String(picked.defaultWeightKg))
-                setSavedMsg('')
-                setShowBuilder(false)
-                setEditingFormula(null)
-              }}
-            />
-          </div>
 
-          {formula && (
-            <div className="lg:col-span-8">
-              <HouseFormulaWorkspace
-                key={formula.id}
-                formula={formula}
-                lang={lang}
-                actualWeightKg={actualWeightKg}
-                onWeightChange={setActualWeightKg}
-                batchLogged={batchLogged}
-                activeBatch={activeBatch}
-                savingToRadar={savingToRadar}
-                savedMsg={savedMsg}
-                onLogToRadar={handleLogPrepToRadar}
-                onEdit={(editable) => {
-                  setEditingFormula(editable)
-                  setShowBuilder(true)
-                }}
-                onDelete={handleDeleteFormula}
-              />
-            </div>
+        <div className="lg:col-span-8">
+          {activeFormula && (
+            <HouseFormulaWorkspace
+              formula={activeFormula}
+              lang={lang}
+              actualWeightKg={actualWeightKg}
+              onWeightChange={setActualWeightKg}
+              batchLogged={batchLogged}
+              activeBatch={activeBatch}
+              savingToRadar={savingToRadar}
+              savedMsg={savedMsg}
+              onLogToRadar={handleLogToRadar}
+              onEdit={(editable) => {
+                setEditingFormula(editable)
+                setShowForm(true)
+              }}
+              onDelete={handleDeleteFormula}
+            />
           )}
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   )
 }

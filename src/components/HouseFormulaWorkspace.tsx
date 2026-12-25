@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { OwnerOnly } from '@/components/OwnerOnly'
 import { type EditableFormula } from '@/components/CustomFormulaForm'
 
 export type ActiveFormula = {
@@ -80,40 +81,45 @@ export function HouseFormulaWorkspace({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 shrink-0 no-print">
-          <button
-            type="button"
-            onClick={() =>
-              onEdit({
-                id: formula.id,
-                name: formula.name,
-                category: formula.category,
-                baseIngredient: formula.baseIngredient,
-                defaultWeightKg: formula.defaultWeightKg,
-                shelfLifeDays: formula.shelfLifeDays,
-                marinateHours: formula.marinateHours,
-                storageZone: formula.storageZone,
-                ratios: formula.ratios.map((r) => ({
-                  item: r.item,
-                  gramsPerKg: r.gramsPerKg,
-                  unit: r.unit === 'ml' ? 'ml' : 'g',
-                })),
-                steps: formula.steps,
-              })
-            }
-            className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition"
-          >
-            ✏️ {lang === 'da' ? 'Rediger' : 'Edit'}
-          </button>
+        {/* Owner-Only Edit & Delete Controls */}
+        <OwnerOnly permission="canEditRecipe">
+          <div className="flex flex-wrap gap-2 shrink-0 no-print">
+            <button
+              type="button"
+              onClick={() =>
+                onEdit({
+                  id: formula.id,
+                  name: formula.name,
+                  category: formula.category,
+                  baseIngredient: formula.baseIngredient,
+                  defaultWeightKg: formula.defaultWeightKg,
+                  shelfLifeDays: formula.shelfLifeDays,
+                  marinateHours: formula.marinateHours,
+                  storageZone: formula.storageZone,
+                  ratios: formula.ratios.map((r) => ({
+                    item: r.item,
+                    gramsPerKg: r.gramsPerKg,
+                    unit: r.unit === 'ml' ? 'ml' : 'g',
+                  })),
+                  steps: formula.steps,
+                })
+              }
+              className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition"
+            >
+              ✏️ {lang === 'da' ? 'Rediger' : 'Edit'}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onDelete(formula.id)}
-            className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition"
-          >
-            🗑️ {lang === 'da' ? 'Slet' : 'Delete'}
-          </button>
-        </div>
+            <OwnerOnly permission="canDeleteRecipe">
+              <button
+                type="button"
+                onClick={() => onDelete(formula.id)}
+                className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition"
+              >
+                🗑️ {lang === 'da' ? 'Slet' : 'Delete'}
+              </button>
+            </OwnerOnly>
+          </div>
+        </OwnerOnly>
       </div>
 
       {/* 1. 1-Tap Batch Multiplier (1×, 2×, 3×, 4×, 5×) + Exact kg Input */}
@@ -241,7 +247,7 @@ export function HouseFormulaWorkspace({
       <div className="space-y-2.5">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
           3.{' '}
-          {lang === 'da'
+                   {lang === 'da'
             ? 'Fremgangsmåde (Tryk for at afkrydse):'
             : 'Prep Execution Steps (Tap to check):'}
         </h3>
@@ -250,7 +256,7 @@ export function HouseFormulaWorkspace({
             const done = !!checkedSteps[idx]
             return (
               <button
-                                key={idx}
+                key={idx}
                 type="button"
                 onClick={() => setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))}
                 className={`w-full p-3.5 rounded-xl border text-left text-xs flex items-start gap-3 transition ${
@@ -305,3 +311,4 @@ export function HouseFormulaWorkspace({
     </div>
   )
 }
+

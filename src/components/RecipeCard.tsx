@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { EU_ALLERGENS } from '@/components/RecipeAddForm'
 import { PlatingVisualizer } from '@/components/PlatingVisualizer'
 import { polishDishPhoto } from '@/lib/polishDishPhoto'
+import { OwnerOnly } from '@/components/OwnerOnly'
 
 export type Recipe = {
   id: string
@@ -124,127 +125,129 @@ export function RecipeCard({
 
   if (isEditing) {
     return (
-      <div className="bg-slate-900 rounded-2xl border-2 border-amber-500/60 p-6 space-y-4 shadow-2xl no-print">
-        <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
-            ✏️ {lang === 'da' ? 'Rediger Opskriftskort' : 'Editing Recipe Card'}
-          </span>
-          <button
-            type="button"
-            onClick={handleCancelEdit}
-            className="text-xs text-slate-400 hover:text-white"
-          >
-            ✕ {lang === 'da' ? 'Annuller' : 'Cancel'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="sm:col-span-2">
-            <span className="block text-[11px] text-slate-400 mb-1">Dish Name</span>
-            <input
-              type="text"
-              value={dishName}
-              onChange={(e) => setDishName(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-bold"
-            />
+      <OwnerOnly permission="canEditRecipe">
+        <div className="bg-slate-900 rounded-2xl border-2 border-amber-500/60 p-6 space-y-4 shadow-2xl no-print">
+          <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+              ✏️ {lang === 'da' ? 'Rediger Opskriftskort' : 'Editing Recipe Card'}
+            </span>
+            <button
+              type="button"
+              onClick={handleCancelEdit}
+              className="text-xs text-slate-400 hover:text-white"
+            >
+              ✕ {lang === 'da' ? 'Annuller' : 'Cancel'}
+            </button>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2">
+              <span className="block text-[11px] text-slate-400 mb-1">Dish Name</span>
+              <input
+                type="text"
+                value={dishName}
+                onChange={(e) => setDishName(e.target.value)}
+                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-bold"
+              />
+            </div>
+            <div>
+              <span className="block text-[11px] text-slate-400 mb-1">Prep Time (min)</span>
+              <input
+                type="number"
+                value={prepTime}
+                onChange={(e) => setPrepTime(e.target.value)}
+                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
+              />
+            </div>
+          </div>
+
           <div>
-            <span className="block text-[11px] text-slate-400 mb-1">Prep Time (min)</span>
-            <input
-              type="number"
-              value={prepTime}
-              onChange={(e) => setPrepTime(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
+            <span className="block text-[11px] text-slate-400 mb-1">Category</span>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+            >
+              <option value="Starter">Starter</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Dessert">Dessert</option>
+              <option value="Sauce / Prep">Sauce / Prep</option>
+            </select>
+          </div>
+
+          <div>
+            <span className="block text-[11px] text-slate-400 mb-1">Ingredients &amp; Weights</span>
+            <textarea
+              rows={3}
+              value={ingredients}
+              onChange={(e) => setIngredients(e.target.value)}
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
             />
           </div>
-        </div>
 
-        <div>
-          <span className="block text-[11px] text-slate-400 mb-1">Category</span>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-          >
-            <option value="Starter">Starter</option>
-            <option value="Main Course">Main Course</option>
-            <option value="Dessert">Dessert</option>
-            <option value="Sauce / Prep">Sauce / Prep</option>
-          </select>
-        </div>
+          <div>
+            <span className="block text-[11px] text-slate-400 mb-1">Plating &amp; Line Guide</span>
+            <textarea
+              rows={3}
+              value={platingSteps}
+              onChange={(e) => setPlatingSteps(e.target.value)}
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+            />
+          </div>
 
-        <div>
-          <span className="block text-[11px] text-slate-400 mb-1">Ingredients &amp; Weights</span>
-          <textarea
-            rows={3}
-            value={ingredients}
-            onChange={(e) => setIngredients(e.target.value)}
-            className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-          />
-        </div>
+          <div>
+            <span className="block text-[11px] text-slate-400 mb-1.5">EU 14 Allergens</span>
+            <div className="flex flex-wrap gap-1.5">
+              {EU_ALLERGENS.map((item) => {
+                const active = allergens.includes(item)
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => toggleAllergen(item)}
+                    className={`px-2 py-1 rounded-md text-[11px] font-bold border transition ${
+                      active
+                        ? 'bg-rose-500 text-slate-950 border-rose-400'
+                        : 'bg-slate-800 text-slate-400 border-slate-700'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
-        <div>
-          <span className="block text-[11px] text-slate-400 mb-1">Plating &amp; Line Guide</span>
-          <textarea
-            rows={3}
-            value={platingSteps}
-            onChange={(e) => setPlatingSteps(e.target.value)}
-            className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
-          />
-        </div>
-
-        <div>
-          <span className="block text-[11px] text-slate-400 mb-1.5">EU 14 Allergens</span>
-          <div className="flex flex-wrap gap-1.5">
-            {EU_ALLERGENS.map((item) => {
-              const active = allergens.includes(item)
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => toggleAllergen(item)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold border transition ${
-                    active
-                      ? 'bg-rose-500 text-slate-950 border-rose-400'
-                      : 'bg-slate-800 text-slate-400 border-slate-700'
-                  }`}
-                >
-                  {item}
-                </button>
-              )
-            })}
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              onClick={handleSaveEdit}
+              disabled={saving}
+              className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+            >
+              {saving ? 'Saving...' : lang === 'da' ? '✓ Gem Ændringer' : '✓ Save Changes'}
+            </button>
+            <button
+              type="button"
+              onClick={handleCancelEdit}
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
+            >
+              {lang === 'da' ? 'Annuller' : 'Cancel'}
+            </button>
           </div>
         </div>
-
-        <div className="flex gap-2 pt-2">
-          <button
-            type="button"
-            onClick={handleSaveEdit}
-            disabled={saving}
-            className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
-          >
-            {saving ? 'Saving...' : lang === 'da' ? '✓ Gem Ændringer' : '✓ Save Changes'}
-          </button>
-          <button
-            type="button"
-            onClick={handleCancelEdit}
-            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
-          >
-            {lang === 'da' ? 'Annuller' : 'Cancel'}
-          </button>
-        </div>
-      </div>
+      </OwnerOnly>
     )
   }
 
   const hasAllergens = recipe.allergens && recipe.allergens.length > 0
 
   return (
-    <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between shadow-xl print-card">
+    <div className="w-full min-w-0 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between shadow-xl print-card">
       <div className="h-2 w-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-500" />
 
-      <div className="p-6 space-y-5 flex-1">
-        {/* Top Row: Category, Prep Time, Multiplier & Edit */}
+      <div className="p-4 sm:p-6 space-y-5 flex-1">
+        {/* Top Row: Category, Prep Time, Multiplier & Owner-Only Edit/Delete */}
         <div className="flex flex-wrap justify-between items-center gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
@@ -271,26 +274,30 @@ export function RecipeCard({
               </button>
             ))}
 
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="ml-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-bold transition"
-            >
-              ✏️ Edit
-            </button>
+                       <OwnerOnly permission="canEditRecipe">
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="ml-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-bold transition"
+              >
+                ✏️ Edit
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onDelete(recipe.id)}
-              className="text-xs px-2 py-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
-            >
-              ✕
-            </button>
+              <OwnerOnly permission="canDeleteRecipe">
+                <button
+                  type="button"
+                  onClick={() => onDelete(recipe.id)}
+                  className="text-xs px-2 py-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                >
+                  ✕
+                </button>
+              </OwnerOnly>
+            </OwnerOnly>
           </div>
         </div>
 
         <div className="flex justify-between items-baseline gap-2">
-          <h3 className="text-2xl font-extrabold text-white leading-snug">
+          <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug break-words">
             {recipe.dish_name}
           </h3>
           {multiplier > 1 && (
@@ -299,8 +306,6 @@ export function RecipeCard({
             </span>
           )}
         </div>
-
-        
 
         <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -328,7 +333,7 @@ export function RecipeCard({
           <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             ⚖️ {lang === 'da' ? 'Ingredienser & Vægt' : 'Ingredients & Weights'}
           </p>
-          <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-slate-800/50 p-3.5 rounded-xl border border-slate-800">
+          <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-slate-800/50 p-3.5 rounded-xl border border-slate-800 break-words">
             {scaleIngredients(recipe.ingredients, multiplier)}
           </p>
         </div>
@@ -338,11 +343,13 @@ export function RecipeCard({
             <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
               🍽️ {lang === 'da' ? 'Anretning & Prep-guide' : 'Plating & Line Guide'}
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line break-words">
               {recipe.plating_steps}
             </p>
           </div>
         )}
+
+        {/* Plating Photo & Blueprint Visualizer */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap justify-between items-center gap-2 no-print">
             <div className="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
@@ -381,19 +388,21 @@ export function RecipeCard({
               </button>
             </div>
 
-            <label className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 cursor-pointer transition">
-              {uploadingPhoto ? 'Polishing...' : '📷 Snap / Upload'}
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handlePhotoUpload}
-                className="hidden"
-              />
-            </label>
+            <OwnerOnly permission="canEditRecipe">
+              <label className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 cursor-pointer transition">
+                {uploadingPhoto ? 'Polishing...' : '📷 Snap / Upload'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                />
+              </label>
+            </OwnerOnly>
           </div>
 
-                    {visualMode === 'photo' && (
+          {visualMode === 'photo' && (
             <div className="w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
               {recipe.photo_url ? (
                 <img
@@ -402,25 +411,33 @@ export function RecipeCard({
                   className="w-full h-auto max-h-[520px] object-contain bg-slate-950 block mx-auto"
                 />
               ) : (
-                <label className="w-full flex flex-col items-center justify-center p-10 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
-                  <span className="text-sm font-bold text-sky-400">
-                    {uploadingPhoto ? 'Polishing photo...' : '📸 Tap to Snap Full-Size Dish Photo'}
-                  </span>
-                  <span className="text-[11px] text-slate-400 mt-1">
-                    Auto-polishes lighting &amp; cleans edges before upload
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                </label>
+                <OwnerOnly
+                  permission="canEditRecipe"
+                  fallback={
+                    <div className="w-full p-8 text-center text-xs text-slate-500">
+                      📷 {lang === 'da' ? 'Intet anretningsfoto uploadet endnu' : 'No plating photo uploaded yet'}
+                    </div>
+                  }
+                >
+                  <label className="w-full flex flex-col items-center justify-center p-10 text-center cursor-pointer hover:bg-slate-900/80 transition no-print">
+                    <span className="text-sm font-bold text-sky-400">
+                      {uploadingPhoto ? 'Polishing photo...' : '📸 Tap to Snap Full-Size Dish Photo'}
+                    </span>
+                    <span className="text-[11px] text-slate-400 mt-1">
+                      Auto-polishes lighting &amp; cleans edges before upload
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </OwnerOnly>
               )}
             </div>
           )}
-
 
           {visualMode === 'blueprint' && (
             <PlatingVisualizer
@@ -439,3 +456,4 @@ export function RecipeCard({
     </div>
   )
 }
+

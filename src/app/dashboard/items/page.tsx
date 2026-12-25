@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import { ItemsLogo } from '@/components/ItemsLogo'
 import { useLanguage } from '@/lib/LanguageContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
 
 type PrepItem = {
   id: string
@@ -14,11 +15,11 @@ type PrepItem = {
   default_par_level: number
 }
 
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
-
 export default function ItemsAndPricesPage() {
   const supabase = createClient()
   const { lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
+  const RESTAURANT_ID = activeRestaurant.id
 
   const [items, setItems] = useState<PrepItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,9 +45,9 @@ export default function ItemsAndPricesPage() {
       .eq('restaurant_id', RESTAURANT_ID)
       .order('name', { ascending: true })
 
-    if (data) setItems(data)
+    setItems(data || [])
     setLoading(false)
-  }, [supabase])
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
     fetchItems()
@@ -101,14 +102,17 @@ export default function ItemsAndPricesPage() {
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <ItemsLogo lang={lang} />
+        <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+          📍 {activeRestaurant.name}
+        </span>
       </div>
 
-      {/* Add New Ingredient Form */}
       <section className="bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-800 no-print">
         <h2 className="text-sm sm:text-base font-bold text-emerald-400 mb-4">
-          + {lang === 'da' ? 'Tilføj Råvare & Indkøbspris (DKK)' : 'Add Ingredient & DKK Unit Price'}
+          + {lang === 'da' ? 'Tilføj Råvare & Indkøbspris (DKK)' : 'Add Ingredient & DKK Unit Price'} —{' '}
+          <span className="text-white">{activeRestaurant.name}</span>
         </h2>
 
         <form onSubmit={handleAddItem} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
@@ -189,7 +193,6 @@ export default function ItemsAndPricesPage() {
         </form>
       </section>
 
-      {/* Search & Horizontally Scrollable Category Filter */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/70 p-3.5 sm:p-4 rounded-2xl border border-slate-800 no-print">
         <input
           type="text"
@@ -219,7 +222,6 @@ export default function ItemsAndPricesPage() {
         </div>
       </div>
 
-      {/* Responsive Kitchen Ingredients List */}
       <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
           <h2 className="text-sm sm:text-base font-bold text-white">
@@ -230,7 +232,9 @@ export default function ItemsAndPricesPage() {
         {loading ? (
           <p className="p-6 text-slate-400 text-sm">Loading items...</p>
         ) : visibleItems.length === 0 ? (
-          <p className="p-6 text-slate-500 text-sm">No ingredients match your filter.</p>
+          <p className="p-6 text-slate-500 text-sm">
+            No ingredients added for {activeRestaurant.name} yet.
+          </p>
         ) : (
           <div className="divide-y divide-slate-800">
             {visibleItems.map((item) => {
@@ -241,7 +245,6 @@ export default function ItemsAndPricesPage() {
                   key={item.id}
                   className="p-4 hover:bg-slate-800/30 transition flex flex-col md:grid md:grid-cols-12 md:items-center gap-3"
                 >
-                  {/* Name & Category Badge */}
                   <div className="flex items-center justify-between md:contents">
                     <div className="md:col-span-4 font-bold text-white text-sm truncate pr-2">
                       {item.name}
@@ -253,7 +256,7 @@ export default function ItemsAndPricesPage() {
                     </div>
                   </div>
 
-                                    {isEditing ? (
+                                   {isEditing ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 md:border-0 md:pt-0 md:contents">
                       <div className="md:col-span-2 flex items-center gap-1.5">
                         <input
@@ -336,3 +339,4 @@ export default function ItemsAndPricesPage() {
     </main>
   )
 }
+
