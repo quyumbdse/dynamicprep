@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { TopAppNav } from '@/components/TopAppNav'
 import { useAuth } from '@/lib/AuthContext'
+import { getPermissions } from '@/lib/permissions'
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -16,18 +17,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const isProtectedOwnerRoute = pathname?.startsWith('/dashboard')
+  const perms = getPermissions(role)
+  const isProtectedDashboardRoute = pathname?.startsWith('/dashboard')
+  const isSuperAdminRoute = pathname?.startsWith('/admin')
 
   useEffect(() => {
-    if (!loading && isProtectedOwnerRoute && role !== 'owner') {
+    if (loading) return
+
+    if (isSuperAdminRoute && !perms.isSuperAdmin) {
+      router.replace('/login')
+      return
+    }
+
+    if (isProtectedDashboardRoute && !perms.canAccessDashboard) {
       router.replace('/login')
     }
-  }, [loading, isProtectedOwnerRoute, role, router])
+  }, [loading, isSuperAdminRoute, isProtectedDashboardRoute, perms.isSuperAdmin, perms.canAccessDashboard, router])
 
-  if (isProtectedOwnerRoute && (loading || role !== 'owner')) {
+  if ((isSuperAdminRoute && (loading || !perms.isSuperAdmin)) || (isProtectedDashboardRoute && (loading || !perms.canAccessDashboard))) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-400 flex items-center justify-center text-sm">
-        Checking owner access...
+        Checking access permissions...
       </div>
     )
   }

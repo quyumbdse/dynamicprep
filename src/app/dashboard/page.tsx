@@ -265,7 +265,10 @@ export default function OwnerDashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">
-                🏢 {lang === 'da' ? `HQ Overblik (${restaurants.length} Restauranter)` : `HQ Group Pulse (${restaurants.length} Locations)`}
+                🏢{' '}
+                {lang === 'da'
+                  ? `HQ Overblik (${restaurants.length} Restauranter)`
+                  : `HQ Group Pulse (${restaurants.length} Locations)`}
               </span>
               <span className="text-xs text-slate-400">
                 {lang === 'da' ? 'Samlet 7-dages spild:' : 'Combined 7-day waste:'}{' '}
@@ -276,10 +279,10 @@ export default function OwnerDashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {restaurants.map((rest) => {
               const isSelected = rest.id === activeRestaurant.id
-                            const restLoss = Math.round(hqTotals[rest.id] || 0)
+              const restLoss = Math.round(hqTotals[rest.id] || 0)
 
               return (
                 <button
@@ -322,7 +325,7 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
-
+    
       {/* Date Filter & Print / Export Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
@@ -471,4 +474,3 @@ export default function OwnerDashboardPage() {
     </main>
   )
 }
-

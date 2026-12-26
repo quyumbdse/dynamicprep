@@ -1,26 +1,53 @@
-export type AppRole = 'guest_kitchen' | 'owner'
+export type AppRole = 'guest_kitchen' | 'branch_manager' | 'owner' | 'super_admin'
 
-export type RecipePermissions = {
+export type AppPermissions = {
+  // Kitchen line permissions
   canReadRecipes: boolean
   canScaleBatches: boolean
   canLogBatchToRadar: boolean
+
+  // Branch manager + Owner + Super Admin permissions
+  canAccessDashboard: boolean
   canCreateRecipe: boolean
   canEditRecipe: boolean
   canDeleteRecipe: boolean
+
+  // Multi-branch Owner + Super Admin permissions
+  canViewAllOwnerBranches: boolean
+  canCreateBranch: boolean
+  canManagePins: boolean
+
+  // DynamicPrep SaaS Super Admin permissions
+  isSuperAdmin: boolean
+  canViewAllPlatformTenants: boolean
+  canDeleteAnyTenant: boolean
 }
 
-export function getRecipePermissions(role: AppRole): RecipePermissions {
-  const isOwner = role === 'owner'
+export function getPermissions(role: AppRole): AppPermissions {
+  const isSuperAdmin = role === 'super_admin'
+  const isOwner = role === 'owner' || isSuperAdmin
+  const isManagerOrAbove = role === 'branch_manager' || isOwner
 
   return {
-    // Open to all kitchen staff without login
     canReadRecipes: true,
     canScaleBatches: true,
     canLogBatchToRadar: true,
 
-    // Strictly restricted to logged-in Owner / Head Chef
-    canCreateRecipe: isOwner,
-    canEditRecipe: isOwner,
-    canDeleteRecipe: isOwner,
+    canAccessDashboard: isManagerOrAbove,
+    canCreateRecipe: isManagerOrAbove,
+    canEditRecipe: isManagerOrAbove,
+    canDeleteRecipe: isManagerOrAbove,
+
+    canViewAllOwnerBranches: isOwner,
+    canCreateBranch: isOwner,
+    canManagePins: isOwner,
+
+    isSuperAdmin,
+    canViewAllPlatformTenants: isSuperAdmin,
+    canDeleteAnyTenant: isSuperAdmin,
   }
 }
+
+// Backward-compatible alias for OwnerOnly & existing recipe components
+export type RecipePermissions = AppPermissions
+export const getRecipePermissions = getPermissions

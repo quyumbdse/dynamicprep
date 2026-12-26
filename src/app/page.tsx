@@ -1,89 +1,282 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useLanguage } from '@/lib/LanguageContext'
-import { HomeHeroPulse, type LivePulseStats } from '@/components/HomeHeroPulse'
-import { HomeModuleGrid } from '@/components/HomeModuleGrid'
-
-const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
+import { useAuth } from '@/lib/AuthContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
+import { WasteLogLogo } from '@/components/WasteLogLogo'
+import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
+import { RecipeCardLogo } from '@/components/RecipeCardLogo'
+import { DashboardLogo } from '@/components/DashboardLogo'
+import { DishMarginLogo } from '@/components/DishMarginLogo'
+import { ItemsLogo } from '@/components/ItemsLogo'
 
 export default function DynamicHomePage() {
   const supabase = createClient()
   const { lang } = useLanguage()
+  const { role } = useAuth()
+  const { activeRestaurant } = useRestaurant()
 
-  const [stats, setStats] = useState<LivePulseStats>({
-    activeBatches: 0,
-    rescuedDkk: 0,
-    recipeCount: 0,
-    houseRecipeCount: 0,
-    dishCount: 0,
-    weeklyWasteDkk: 0,
-  })
-  const [loading, setLoading] = useState(true)
+  const isOwner = role === 'owner'
+  const RESTAURANT_ID = activeRestaurant.id
+
+  const [expiringSoonCount, setExpiringSoonCount] = useState<number>(0)
+  const [recipeCount, setRecipeCount] = useState<number>(0)
+  const [todayLogsCount, setTodayLogsCount] = useState<number>(0)
+
+  const loadLivePulse = useCallback(async () => {
+    const todayStart = new Date()
+    todayStart.setHours(0, 0, 0, 0)
+
+    const inTwoDays = new Date()
+    inTwoDays.setDate(inTwoDays.getDate() + 2)
+    const twoDaysStr = inTwoDays.toISOString().split('T')[0]
+
+    const [expiryRes, recipeRes, wasteRes] = await Promise.all([
+      supabase
+        .from('inventory_batches')
+        .select('id', { count: 'exact', head: true })
+        .eq('restaurant_id', RESTAURANT_ID)
+        .eq('status', 'active')
+        .lte('expiry_date', twoDaysStr),
+      supabase
+        .from('recipes')
+        .select('id', { count: 'exact', head: true })
+        .eq('restaurant_id', RESTAURANT_ID),
+      supabase
+        .from('waste_logs')
+        .select('id', { count: 'exact', head: true })
+        .eq('restaurant_id', RESTAURANT_ID)
+        .gte('logged_at', todayStart.toISOString()),
+    ])
+
+    setExpiringSoonCount(expiryRes.count || 0)
+    setRecipeCount(recipeRes.count || 0)
+    setTodayLogsCount(wasteRes.count || 0)
+  }, [supabase, RESTAURANT_ID])
 
   useEffect(() => {
-    async function loadLivePulse() {
-      const sevenDaysAgo = new Date()
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-
-      const [activeRes, usedRes, recipesRes, houseRes, dishesRes, wasteRes] = await Promise.all([
-        supabase
-          .from('inventory_batches')
-          .select('id', { count: 'exact', head: true })
-          .eq('restaurant_id', RESTAURANT_ID)
-          .eq('status', 'active'),
-        supabase
-          .from('inventory_batches')
-          .select('total_value_dkk')
-          .eq('restaurant_id', RESTAURANT_ID)
-          .eq('status', 'used'),
-        supabase
-          .from('recipes')
-          .select('id', { count: 'exact', head: true })
-          .eq('restaurant_id', RESTAURANT_ID),
-        supabase
-          .from('prep_formulas')
-          .select('id', { count: 'exact', head: true })
-          .eq('restaurant_id', RESTAURANT_ID),
-        supabase
-          .from('menu_products')
-          .select('id', { count: 'exact', head: true })
-          .eq('restaurant_id', RESTAURANT_ID),
-        supabase
-          .from('waste_logs')
-          .select('total_cost')
-          .eq('restaurant_id', RESTAURANT_ID)
-          .gte('logged_at', sevenDaysAgo.toISOString()),
-      ])
-
-      const rescuedTotal = (usedRes.data || []).reduce(
-        (sum, row) => sum + Number(row.total_value_dkk || 0),
-        0
-      )
-      const wasteTotal = (wasteRes.data || []).reduce(
-        (sum, row) => sum + Number(row.total_cost || 0),
-        0
-      )
-
-      setStats({
-        activeBatches: activeRes.count || 0,
-        rescuedDkk: Math.round(rescuedTotal),
-        recipeCount: recipesRes.count || 0,
-        houseRecipeCount: houseRes.count || 0,
-        dishCount: dishesRes.count || 0,
-        weeklyWasteDkk: Math.round(wasteTotal),
-      })
-      setLoading(false)
-    }
-
     loadLivePulse()
-  }, [supabase])
+  }, [loadLivePulse])
 
   return (
-    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-8 sm:space-y-10">
-      <HomeHeroPulse lang={lang} loading={loading} stats={stats} />
-      <HomeModuleGrid lang={lang} stats={stats} />
+    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:pt-10 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
+      {/* Live Kitchen Station Banner */}
+      <section className="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 rounded-3xl border border-slate-800 p-5 sm:p-8 shadow-2xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                📍 {activeRestaurant.name}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold">
+                {isOwner
+                  ? lang === 'da'
+                    ? '🔓 Ejer Tilstand Aktiv'
+                    : '🔓 Owner Mode Active'
+                  : lang === 'da'
+                  ? '👨‍🍳 Køkken Linje Tilstand (Ingen login krævet)'
+                  : '👨‍🍳 Kitchen Line Mode (No Login Required)'}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              {lang === 'da'
+                ? 'Nul madspild. Fuld kontrol på køkkenlinjen.'
+                : 'Zero food waste. Instant speed on the kitchen line.'}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400">
+              {lang === 'da'
+                ? 'Registrer madspild på 5 sekunder, tjek udløbsdatoer og skaler opskrifter uden adgangskode.'
+                : 'Log kitchen waste in 5 seconds, track expiring batches, and scale house recipes without passwords.'}
+            </p>
+          </div>
+
+          {/* Live Operational Counters (Safe for Kitchen View) */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+            <div className="bg-slate-950/80 border border-slate-800 p-3 sm:p-4 rounded-2xl text-center">
+              <span className="block text-xl sm:text-2xl font-extrabold text-emerald-400">
+                {todayLogsCount}
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold">
+                {lang === 'da' ? 'Logs i dag' : 'Logs Today'}
+              </span>
+            </div>
+
+            <div className="bg-slate-950/80 border border-slate-800 p-3 sm:p-4 rounded-2xl text-center">
+              <span
+                className={`block text-xl sm:text-2xl font-extrabold ${
+                  expiringSoonCount > 0 ? 'text-rose-400' : 'text-white'
+                }`}
+              >
+                {expiringSoonCount}
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold">
+                {lang === 'da' ? 'Udløber snart' : 'Expiring ≤48h'}
+              </span>
+            </div>
+
+            <div className="bg-slate-950/80 border border-slate-800 p-3 sm:p-4 rounded-2xl text-center">
+              <span className="block text-xl sm:text-2xl font-extrabold text-sky-400">
+                {recipeCount}
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold">
+                {lang === 'da' ? 'Opskrifter' : 'Recipes'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Open Kitchen Line Stations (Always Accessible Without Login) */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
+          👨‍🍳 {lang === 'da' ? 'Køkken Stationer (Åben Adgang)' : 'Kitchen Stations (Instant Access)'}
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <Link
+            href="/kitchen/waste"
+            className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-emerald-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
+          >
+            <div className="space-y-3">
+              <WasteLogLogo lang={lang} />
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                {lang === 'da'
+                  ? 'Tryk på råvare og mængde for at logge spild på under 5 sekunder.'
+                  : 'Tap ingredient and quick-weight buttons to log waste in under 5 seconds.'}
+              </p>
+            </div>
+            <span className="text-xs font-extrabold text-emerald-400 group-hover:translate-x-1 transition-transform">
+              {lang === 'da' ? 'Åbn Madspild Logger →' : 'Open Waste Logger →'}
+            </span>
+          </Link>
+
+          <Link
+            href="/kitchen/expiry"
+            className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-rose-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <ExpiryRadarLogo lang={lang} />
+                {expiringSoonCount > 0 && (
+                  <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold">
+                    ⚠️ {expiringSoonCount}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                {lang === 'da'
+                  ? 'Se hvilke partier der udløber først og brug dem i Dagens Ret.'
+                  : 'Spot batches expiring within 48 hours and turn them into Dagens Ret specials.'}
+              </p>
+            </div>
+            <span className="text-xs font-extrabold text-rose-400 group-hover:translate-x-1 transition-transform">
+              {lang === 'da' ? 'Tjek Udløbsradar →' : 'Check Expiry Radar →'}
+            </span>
+          </Link>
+
+          <Link
+            href="/kitchen/recipes"
+            className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-sky-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
+          >
+            <div className="space-y-3">
+              <RecipeCardLogo lang={lang} />
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                {lang === 'da'
+                  ? 'EU 14 allergenkort, anretningsfotos og 1×–5× batch-skalering.'
+                  : 'EU 14 allergen cards, plating visuals, and 1×–5× zero-math batch scaling.'}
+              </p>
+            </div>
+            <span className="text-xs font-extrabold text-sky-400 group-hover:translate-x-1 transition-transform">
+              {lang === 'da' ? 'Åbn Opskrifter & Skalering →' : 'Open Recipes & Scaler →'}
+            </span>
+          </Link>
+        </div>
+      </section>
+
+            {/* Dynamic Bottom Section: Unlocked Owner Modules OR New Restaurant Onboarding Banner */}
+      {isOwner ? (
+        <section className="space-y-3">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-amber-400 px-1">
+            🔓 {lang === 'da' ? 'Ejer & Økonomi Moduler' : 'Owner & Financial Modules'}
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <Link
+              href="/dashboard"
+              className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-emerald-500/30 p-5 sm:p-6 transition space-y-2"
+            >
+              <DashboardLogo lang={lang} />
+              <p className="text-xs text-slate-400">
+                {lang === 'da'
+                  ? 'DKK tab, HQ-overblik og morgendagens Smart Prep-plan.'
+                  : 'DKK waste analytics, multi-location HQ pulse & Smart Prep plan.'}
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/products"
+              className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-amber-500/30 p-5 sm:p-6 transition space-y-2"
+            >
+              <DishMarginLogo lang={lang} />
+              <p className="text-xs text-slate-400">
+                {lang === 'da'
+                  ? 'Nettomarginer efter 25% moms og reelt råvarespild.'
+                  : 'Net dish margins after 25% Danish Moms and real waste loss.'}
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/items"
+              className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-teal-500/30 p-5 sm:p-6 transition space-y-2"
+            >
+              <ItemsLogo lang={lang} />
+              <p className="text-xs text-slate-400">
+                {lang === 'da'
+                  ? 'Indkøbspriser i DKK og daglige par-niveauer.'
+                  : 'DKK ingredient unit costs and daily kitchen par levels.'}
+              </p>
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+          <div className="space-y-1.5">
+            <span className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-extrabold uppercase">
+              🏢 {lang === 'da' ? 'For Restaurantejere & Køkkenchefer' : 'For Restaurant Owners & Head Chefs'}
+            </span>
+            <h2 className="text-lg sm:text-xl font-extrabold text-white">
+              {lang === 'da'
+                ? 'Opret din egen restaurant eller lås økonomi & marginer op'
+                : 'Register your own restaurant or unlock financial margins'}
+            </h2>
+            <p className="text-xs text-slate-400 max-w-xl">
+              {lang === 'da'
+                ? 'Få dit eget isolerede køkken-setup med DKK-marginer, 25% moms-beregner og flere lokationer.'
+                : 'Get your own isolated kitchen workspace with DKK profit margins, 25% Moms simulator, and multi-location support.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              href="/login"
+              className="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition"
+            >
+              🔑 {lang === 'da' ? 'Ejer Login / PIN' : 'Owner Login / PIN'}
+            </Link>
+            <Link
+              href="/login"
+              className="px-4 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs transition"
+            >
+              🚀 {lang === 'da' ? 'Opret Restaurant →' : 'Register Restaurant →'}
+            </Link>
+          </div>
+        </section>
+      )}
     </main>
   )
 }

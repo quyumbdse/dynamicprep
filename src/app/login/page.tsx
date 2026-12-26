@@ -5,26 +5,37 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/lib/AuthContext'
 import { useLanguage } from '@/lib/LanguageContext'
+import { useRestaurant } from '@/lib/RestaurantContext'
+import { RegisterRestaurantForm } from '@/components/RegisterRestaurantForm'
 
 export default function LoginPage() {
   const router = useRouter()
   const { loginWithPin, loginWithEmail } = useAuth()
   const { lang } = useLanguage()
+  const { activeRestaurant } = useRestaurant()
 
-  const [tab, setTab] = useState<'pin' | 'email'>('pin')
+  const [tab, setTab] = useState<'pin' | 'email' | 'register'>('pin')
   const [pin, setPin] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  function handlePinSubmit(e: React.FormEvent) {
+  async function handlePinSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (loginWithPin(pin)) {
+    setSubmitting(true)
+    const ok = await loginWithPin(pin, activeRestaurant.id)
+    setSubmitting(false)
+
+    if (ok) {
       router.push('/dashboard')
     } else {
-      setError(lang === 'da' ? 'Forkert PIN-kode (Standard: 1234)' : 'Invalid PIN code (Default: 1234)')
+      setError(
+        lang === 'da'
+          ? `Forkert PIN-kode for ${activeRestaurant.name}`
+          : `Invalid PIN code for ${activeRestaurant.name}`
+      )
       setPin('')
     }
   }
@@ -35,6 +46,7 @@ export default function LoginPage() {
     setSubmitting(true)
     const err = await loginWithEmail(email, password)
     setSubmitting(false)
+
     if (err) {
       setError(err)
     } else {
@@ -43,14 +55,20 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="max-w-md mx-auto px-4 pt-10 sm:pt-16 space-y-6">
+    <main className="max-w-md mx-auto px-4 pt-8 sm:pt-14 space-y-6">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
         <div className="text-center space-y-1.5">
           <span className="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold uppercase">
-            🔒 {lang === 'da' ? 'Ejer & Køkkenchef Adgang' : 'Owner & Head Chef Access'}
+            🔒 {lang === 'da' ? 'Ejer & Restaurant Konto' : 'Owner & Restaurant Account'}
           </span>
           <h1 className="text-2xl font-extrabold text-white">
-            {lang === 'da' ? 'Lås Økonomi & Marginer Op' : 'Unlock Financial Dashboard'}
+            {tab === 'register'
+              ? lang === 'da'
+                ? 'Opret Din Restaurant'
+                : 'Register Your Restaurant'
+              : lang === 'da'
+              ? 'Lås Økonomi & Marginer Op'
+              : 'Unlock Financial Dashboard'}
           </h1>
           <p className="text-xs text-slate-400">
             {lang === 'da'
@@ -59,19 +77,19 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Switcher: Quick iPad PIN vs Supabase Email */}
-        <div className="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        {/* 3-Tab Switcher: iPad PIN | Email Login | Register Restaurant */}
+        <div className="grid grid-cols-3 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
           <button
             type="button"
             onClick={() => {
               setTab('pin')
               setError('')
             }}
-            className={`py-2 rounded-lg text-xs font-extrabold transition ${
+            className={`py-2 rounded-lg text-[11px] font-extrabold transition ${
               tab === 'pin' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'
             }`}
           >
-            🔢 {lang === 'da' ? 'Hurtig iPad PIN' : 'Quick iPad PIN'}
+            🔢 iPad PIN
           </button>
           <button
             type="button"
@@ -79,11 +97,23 @@ export default function LoginPage() {
               setTab('email')
               setError('')
             }}
-            className={`py-2 rounded-lg text-xs font-extrabold transition ${
+            className={`py-2 rounded-lg text-[11px] font-extrabold transition ${
               tab === 'email' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
             }`}
           >
-            ✉️ Email Login
+            ✉️ Login
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('register')
+              setError('')
+            }}
+            className={`py-2 rounded-lg text-[11px] font-extrabold transition ${
+              tab === 'register' ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            🏢 {lang === 'da' ? 'Opret' : 'Register'}
           </button>
         </div>
 
@@ -93,11 +123,13 @@ export default function LoginPage() {
           </p>
         )}
 
-        {tab === 'pin' ? (
+        {tab === 'pin' && (
           <form onSubmit={handlePinSubmit} className="space-y-4">
             <div>
               <label className="block text-xs text-slate-400 mb-1.5 text-center">
-                {lang === 'da' ? 'Indtast 4-cifret Ejer PIN' : 'Enter 4-Digit Owner PIN'}
+                {lang === 'da'
+                  ? `Indtast 4-cifret Ejer PIN (${activeRestaurant.name})`
+                  : `Enter 4-Digit Owner PIN (${activeRestaurant.name})`}
               </label>
               <input
                 type="password"
@@ -106,19 +138,26 @@ export default function LoginPage() {
                 required
                 placeholder="••••"
                 value={pin}
-                onChange={(e) => setPin(e.target.value)}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 className="w-full p-3.5 rounded-2xl bg-slate-800 border-2 border-slate-700 focus:border-amber-400 text-white text-center text-2xl font-extrabold tracking-[0.5em] focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition"
+              disabled={submitting || pin.length !== 4}
+              className="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition disabled:opacity-40"
             >
-              🔓 {lang === 'da' ? 'Åbn Ejer Overblik' : 'Unlock Owner View'}
+              {submitting
+                ? 'Checking PIN...'
+                : lang === 'da'
+                ? '🔓 Åbn Ejer Overblik'
+                : '🔓 Unlock Owner View'}
             </button>
           </form>
-        ) : (
+        )}
+
+        {tab === 'email' && (
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <div>
               <span className="block text-xs text-slate-400 mb-1">Email</span>
@@ -154,12 +193,17 @@ export default function LoginPage() {
           </form>
         )}
 
+        {tab === 'register' && <RegisterRestaurantForm lang={lang} onError={setError} />}
+
         <div className="pt-3 border-t border-slate-800 text-center">
           <Link
             href="/kitchen/waste"
             className="text-xs font-bold text-emerald-400 hover:underline"
           >
-            👨‍🍳 {lang === 'da' ? 'Fortsæt uden login (Køkken Tilstand) →' : 'Continue without login (Kitchen Mode) →'}
+            👨‍🍳{' '}
+            {lang === 'da'
+              ? 'Fortsæt uden login (Køkken Tilstand) →'
+              : 'Continue without login (Kitchen Mode) →'}
           </Link>
         </div>
       </div>

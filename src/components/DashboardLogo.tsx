@@ -1,12 +1,19 @@
+'use client'
+
+import { useRestaurant } from '@/lib/RestaurantContext'
+
 export function DashboardLogo({
   lang = 'en',
   compact = false,
-  restaurantName = 'Copenhagen Bistro',
+  restaurantName,
 }: {
   lang?: 'en' | 'da'
   compact?: boolean
   restaurantName?: string
 }) {
+  const { activeRestaurant } = useRestaurant()
+  const displayName = restaurantName || activeRestaurant.name
+
   if (compact) {
     return (
       <span className="inline-flex items-center gap-2">
@@ -57,7 +64,7 @@ export function DashboardLogo({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
-            {restaurantName}
+            {displayName}
           </span>
           <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
             {lang === 'da' ? 'Økonomi & ROI' : 'Executive ROI'}
