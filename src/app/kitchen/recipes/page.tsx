@@ -23,16 +23,6 @@ export default function AllergenRecipePage() {
   const [showRecipeCards, setShowRecipeCards] = useState(false)
   const [showHouseRecipe, setShowHouseRecipe] = useState(true)
 
-  usePageNavAction(
-    <Link
-      href="/kitchen/recipes/book"
-      className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition whitespace-nowrap"
-    >
-      📖 {lang === 'da' ? 'Opskriftsbog' : 'Recipe Book'}
-    </Link>,
-    [lang]
-  )
-
   const fetchRecipes = useCallback(async () => {
     setLoading(true)
     const { data } = await supabase

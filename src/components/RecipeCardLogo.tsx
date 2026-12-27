@@ -2,10 +2,12 @@ export function RecipeCardLogo({
   lang = 'en',
   compact = false,
   variant = 'toggle',
+  count,
 }: {
   lang?: 'en' | 'da'
   compact?: boolean
   variant?: 'nav' | 'toggle'
+  count?: number
 }) {
   const isNav = variant === 'nav'
 
@@ -98,6 +100,11 @@ export function RecipeCardLogo({
           <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
             {title}
           </span>
+          {typeof count === 'number' && (
+            <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-extrabold shrink-0">
+              {count}
+            </span>
+          )}
           <span
             className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
               isNav
