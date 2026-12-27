@@ -149,9 +149,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return false
   }
 
-  async function logout(keepLocation = true) {
-    if (typeof window !== 'undefined' && !keepLocation) {
+    async function logout() {
+    if (typeof window !== 'undefined') {
       localStorage.removeItem('dp_active_restaurant_id')
+      sessionStorage.clear()
     }
     await Promise.all([
       fetch('/api/auth/pin', { method: 'DELETE' }),
@@ -160,6 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRole('guest_kitchen')
     setUserEmail(null)
   }
+
 
   return (
     <AuthContext.Provider

@@ -23,8 +23,8 @@ type RestaurantContextType = {
 
 const DEFAULT_RESTAURANT: Restaurant = {
   id: '11111111-1111-1111-1111-111111111111',
-  name: 'Kitchen Floor Live',
-  city: 'Global',
+  name: 'Nordic Kitchen Showcase',
+  city: 'København',
   owner_email: 'owner@restaurant.dk',
 }
 
@@ -53,7 +53,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     const { data: sessionData } = await supabase.auth.getSession()
     const authEmail = sessionData.session?.user?.email?.toLowerCase()
 
-    // 1. SaaS Super Admin: Load ALL restaurants across the entire platform
+    // 1. SaaS Super Admin: Load ALL restaurants, defaulting cleanly to DynamicPrep Kitchen
     if (perms.isSuperAdmin) {
       const { data } = await supabase
         .from('restaurants')
@@ -62,8 +62,14 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
 
       if (data && data.length > 0) {
         setRestaurants(data)
-        const validSaved = data.find((r) => r.id === savedId)
-        const nextId = validSaved ? validSaved.id : data[0].id
+        const validSaved = savedId ? data.find((r) => r.id === savedId) : null
+        const defaultShowcase = data.find((r) => r.id === DEFAULT_RESTAURANT.id)
+        const nextId = validSaved
+          ? validSaved.id
+          : defaultShowcase
+          ? defaultShowcase.id
+          : data[0].id
+
         setActiveId(nextId)
         if (typeof window !== 'undefined') {
           localStorage.setItem('dp_active_restaurant_id', nextId)
@@ -73,7 +79,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // 2. Logged-in Owner (Email): Load ONLY branches owned by this email
+    // 2. Logged-in Owner: Load ONLY branches owned by this email
     if (role === 'owner' && authEmail) {
       const { data } = await supabase
         .from('restaurants')
@@ -96,21 +102,28 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // 3. Branch Manager OR Kitchen iPad: Lock strictly to the single assigned branch
-    const targetId = savedId || DEFAULT_RESTAURANT.id
-    const { data: singleRest } = await supabase
-      .from('restaurants')
-      .select('id, name, city, owner_email, manager_email')
-      .eq('id', targetId)
-      .single()
+    // 3. Branch Manager: Single assigned branch
+    if (role === 'branch_manager' && savedId) {
+      const { data: mgrRest } = await supabase
+        .from('restaurants')
+        .select('id, name, city, owner_email, manager_email')
+        .eq('id', savedId)
+        .single()
 
-    if (singleRest) {
-      setRestaurants([singleRest])
-      setActiveId(singleRest.id)
-    } else {
-      setRestaurants([DEFAULT_RESTAURANT])
-      setActiveId(DEFAULT_RESTAURANT.id)
+      if (mgrRest) {
+        setRestaurants([mgrRest])
+        setActiveId(mgrRest.id)
+        setLoading(false)
+        return
+      }
     }
+
+    // 4. Logged Out / Public Browser: Always purge storage and show default kitchen name
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('dp_active_restaurant_id')
+    }
+    setRestaurants([DEFAULT_RESTAURANT])
+    setActiveId(DEFAULT_RESTAURANT.id)
     setLoading(false)
   }, [supabase, role, perms.isSuperAdmin])
 
