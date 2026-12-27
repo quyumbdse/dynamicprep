@@ -43,7 +43,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return 'super_admin'
       }
 
-      // Check if email matches an assigned branch manager
       const { data: mgrBranch } = await supabase
         .from('restaurants')
         .select('id')
@@ -65,16 +64,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     async function checkSession() {
-      if (typeof window !== 'undefined') {
-        const savedPinRole = sessionStorage.getItem('dp_unlocked_role') as AppRole | null
-        if (savedPinRole === 'owner' || savedPinRole === 'branch_manager') {
-          setRole(savedPinRole)
-          setUserEmail(savedPinRole === 'owner' ? 'Owner (PIN)' : 'Branch Manager (PIN)')
-          setLoading(false)
-          return
+      // 1. Check active server-signed PIN session cookie via /api/auth/pin
+      try {
+        const pinRes = await fetch('/api/auth/pin', { method: 'GET' })
+        if (pinRes.ok) {
+          const pinData = await pinRes.json()
+          if (pinData.role === 'owner' || pinData.role === 'branch_manager') {
+            setRole(pinData.role)
+            setUserEmail(pinData.role === 'owner' ? 'Owner (PIN)' : 'Branch Manager (PIN)')
+            setLoading(false)
+            return
+          }
         }
+      } catch {
+        // Ignore network errors and fall back to Supabase Auth session
       }
 
+      // 2. Check Supabase Email/Password Auth session
       const { data } = await supabase.auth.getSession()
       if (data.session?.user?.email) {
         const email = data.session.user.email
@@ -93,12 +99,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const resolved = await resolveEmailRole(email)
         setRole(resolved)
         setUserEmail(email)
-      } else if (
-        typeof window !== 'undefined' &&
-        !sessionStorage.getItem('dp_unlocked_role')
-      ) {
-        setRole('guest_kitchen')
-        setUserEmail(null)
       }
     })
 
@@ -121,7 +121,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (restaurantId && typeof window !== 'undefined') {
       localStorage.setItem('dp_active_restaurant_id', restaurantId)
-      sessionStorage.setItem('dp_unlocked_role', 'owner')
     }
 
     setRole('owner')
@@ -130,29 +129,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function loginWithPin(pin: string, restaurantId: string): Promise<boolean> {
-    if (!/^\d{4}$/.test(pin)) return false
+    if (!/^\d{4}$/.test(pin) || !restaurantId) return false
 
-    const { data } = await supabase
-      .from('restaurants')
-      .select('owner_pin, manager_pin')
-      .eq('id', restaurantId)
-      .single()
+    const res = await fetch('/api/auth/pin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin, restaurantId }),
+    })
 
-    if (pin === (data?.owner_pin || '1234')) {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('dp_unlocked_role', 'owner')
-      }
-      setRole('owner')
-      setUserEmail('Owner (PIN)')
-      return true
-    }
+    if (!res.ok) return false
 
-    if (pin === (data?.manager_pin || '5678')) {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('dp_unlocked_role', 'branch_manager')
-      }
-      setRole('branch_manager')
-      setUserEmail('Branch Manager (PIN)')
+    const data = await res.json()
+    if (data.role === 'owner' || data.role === 'branch_manager') {
+      setRole(data.role)
+      setUserEmail(data.role === 'owner' ? 'Owner (PIN)' : 'Branch Manager (PIN)')
       return true
     }
 
@@ -160,14 +150,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout(keepLocation = true) {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('dp_unlocked_role')
-      sessionStorage.removeItem('dp_owner_unlocked')
-      if (!keepLocation) {
-        localStorage.removeItem('dp_active_restaurant_id')
-      }
+    if (typeof window !== 'undefined' && !keepLocation) {
+      localStorage.removeItem('dp_active_restaurant_id')
     }
-    await supabase.auth.signOut()
+    await Promise.all([
+      fetch('/api/auth/pin', { method: 'DELETE' }),
+      supabase.auth.signOut(),
+    ])
     setRole('guest_kitchen')
     setUserEmail(null)
   }
