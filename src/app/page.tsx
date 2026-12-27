@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase'
 import { useLanguage } from '@/lib/LanguageContext'
 import { useAuth } from '@/lib/AuthContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
+import { getPermissions } from '@/lib/permissions'
+import { APP_SECTIONS } from '@/lib/appLabels'
 import { WasteLogLogo } from '@/components/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/RecipeCardLogo'
@@ -19,7 +21,8 @@ export default function DynamicHomePage() {
   const { role } = useAuth()
   const { activeRestaurant } = useRestaurant()
 
-  const isOwner = role === 'owner'
+  const perms = getPermissions(role)
+  const canManage = perms.canAccessDashboard
   const RESTAURANT_ID = activeRestaurant.id
 
   const [expiringSoonCount, setExpiringSoonCount] = useState<number>(0)
@@ -61,6 +64,10 @@ export default function DynamicHomePage() {
     loadLivePulse()
   }, [loadLivePulse])
 
+  const wasteSection = APP_SECTIONS.kitchen.waste
+  const expirySection = APP_SECTIONS.kitchen.expiry
+  const prepSection = APP_SECTIONS.kitchen.prepAndDishes
+
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:pt-10 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
       {/* Live Kitchen Station Banner */}
@@ -73,10 +80,10 @@ export default function DynamicHomePage() {
                 📍 {activeRestaurant.name}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold">
-                {isOwner
+                {canManage
                   ? lang === 'da'
-                    ? '🔓 Ejer Tilstand Aktiv'
-                    : '🔓 Owner Mode Active'
+                    ? '🔓 Leder / Ejer Tilstand Aktiv'
+                    : '🔓 Manager / Owner Mode Active'
                   : lang === 'da'
                   ? '👨‍🍳 Køkken Linje Tilstand (Ingen login krævet)'
                   : '👨‍🍳 Kitchen Line Mode (No Login Required)'}
@@ -95,7 +102,7 @@ export default function DynamicHomePage() {
             </p>
           </div>
 
-          {/* Live Operational Counters (Safe for Kitchen View) */}
+          {/* Live Operational Counters */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
             <div className="bg-slate-950/80 border border-slate-800 p-3 sm:p-4 rounded-2xl text-center">
               <span className="block text-xl sm:text-2xl font-extrabold text-emerald-400">
@@ -124,39 +131,41 @@ export default function DynamicHomePage() {
                 {recipeCount}
               </span>
               <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold">
-                {lang === 'da' ? 'Opskrifter' : 'Recipes'}
+                {lang === 'da' ? 'Opskriftsbog' : 'Cookbook'}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Open Kitchen Line Stations (Always Accessible Without Login) */}
+      {/* Open Kitchen Line Stations */}
       <section className="space-y-3">
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
           👨‍🍳 {lang === 'da' ? 'Køkken Stationer (Åben Adgang)' : 'Kitchen Stations (Instant Access)'}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {/* 1. Waste Log */}
           <Link
-            href="/kitchen/waste"
+            href={wasteSection.href}
             className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-emerald-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
           >
             <div className="space-y-3">
               <WasteLogLogo lang={lang} />
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                {lang === 'da'
-                  ? 'Tryk på råvare og mængde for at logge spild på under 5 sekunder.'
-                  : 'Tap ingredient and quick-weight buttons to log waste in under 5 seconds.'}
+                {wasteSection[lang].desc}
               </p>
             </div>
             <span className="text-xs font-extrabold text-emerald-400 group-hover:translate-x-1 transition-transform">
-              {lang === 'da' ? 'Åbn Madspild Logger →' : 'Open Waste Logger →'}
+              {lang === 'da'
+                ? `Åbn ${wasteSection.da.label} →`
+                : `Open ${wasteSection.en.label} →`}
             </span>
           </Link>
 
+          {/* 2. Expiry Radar */}
           <Link
-            href="/kitchen/expiry"
+            href={expirySection.href}
             className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-rose-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
           >
             <div className="space-y-3">
@@ -169,45 +178,47 @@ export default function DynamicHomePage() {
                 )}
               </div>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                {lang === 'da'
-                  ? 'Se hvilke partier der udløber først og brug dem i Dagens Ret.'
-                  : 'Spot batches expiring within 48 hours and turn them into Dagens Ret specials.'}
+                {expirySection[lang].desc}
               </p>
             </div>
             <span className="text-xs font-extrabold text-rose-400 group-hover:translate-x-1 transition-transform">
-              {lang === 'da' ? 'Tjek Udløbsradar →' : 'Check Expiry Radar →'}
+              {lang === 'da'
+                ? `Tjek ${expirySection.da.label} →`
+                : `Check ${expirySection.en.label} →`}
             </span>
           </Link>
 
+          {/* 3. Cookbook (variant="nav") */}
           <Link
-            href="/kitchen/recipes"
+            href={prepSection.href}
             className="group bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-slate-800 hover:border-sky-500/50 p-5 sm:p-6 transition flex flex-col justify-between gap-4 shadow-xl"
           >
             <div className="space-y-3">
-              <RecipeCardLogo lang={lang} />
+              <RecipeCardLogo lang={lang} variant="nav" />
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                {lang === 'da'
-                  ? 'EU 14 allergenkort, anretningsfotos og 1×–5× batch-skalering.'
-                  : 'EU 14 allergen cards, plating visuals, and 1×–5× zero-math batch scaling.'}
+                {prepSection[lang].desc}
               </p>
             </div>
             <span className="text-xs font-extrabold text-sky-400 group-hover:translate-x-1 transition-transform">
-              {lang === 'da' ? 'Åbn Opskrifter & Skalering →' : 'Open Recipes & Scaler →'}
+              {lang === 'da' ? 'Åbn Opskriftsbog →' : 'Open Cookbook →'}
             </span>
           </Link>
         </div>
       </section>
 
-            {/* Dynamic Bottom Section: Unlocked Owner Modules OR New Restaurant Onboarding Banner */}
-      {isOwner ? (
+      {/* Dynamic Bottom Section: Unlocked Owner/Manager Modules OR New Restaurant Onboarding */}
+      {canManage ? (
         <section className="space-y-3">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-amber-400 px-1">
-            🔓 {lang === 'da' ? 'Ejer & Økonomi Moduler' : 'Owner & Financial Modules'}
+            🔓{' '}
+            {lang === 'da'
+              ? `Ejer & Økonomi Moduler — ${activeRestaurant.name}`
+              : `Owner & Financial Modules — ${activeRestaurant.name}`}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             <Link
-              href="/dashboard"
+                            href={APP_SECTIONS.owner.dashboard.href}
               className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-emerald-500/30 p-5 sm:p-6 transition space-y-2"
             >
               <DashboardLogo lang={lang} />
@@ -219,7 +230,7 @@ export default function DynamicHomePage() {
             </Link>
 
             <Link
-              href="/dashboard/products"
+              href={APP_SECTIONS.owner.margins.href}
               className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-amber-500/30 p-5 sm:p-6 transition space-y-2"
             >
               <DishMarginLogo lang={lang} />
@@ -231,7 +242,7 @@ export default function DynamicHomePage() {
             </Link>
 
             <Link
-              href="/dashboard/items"
+              href={APP_SECTIONS.owner.costs.href}
               className="bg-slate-900 hover:bg-slate-800/80 rounded-3xl border border-teal-500/30 p-5 sm:p-6 transition space-y-2"
             >
               <ItemsLogo lang={lang} />

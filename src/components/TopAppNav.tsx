@@ -10,6 +10,7 @@ import { useNavSlot } from '@/lib/NavActionContext'
 import { useAuth } from '@/lib/AuthContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { getPermissions } from '@/lib/permissions'
+import { APP_SECTIONS } from '@/lib/appLabels'
 import { DashboardLogo } from '@/components/DashboardLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/ItemsLogo'
@@ -28,7 +29,7 @@ export function TopAppNav() {
   const [newLocationName, setNewLocationName] = useState('')
 
   const perms = getPermissions(role)
-  const canManage = perms.canAccessDashboard // branch_manager, owner, or super_admin
+  const canManage = perms.canAccessDashboard
   const isDashboardArea = pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin')
 
   async function handleCreateLocation(e: React.FormEvent) {
@@ -39,69 +40,81 @@ export function TopAppNav() {
     setAddingLocation(false)
   }
 
+  const ownerSections = APP_SECTIONS.owner
+  const kitchenSections = APP_SECTIONS.kitchen
+
   const ownerTabs = [
     {
-      href: '/dashboard',
-      label: lang === 'da' ? 'Overblik' : 'Overview',
-      icon: '📊',
+      href: ownerSections.dashboard.href,
+      label: ownerSections.dashboard[lang].short,
+      icon: ownerSections.dashboard.icon,
       logo: <DashboardLogo lang={lang} compact />,
     },
     {
-      href: '/dashboard/products',
-      label: lang === 'da' ? 'Marginer' : 'Margins',
-      icon: '💰',
+      href: ownerSections.margins.href,
+      label: ownerSections.margins[lang].short,
+      icon: ownerSections.margins.icon,
       logo: <DishMarginLogo lang={lang} compact />,
     },
     {
-      href: '/dashboard/items',
-      label: lang === 'da' ? 'Pris & Par' : 'Costs & Par',
-      icon: '🏷️',
+      href: ownerSections.costs.href,
+      label: ownerSections.costs[lang].short,
+      icon: ownerSections.costs.icon,
       logo: <ItemsLogo lang={lang} compact />,
     },
   ]
 
   const kitchenTabs = [
     {
-      href: '/kitchen/waste',
-      label: lang === 'da' ? 'Madspild' : 'Waste',
-      icon: '⚖️',
+      href: kitchenSections.waste.href,
+      label: kitchenSections.waste[lang].short,
+      icon: kitchenSections.waste.icon,
       logo: <WasteLogLogo lang={lang} compact />,
     },
     {
-      href: '/kitchen/expiry',
-      label: lang === 'da' ? 'Radar' : 'Radar',
-      icon: '⏰',
+      href: kitchenSections.expiry.href,
+      label: kitchenSections.expiry[lang].short,
+      icon: kitchenSections.expiry.icon,
       logo: <ExpiryRadarLogo lang={lang} compact />,
     },
     {
-      href: '/kitchen/recipes',
-      label: lang === 'da' ? 'Opskrifter' : 'Recipes',
-      icon: '🍽️',
-      logo: <RecipeCardLogo lang={lang} compact />,
+      href: kitchenSections.prepAndDishes.href,
+      label: lang === 'da' ? 'Opskriftsbog' : 'Cookbook',
+      icon: '📖',
+      logo: <RecipeCardLogo lang={lang} compact variant="nav" />,
     },
   ]
 
   const rawTabs = isDashboardArea ? ownerTabs : kitchenTabs
-  const tabs = rawTabs.filter((tab) => !(pathname === '/dashboard' && tab.href === '/dashboard'))
+  const tabs = rawTabs.filter(
+    (tab) => !(pathname === ownerSections.dashboard.href && tab.href === ownerSections.dashboard.href)
+  )
+
   const mobileGridCols = tabs.length + 1 === 3 ? 'grid-cols-3' : 'grid-cols-4'
+
+  // Fluid height-matched button classes that scale across screen sizes without overflowing
+  const navTabClass =
+    'h-9 flex-1 max-w-[148px] min-w-0 px-2.5 xl:px-3 rounded-xl border text-xs font-extrabold inline-flex items-center justify-center transition whitespace-nowrap overflow-hidden'
+  const actionBtnClass =
+    'h-9 px-2.5 xl:px-3 rounded-xl border text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap shrink-0'
 
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-slate-950/95 backdrop-blur-md border-b border-slate-800 no-print">
-        {/* Primary Top Row */}
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
-          {/* Left: Brand Logo + Branch Switcher */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
+        {/* Primary Fluid Header Row */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-4 min-w-0">
+          {/* Left: Brand Logo + Adaptive Location Switcher */}
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
             <AppLogo size="sm" />
 
-            <div className="hidden md:flex items-center gap-1 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800">
+            <div className="hidden md:flex items-center gap-1 h-9 bg-slate-900 px-2.5 rounded-xl border border-slate-800">
               <span className="text-xs shrink-0">📍</span>
               <select
                 aria-label="Branch Location"
                 value={activeRestaurant.id}
                 onChange={(e) => setActiveRestaurantId(e.target.value)}
                 disabled={restaurants.length <= 1}
-                className="bg-transparent text-xs font-extrabold text-slate-200 focus:outline-none max-w-[120px] lg:max-w-[160px] truncate cursor-pointer disabled:cursor-default"
+                className="bg-transparent text-xs font-extrabold text-slate-200 focus:outline-none max-w-[95px] lg:max-w-[130px] xl:max-w-[170px] truncate cursor-pointer disabled:cursor-default"
               >
                 {restaurants.map((r) => (
                   <option key={r.id} value={r.id} className="bg-slate-900 text-white">
@@ -115,7 +128,7 @@ export function TopAppNav() {
                   type="button"
                   onClick={() => setAddingLocation((prev) => !prev)}
                   title={lang === 'da' ? 'Tilføj ny afdeling' : 'Add new branch'}
-                  className="ml-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-extrabold transition"
+                  className="ml-0.5 w-5 h-5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] font-extrabold inline-flex items-center justify-center transition shrink-0"
                 >
                   +
                 </button>
@@ -123,66 +136,71 @@ export function TopAppNav() {
             </div>
           </div>
 
-          {/* Center: Navigation Tabs */}
-          <nav className="hidden md:flex flex-1 min-w-0 items-center justify-center gap-1.5 lg:gap-2 overflow-x-auto no-scrollbar">
+          {/* Center: Fluid Equal-Share Navigation Tabs (Tablet & Desktop) */}
+          <nav className="hidden md:flex flex-1 min-w-0 items-center justify-center gap-1.5 lg:gap-2 px-1">
             {tabs.map((tab) => {
               const active = pathname === tab.href
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition whitespace-nowrap ${
+                  className={`${navTabClass} ${
                     active
-                      ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
+                      ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300 shadow-sm shadow-emerald-500/10'
+                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
                   }`}
                 >
-                  <span className="lg:hidden">
-                    {tab.icon} {tab.label}
+                  {/* Compact icon + short label on medium/laptop screens (< 1280px) */}
+                  <span className="xl:hidden inline-flex items-center justify-center gap-1.5 truncate">
+                    <span className="shrink-0">{tab.icon}</span>
+                    <span className="truncate">{tab.label}</span>
                   </span>
-                  <span className="hidden lg:inline">{tab.logo}</span>
+                  {/* Full custom vector logo on wide desktop screens (>= 1280px) */}
+                  <span className="hidden xl:inline-flex items-center justify-center truncate">
+                    {tab.logo}
+                  </span>
                 </Link>
               )
             })}
           </nav>
 
-          {/* Right: Super Admin + Mode Switch + Profile + Exit + Lang */}
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-            {rightSlot && <div className="hidden xl:block">{rightSlot}</div>}
+          {/* Right: Adaptive Action Controls */}
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
+            {rightSlot && <div className="hidden 2xl:flex items-center h-9">{rightSlot}</div>}
 
             {perms.isSuperAdmin && (
               <Link
                 href="/admin"
                 title="DynamicPrep SaaS Master Console"
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition whitespace-nowrap ${
+                className={`${actionBtnClass} ${
                   pathname === '/admin'
                     ? 'bg-purple-500 text-slate-950 border-purple-400'
                     : 'bg-purple-500/15 hover:bg-purple-500/25 border-purple-500/40 text-purple-300'
                 }`}
               >
                 <span>👑</span>
-                <span className="hidden lg:inline">Admin</span>
+                <span className="hidden xl:inline">Admin</span>
               </Link>
             )}
 
             {canManage ? (
               <>
                 <Link
-                  href={isDashboardArea ? '/kitchen/waste' : '/dashboard'}
+                  href={isDashboardArea ? kitchenSections.waste.href : ownerSections.dashboard.href}
                   title={isDashboardArea ? 'Kitchen Mode' : 'Dashboard'}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition whitespace-nowrap"
+                  className={`hidden sm:inline-flex ${actionBtnClass} bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200`}
                 >
                   {isDashboardArea ? (
                     <>
                       <span>👨‍🍳</span>
-                      <span className="hidden lg:inline">
+                      <span className="hidden xl:inline">
                         {lang === 'da' ? 'Køkken' : 'Kitchen'}
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="lg:hidden">📊</span>
-                      <span className="hidden lg:inline">
+                      <span className="xl:hidden">📊</span>
+                      <span className="hidden xl:inline-flex items-center justify-center">
                         <DashboardLogo lang={lang} compact />
                       </span>
                     </>
@@ -192,14 +210,14 @@ export function TopAppNav() {
                 <Link
                   href="/dashboard/profile"
                   title={lang === 'da' ? 'Profil & Afdelinger' : 'Profile & Branches'}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition whitespace-nowrap ${
+                  className={`${actionBtnClass} ${
                     pathname === '/dashboard/profile'
                       ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                       : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-emerald-300'
                   }`}
                 >
                   <span>👤</span>
-                  <span className="hidden lg:inline">{lang === 'da' ? 'Profil' : 'Profile'}</span>
+                  <span className="hidden xl:inline">{lang === 'da' ? 'Profil' : 'Profile'}</span>
                 </Link>
 
                 <button
@@ -210,7 +228,7 @@ export function TopAppNav() {
                       ? 'Afslut leder-tilstand og vend tilbage til køkkenpersonale'
                       : 'Exit Manager/Owner Mode & return to Staff View'
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-extrabold transition whitespace-nowrap"
+                                    className={`${actionBtnClass} bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-300`}
                 >
                   <span>🔓</span>
                   <span className="hidden sm:inline">
@@ -221,13 +239,16 @@ export function TopAppNav() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap"
+                className={`${actionBtnClass} bg-amber-400 hover:bg-amber-300 border-amber-300 text-slate-950`}
               >
-                🔑 {lang === 'da' ? 'Login' : 'Login'}
+                <span>🔑</span>
+                <span>Login</span>
               </Link>
             )}
 
-                        <LanguageToggle />
+            <div className="h-9 flex items-center shrink-0">
+              <LanguageToggle />
+            </div>
           </div>
         </div>
 
@@ -256,7 +277,7 @@ export function TopAppNav() {
               <button
                 type="button"
                 onClick={() => setAddingLocation((prev) => !prev)}
-                className="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold"
+                className="h-7 px-2.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold inline-flex items-center justify-center"
               >
                 + {lang === 'da' ? 'Afdeling' : 'Branch'}
               </button>
@@ -277,18 +298,18 @@ export function TopAppNav() {
               placeholder={lang === 'da' ? 'Ny afdeling navn...' : 'New branch name...'}
               value={newLocationName}
               onChange={(e) => setNewLocationName(e.target.value)}
-              className="flex-1 max-w-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-emerald-500/50 text-xs text-white focus:outline-none"
+              className="flex-1 max-w-xs h-8 px-3 rounded-lg bg-slate-800 border border-emerald-500/50 text-xs text-white focus:outline-none"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0"
+              className="h-8 px-3 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0"
             >
               ✓ {lang === 'da' ? 'Opret' : 'Add'}
             </button>
             <button
               type="button"
               onClick={() => setAddingLocation(false)}
-              className="px-2 py-1.5 text-slate-400 text-xs shrink-0"
+              className="h-8 px-2 text-slate-400 text-xs shrink-0"
             >
               ✕
             </button>
@@ -296,7 +317,7 @@ export function TopAppNav() {
         )}
       </header>
 
-      {/* Mobile Bottom Dock (< 768px) */}
+      {/* Equal-Size Mobile Bottom Dock (< 768px) */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 pb-[env(safe-area-inset-bottom,6px)] no-print">
         <div className={`grid ${mobileGridCols} gap-1.5`}>
           {tabs.map((tab) => {
@@ -305,10 +326,10 @@ export function TopAppNav() {
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${
+                className={`h-12 flex flex-col items-center justify-center px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${
                   active
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-white border border-transparent'
                 }`}
               >
                 <span className="text-base leading-none mb-1">{tab.icon}</span>
@@ -318,8 +339,14 @@ export function TopAppNav() {
           })}
 
           <Link
-            href={canManage ? (isDashboardArea ? '/kitchen/waste' : '/dashboard') : '/login'}
-            className="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-amber-300 bg-slate-900 border border-slate-800 min-w-0"
+            href={
+              canManage
+                ? isDashboardArea
+                  ? kitchenSections.waste.href
+                  : ownerSections.dashboard.href
+                : '/login'
+            }
+            className="h-12 flex flex-col items-center justify-center px-1 rounded-xl text-[11px] font-extrabold text-amber-300 bg-slate-900 border border-slate-800 min-w-0"
           >
             <span className="text-base leading-none mb-1">
               {canManage ? (isDashboardArea ? '👨‍🍳' : '📊') : '🔑'}
@@ -339,3 +366,4 @@ export function TopAppNav() {
     </>
   )
 }
+
