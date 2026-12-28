@@ -3,12 +3,16 @@ import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { ITEM_CATEGORIES, CATEGORY_ICONS } from '@/lib/prepItemService'
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+function getSupabaseAdmin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  return createClient(url, key)
+}
 
 async function authorizeRequest(request: Request, restaurantId: string): Promise<boolean> {
+  const supabaseAdmin = getSupabaseAdmin()
+
   // 1. Check PIN session cookie (Head Chef / Branch Manager / Owner PIN)
   const cookieStore = await cookies()
   const pinSession = cookieStore.get('dp_pin_session')?.value
@@ -61,6 +65,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized category modification.' }, { status: 403 })
     }
 
+    const supabaseAdmin = getSupabaseAdmin()
     const isBuiltIn = ITEM_CATEGORIES.some((c) => c.toLowerCase() === cleanName.toLowerCase())
 
     const { error } = await supabaseAdmin.from('restaurant_categories').upsert(
@@ -104,6 +109,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Unauthorized category deletion.' }, { status: 403 })
     }
 
+    const supabaseAdmin = getSupabaseAdmin()
     const isBuiltIn = ITEM_CATEGORIES.some((c) => c.toLowerCase() === cleanName.toLowerCase())
 
     if (isBuiltIn) {
