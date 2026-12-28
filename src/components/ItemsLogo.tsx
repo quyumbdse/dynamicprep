@@ -1,6 +1,7 @@
 'use client'
 
 import { APP_SECTIONS } from '@/lib/appLabels'
+import { ITEM_FIELD_LABELS } from '@/lib/prepItemService'
 
 export function ItemsLogo({
   lang = 'en',
@@ -11,6 +12,7 @@ export function ItemsLogo({
 }) {
   const section = APP_SECTIONS.owner.costs
   const title = compact ? section[lang].short : section[lang].label
+  const targetLabel = ITEM_FIELD_LABELS[lang].target
 
   if (compact) {
     return (
@@ -61,13 +63,13 @@ export function ItemsLogo({
             {title}
           </span>
           <span className="px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/30 text-teal-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-            {lang === 'da' ? 'DKK & Par-Niveau' : 'DKK & Par Levels'}
+            DKK &amp; {targetLabel}
           </span>
         </div>
         <p className="text-xs text-slate-400 mt-1 leading-relaxed">
           {lang === 'da'
-            ? 'Råvarepriser i DKK, enheder og daglige lager-par'
-            : 'DKK ingredient unit costs, units & daily kitchen par levels'}
+            ? `Råvarepriser i DKK, enheder og ${targetLabel.toLowerCase()}`
+            : `DKK ingredient unit costs, units & ${targetLabel.toLowerCase()}s`}
         </p>
       </div>
     </div>
