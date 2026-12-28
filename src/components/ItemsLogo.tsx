@@ -1,3 +1,7 @@
+'use client'
+
+import { APP_SECTIONS } from '@/lib/appLabels'
+
 export function ItemsLogo({
   lang = 'en',
   compact = false,
@@ -5,64 +9,65 @@ export function ItemsLogo({
   lang?: 'en' | 'da'
   compact?: boolean
 }) {
-  // Compact mode for navigation links on the Dashboard
+  const section = APP_SECTIONS.owner.costs
+  const title = compact ? section[lang].short : section[lang].label
+
   if (compact) {
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="w-5 h-5 rounded-md bg-gradient-to-br from-slate-300 to-emerald-400 flex items-center justify-center shrink-0">
+        <span className="w-5 h-5 rounded-md bg-gradient-to-br from-teal-400 via-emerald-500 to-cyan-600 flex items-center justify-center shrink-0 shadow-sm">
           <svg
             width="13"
             height="13"
             viewBox="0 0 24 24"
             fill="none"
             stroke="#020617"
-            strokeWidth="2.6"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {/* Price Tag & Kitchen Item Emblem */}
-            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-            <line x1="7" y1="7" x2="7.01" y2="7" />
+            <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+            <circle cx="7" cy="7" r="1.2" fill="#020617" />
           </svg>
         </span>
-        <span>{lang === 'da' ? 'Varer & Priser' : 'Items & Prices'}</span>
+        <span>{title}</span>
       </span>
     )
   }
 
-  // Full executive badge mode for /dashboard/items header
   return (
-    <div className="inline-flex items-center gap-3.5">
-      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-200 via-teal-300 to-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/15 shrink-0">
+    <div className="flex items-start gap-3.5 min-w-0">
+      <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 via-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/25 shrink-0 ring-1 ring-white/15">
         <svg
-          width="24"
-          height="24"
+          width="25"
+          height="25"
           viewBox="0 0 24 24"
           fill="none"
           stroke="#020617"
-          strokeWidth="2.4"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-          <line x1="7" y1="7" x2="7.01" y2="7" />
+          <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+          <circle cx="7" cy="7" r="1.3" fill="#020617" />
+          <path d="M11 15l4-4" />
         </svg>
+        <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 ring-2 ring-slate-900" />
       </div>
 
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="text-xl font-extrabold tracking-tight text-white leading-none">
-            {lang === 'da' ? 'Varer &' : 'Items &'}{' '}
-            <span className="text-emerald-400">{lang === 'da' ? 'Priser' : 'Prices'}</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+            {title}
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-extrabold uppercase tracking-wider">
-            DKK &amp; Par Levels
+          <span className="px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/30 text-teal-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+            {lang === 'da' ? 'DKK & Par-Niveau' : 'DKK & Par Levels'}
           </span>
         </div>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
           {lang === 'da'
-            ? 'Råvareliste, indkøbspriser i DKK & daglige par-niveauer'
-            : 'Master Ingredient List, DKK Unit Costs & Daily Par Levels'}
+            ? 'Råvarepriser i DKK, enheder og daglige lager-par'
+            : 'DKK ingredient unit costs, units & daily kitchen par levels'}
         </p>
       </div>
     </div>

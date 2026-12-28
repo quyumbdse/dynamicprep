@@ -11,6 +11,8 @@ export type AppPermissions = {
   canCreateRecipe: boolean
   canEditRecipe: boolean
   canDeleteRecipe: boolean
+  canEditWasteLog: boolean
+  canDeleteWasteLog: boolean
 
   // Multi-branch Owner + Super Admin permissions
   canViewAllOwnerBranches: boolean
@@ -21,6 +23,7 @@ export type AppPermissions = {
   isSuperAdmin: boolean
   canViewAllPlatformTenants: boolean
   canDeleteAnyTenant: boolean
+  
 }
 
 export function getPermissions(role: AppRole): AppPermissions {
@@ -37,6 +40,8 @@ export function getPermissions(role: AppRole): AppPermissions {
     canCreateRecipe: isManagerOrAbove,
     canEditRecipe: isManagerOrAbove,
     canDeleteRecipe: isManagerOrAbove,
+    canEditWasteLog: isManagerOrAbove,
+  canDeleteWasteLog: isManagerOrAbove,
 
     canViewAllOwnerBranches: isOwner,
     canCreateBranch: isOwner,

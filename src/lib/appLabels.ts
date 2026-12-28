@@ -57,11 +57,11 @@ export const APP_SECTIONS = {
       en: { label: 'Dish Margins', short: 'Margins' },
       da: { label: 'Marginer', short: 'Marginer' },
     },
-    costs: {
+        costs: {
       href: '/dashboard/items',
       icon: '🏷️',
-      en: { label: 'Costs & Par', short: 'Costs & Par' },
-      da: { label: 'Pris & Par', short: 'Pris & Par' },
+      en: { label: 'Items & Price', short: 'Items & Price' },
+      da: { label: 'Varer & Pris', short: 'Varer & Pris' },
     },
   },
 } as const
