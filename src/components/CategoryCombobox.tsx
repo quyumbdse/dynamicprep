@@ -2,11 +2,12 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react'
 import {
-  CUSTOM_ICON_CHOICES,
-  ICON_SUGGESTIONS,
-  findCategoryConflict,
-  type CategoryOption,
-} from '@/lib/prepItemService'
+  CATEGORY_ICON_POOL,
+  CATEGORY_ICON_SUGGESTIONS,
+  findUniqueConflict,
+  getAvailableIcons,
+} from '@/lib/iconRegistry'
+import { type CategoryOption } from '@/lib/prepItemService'
 
 export function CategoryCombobox({
   categories,
@@ -59,27 +60,20 @@ export function CategoryCombobox({
     return sortedCategories.filter((c) => c.name.toLowerCase().includes(q))
   }, [sortedCategories, query])
 
-  const usedIconsSet = useMemo(
-    () => new Set(categories.map((c) => c.icon)),
+  const availableIcons = useMemo(
+    () => getAvailableIcons(CATEGORY_ICON_POOL, categories),
     [categories]
   )
 
-  // Only show icons that are NOT already assigned to another category
-  const availableIcons = useMemo(
-    () => CUSTOM_ICON_CHOICES.filter((icon) => !usedIconsSet.has(icon)),
-    [usedIconsSet]
-  )
-
   const conflict = useMemo(
-    () => findCategoryConflict(categories, newName, pickedIcon),
+    () => findUniqueConflict(categories, newName, pickedIcon),
     [categories, newName, pickedIcon]
   )
 
   const singleSuggestion = useMemo(() => {
-    const list = ICON_SUGGESTIONS[pickedIcon]?.[lang] || []
-    return list.find(
-      (s) => !findCategoryConflict(categories, s).duplicateName
-    ) || ''
+    const sug = CATEGORY_ICON_SUGGESTIONS[pickedIcon]?.[lang] || ''
+    if (!sug) return ''
+    return findUniqueConflict(categories, sug).duplicateName ? '' : sug
   }, [pickedIcon, lang, categories])
 
   function openCreator(prefill = '') {
@@ -90,19 +84,15 @@ export function CategoryCombobox({
     if (prefill) {
       setNewName(prefill)
     } else {
-      const sug = (ICON_SUGGESTIONS[firstFreeIcon]?.[lang] || []).find(
-        (s) => !findCategoryConflict(categories, s).duplicateName
-      )
-      setNewName(sug || '')
+      const sug = CATEGORY_ICON_SUGGESTIONS[firstFreeIcon]?.[lang] || ''
+      setNewName(sug && !findUniqueConflict(categories, sug).duplicateName ? sug : '')
     }
   }
 
   function handleIconPick(icon: string) {
     setPickedIcon(icon)
-    const sug = (ICON_SUGGESTIONS[icon]?.[lang] || []).find(
-      (s) => !findCategoryConflict(categories, s).duplicateName
-    )
-    setNewName(sug || '')
+    const sug = CATEGORY_ICON_SUGGESTIONS[icon]?.[lang] || ''
+    setNewName(sug && !findUniqueConflict(categories, sug).duplicateName ? sug : '')
   }
 
   async function handleCreate() {
@@ -118,7 +108,7 @@ export function CategoryCombobox({
     setOpen(false)
   }
 
-  const exactMatch = findCategoryConflict(categories, query).duplicateName
+  const exactMatch = findUniqueConflict(categories, query).duplicateName
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -266,11 +256,11 @@ export function CategoryCombobox({
                 ))}
               </div>
 
-                            {/* Single 1-to-1 Suggestion for Picked Icon */}
+              {/* Single 1-to-1 Suggestion for Picked Icon */}
               {singleSuggestion && newName !== singleSuggestion && (
                 <button
                   type="button"
-                  onClick={() => setNewName(singleSuggestion)}
+                                    onClick={() => setNewName(singleSuggestion)}
                   className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 transition"
                 >
                   + {singleSuggestion}

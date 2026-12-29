@@ -191,11 +191,12 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
         </OwnerOnly>
       </div>
 
-      <OwnerOnly permission="canCreateRecipe">
+            <OwnerOnly permission="canCreateRecipe">
         {showForm && (
           <CustomFormulaForm
             lang={lang}
             initialData={editingFormula}
+            existingFormulas={formulas}
             onSaved={() => {
               setShowForm(false)
               setEditingFormula(null)
@@ -208,6 +209,7 @@ export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
           />
         )}
       </OwnerOnly>
+
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4">

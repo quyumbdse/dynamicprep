@@ -1,19 +1,19 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { createClient } from '@/lib/supabase'
-import Link from 'next/link'
 import { useLanguage } from '@/lib/LanguageContext'
-import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { type Recipe } from '@/components/RecipeCard'
+import {
+  getDishRecipes,
+  deleteDishRecipe,
+  type Recipe,
+} from '@/lib/recipeService'
 import { RecipeCardsSection } from '@/components/RecipeCardsSection'
 import { BatchPrepCalculator } from '@/components/BatchPrepCalculator'
 import { RecipeCardLogo } from '@/components/RecipeCardLogo'
 import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 
 export default function AllergenRecipePage() {
-  const supabase = createClient()
   const { lang } = useLanguage()
   const { activeRestaurant } = useRestaurant()
   const RESTAURANT_ID = activeRestaurant.id
@@ -25,23 +25,20 @@ export default function AllergenRecipePage() {
 
   const fetchRecipes = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('recipes')
-      .select('*')
-      .eq('restaurant_id', RESTAURANT_ID)
-      .order('dish_name', { ascending: true })
-
-    setRecipes(data || [])
+    const data = await getDishRecipes(RESTAURANT_ID)
+    setRecipes(data)
     setLoading(false)
-  }, [supabase, RESTAURANT_ID])
+  }, [RESTAURANT_ID])
 
   useEffect(() => {
     fetchRecipes()
   }, [fetchRecipes])
 
   async function handleDeleteRecipe(id: string) {
-    await supabase.from('recipes').delete().eq('id', id)
-    setRecipes((prev) => prev.filter((r) => r.id !== id))
+    const err = await deleteDishRecipe(id)
+    if (!err) {
+      setRecipes((prev) => prev.filter((r) => r.id !== id))
+    }
   }
 
   return (
