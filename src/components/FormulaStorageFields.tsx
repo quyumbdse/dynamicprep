@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { KITCHEN_STATIONS, STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { getStorageIcon, getStationIcon } from '@/lib/iconRegistry'
 import { DynamicSelect } from '@/components/DynamicSelect'
 
 export function KitchenStationPicker({
@@ -42,7 +43,7 @@ export function KitchenStationPicker({
         <div className="flex gap-1.5">
           <input
             type="text"
-            placeholder="e.g., Bakery"
+            placeholder="e.g., Bakery / Hot Grill"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             className="w-full p-2.5 rounded-xl bg-slate-800 border border-amber-400 text-sm text-white"
@@ -56,10 +57,10 @@ export function KitchenStationPicker({
           </button>
         </div>
       ) : (
-        <DynamicSelect leadingIcon="👨‍🍳" value={value} onChange={(e) => onChange(e.target.value)}>
+        <DynamicSelect value={value} onChange={(e) => onChange(e.target.value)}>
           {options.map((st) => (
             <option key={st} value={st} className="bg-slate-900 text-white">
-              {st}
+              {getStationIcon(st)} {st}
             </option>
           ))}
         </DynamicSelect>
@@ -137,7 +138,7 @@ export function FormulaStorageFields({
           <div className="flex gap-1.5">
             <input
               type="text"
-              placeholder="e.g., Walk-in Fridge"
+              placeholder="e.g., Dry Pantry / Freezer"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               className="w-full p-2.5 rounded-xl bg-slate-800 border border-emerald-400 text-xs text-white"
@@ -151,14 +152,10 @@ export function FormulaStorageFields({
             </button>
           </div>
         ) : (
-          <DynamicSelect
-            leadingIcon="❄️"
-            value={storageZone}
-            onChange={(e) => onChangeStorageZone(e.target.value)}
-          >
+          <DynamicSelect value={storageZone} onChange={(e) => onChangeStorageZone(e.target.value)}>
             {options.map((zone) => (
               <option key={zone} value={zone} className="bg-slate-900 text-white">
-                {zone}
+                {getStorageIcon(zone)} {zone}
               </option>
             ))}
           </DynamicSelect>

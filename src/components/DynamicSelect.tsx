@@ -8,7 +8,7 @@ export function DynamicSelect({
   children,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & {
-  leadingIcon?: ReactNode
+  leadingIcon?: string
 }) {
   return (
     <div className="relative flex items-center w-full group">

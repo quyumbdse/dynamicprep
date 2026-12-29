@@ -1,18 +1,22 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { createClient } from '@/lib/supabase'
 import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
 import { ExpirySpotlight } from '@/components/ExpirySpotlight'
 import { ExpiryBatchCard, type BatchItem } from '@/components/ExpiryBatchCard'
 import { ExpiryAddForm } from '@/components/ExpiryAddForm'
+import { ExpiryZoneFilterBar } from '@/components/ExpiryZoneFilterBar'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import {
+  fetchExpiryRadarData,
+  getDaysRemaining,
+  updateBatchAndNotify,
+} from '@/lib/expiryService'
 
 export default function CreativeExpiryRadarPage() {
-  const supabase = createClient()
   const { t, lang } = useLanguage()
   const { activeRestaurant } = useRestaurant()
   const RESTAURANT_ID = activeRestaurant.id
@@ -31,37 +35,18 @@ export default function CreativeExpiryRadarPage() {
     [savedDkkTotal, savedCount]
   )
 
-  const fetchBatches = useCallback(async () => {
+  const loadRadar = useCallback(async () => {
     setLoading(true)
-    const [activeRes, savedRes] = await Promise.all([
-      supabase
-        .from('inventory_batches')
-        .select('*')
-        .eq('restaurant_id', RESTAURANT_ID)
-        .eq('status', 'active')
-        .order('expiry_date', { ascending: true }),
-      supabase
-        .from('inventory_batches')
-        .select('total_value_dkk')
-        .eq('restaurant_id', RESTAURANT_ID)
-        .eq('status', 'used'),
-    ])
-
-    setBatches(activeRes.data || [])
-    if (savedRes.data) {
-      setSavedCount(savedRes.data.length)
-      const total = savedRes.data.reduce((sum, row) => sum + Number(row.total_value_dkk || 0), 0)
-      setSavedDkkTotal(total)
-    } else {
-      setSavedCount(0)
-      setSavedDkkTotal(0)
-    }
+    const data = await fetchExpiryRadarData(RESTAURANT_ID)
+    setBatches(data.batches)
+    setSavedDkkTotal(data.savedDkkTotal)
+    setSavedCount(data.savedCount)
     setLoading(false)
-  }, [supabase, RESTAURANT_ID])
+  }, [RESTAURANT_ID])
 
   useEffect(() => {
-    fetchBatches()
-  }, [fetchBatches])
+    loadRadar()
+  }, [loadRadar])
 
   const locations = useMemo(() => {
     return [
@@ -73,72 +58,19 @@ export default function CreativeExpiryRadarPage() {
     ]
   }, [batches, customLocations])
 
-  function handleAddLocation() {
-    const promptText =
-      lang === 'da'
-        ? 'Indtast nyt opbevaringssted (f.eks. Prep Køl, Fiskeskuffe):'
-        : 'Enter new storage location (e.g., Prep Fridge, Seafood Drawer):'
-    const name = window.prompt(promptText)
-    if (name && name.trim()) {
-      const cleanName = name.trim()
-      setCustomLocations((prev) => [...prev, cleanName])
-      setLocationFilter(cleanName)
-    }
+  function handleAddLocation(newZone: string) {
+    setCustomLocations((prev) => mergeUniqueOptions(prev, [newZone]))
+    setLocationFilter(newZone)
   }
 
   async function handleMarkStatus(batch: BatchItem, newStatus: 'used' | 'expired') {
-    await supabase.from('inventory_batches').update({ status: newStatus }).eq('id', batch.id)
-
-    if (newStatus === 'expired') {
-      await supabase.from('waste_logs').insert({
-        restaurant_id: RESTAURANT_ID,
-        custom_item_name: `${batch.item_name} (Batch Expired)`,
-        quantity: batch.quantity,
-        total_cost: batch.total_value_dkk,
-        reason: 'expired',
-        logged_by: 'Expiry Radar',
-      })
-    }
-
-    const { data: remaining } = await supabase
-      .from('inventory_batches')
-      .select('id, quantity, unit, storage_location')
-      .eq('restaurant_id', RESTAURANT_ID)
-      .eq('status', 'active')
-      .ilike('item_name', batch.item_name)
-
-    if (remaining && remaining.length === 1) {
-      const lastBatch = remaining[0]
-      const alertMsg = `⚠️ LAST ONE LEFT (${activeRestaurant.name}): Only 1 batch of ${batch.item_name} (${lastBatch.quantity} ${lastBatch.unit} in ${lastBatch.storage_location}) left in stock!`
-
-      await supabase.from('boss_notifications').insert({
-        restaurant_id: RESTAURANT_ID,
-        item_name: batch.item_name,
-        message: alertMsg,
-      })
-
-      await fetch('/api/notify-boss', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          itemName: batch.item_name,
-          quantity: lastBatch.quantity,
-          unit: lastBatch.unit,
-          location: lastBatch.storage_location,
-          bossEmail: 'boss@restaurant.dk',
-        }),
-      })
-    }
-
-    fetchBatches()
-  }
-
-  function getDaysRemaining(dateStr: string) {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const exp = new Date(dateStr)
-    exp.setHours(0, 0, 0, 0)
-    return Math.round((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+    await updateBatchAndNotify({
+      restaurantId: RESTAURANT_ID,
+      restaurantName: activeRestaurant.name,
+      batch,
+      newStatus,
+    })
+    loadRadar()
   }
 
   const filteredBatches = useMemo(() => {
@@ -165,7 +97,7 @@ export default function CreativeExpiryRadarPage() {
         />
       )}
 
-      <ExpiryAddForm onAdded={fetchBatches} />
+      <ExpiryAddForm onAdded={loadRadar} />
 
       <section className="space-y-4">
         <div className="flex flex-wrap justify-between items-center gap-3">
@@ -173,32 +105,12 @@ export default function CreativeExpiryRadarPage() {
             {t.activeBatches} ({filteredBatches.length})
           </h2>
 
-          <div className="inline-flex flex-wrap items-center bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
-            {locations.map((loc) => (
-              <div key={loc} className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setLocationFilter(loc)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    locationFilter === loc
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {loc}
-                </button>
-                {loc === 'Walk-in Fridge' && (
-                  <button
-                    type="button"
-                    onClick={handleAddLocation}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition"
-                  >
-                    + Zone
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+          <ExpiryZoneFilterBar
+            locations={locations}
+            activeLocation={locationFilter}
+            onSelectLocation={setLocationFilter}
+            onAddLocation={handleAddLocation}
+          />
         </div>
 
         {loading ? (

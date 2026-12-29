@@ -119,6 +119,48 @@ export const CATEGORY_ICON_SUGGESTIONS: Record<string, { en: string; da: string 
   '🥜': { en: 'Nuts & Seeds', da: 'Nødder & Kerner' },
 }
 
+const STORAGE_ICON_RULES: Array<{ keywords: string[]; icon: string }> = [
+  { keywords: ['freezer', 'frozen', 'frost', 'fryser', 'frys'], icon: '🧊' },
+  { keywords: ['fish', 'seafood', 'meat', 'poultry', 'fisk', 'kød', 'skaldyr'], icon: '🥩' },
+  { keywords: ['fridge', 'cooler', 'cold', 'chill', 'walk-in', 'walkin', 'køl', 'køleskab'], icon: '❄️' },
+  { keywords: ['bakery', 'bread', 'dough', 'pastry', 'bageri', 'brød', 'surdej'], icon: '🥖' },
+  { keywords: ['dry', 'pantry', 'shelf', 'rack', 'spice', 'tør', 'tørlager', 'lager', 'reol'], icon: '📦' },
+  { keywords: ['bar', 'wine', 'beverage', 'drink', 'vin', 'drikke'], icon: '🍷' },
+  { keywords: ['prep', 'station', 'counter', 'line', 'bord'], icon: '🔪' },
+]
+
+export function getStorageIcon(zoneName: string, fallback = '❄️'): string {
+  const lower = zoneName.toLowerCase().trim()
+  if (!lower) return fallback
+  for (const rule of STORAGE_ICON_RULES) {
+    if (rule.keywords.some((kw) => lower.includes(kw))) {
+      return rule.icon
+    }
+  }
+  return fallback
+}
+
+const STATION_ICON_RULES: Array<{ keywords: string[]; icon: string }> = [
+  { keywords: ['bakery', 'bread', 'dough', 'bageri', 'brød', 'surdej'], icon: '🥖' },
+  { keywords: ['pastry', 'dessert', 'sweet', 'cake', 'ice', 'konditor', 'kage', 'is'], icon: '🍰' },
+  { keywords: ['grill', 'hot', 'roast', 'saute', 'fry', 'oven', 'varm', 'steg'], icon: '🔥' },
+  { keywords: ['cold', 'garde', 'salad', 'raw', 'herb', 'kold', 'salat'], icon: '🥗' },
+  { keywords: ['fish', 'seafood', 'sushi', 'raw bar', 'fisk', 'skaldyr'], icon: '🐟' },
+  { keywords: ['sauce', 'stock', 'marinade', 'rub', 'fond', 'glace'], icon: '🍲' },
+  { keywords: ['bar', 'drink', 'beverage', 'coffee', 'espresso', 'kaffe', 'vin'], icon: '🍹' },
+]
+
+export function getStationIcon(stationName: string, fallback = '👨‍🍳'): string {
+  const lower = stationName.toLowerCase().trim()
+  if (!lower) return fallback
+  for (const rule of STATION_ICON_RULES) {
+    if (rule.keywords.some((kw) => lower.includes(kw))) {
+      return rule.icon
+    }
+  }
+  return fallback
+}
+
 
 
 export function tokenizeLabel(input: string): Set<string> {
