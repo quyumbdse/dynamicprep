@@ -79,26 +79,4 @@ export async function updateBatchAndNotify(params: {
     .eq('status', 'active')
     .ilike('item_name', batch.item_name)
 
-  if (remaining && remaining.length === 1) {
-    const lastBatch = remaining[0]
-    const alertMsg = `⚠️ LAST ONE LEFT (${restaurantName}): Only 1 batch of ${batch.item_name} (${lastBatch.quantity} ${lastBatch.unit} in ${lastBatch.storage_location}) left in stock!`
-
-    await supabase.from('boss_notifications').insert({
-      restaurant_id: restaurantId,
-      item_name: batch.item_name,
-      message: alertMsg,
-    })
-
-    await fetch('/api/notify-boss', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        itemName: batch.item_name,
-        quantity: lastBatch.quantity,
-        unit: lastBatch.unit,
-        location: lastBatch.storage_location,
-        bossEmail: 'boss@restaurant.dk',
-      }),
-    })
-  }
 }
