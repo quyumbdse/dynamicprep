@@ -1,9 +1,12 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { useLanguage } from '@/lib/LanguageContext'
+import { useAuth } from '@/lib/AuthContext'
+import { getPermissions } from '@/lib/permissions'
 import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
 import {
   getStorageIcon,
@@ -25,6 +28,12 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
   const { activeRestaurant } = useRestaurant()
   const { lang } = useLanguage()
 
+  const { role } = useAuth()
+  const isLoggedIn = getPermissions(role).canAccessDashboard
+
+
+
+
   const [presets, setPresets] = useState<RegistryBatchPreset[]>([])
   const [presetMenuOpen, setPresetMenuOpen] = useState(false)
 
@@ -41,6 +50,8 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
+    if (!isLoggedIn) return
+
     async function loadDynamicPresets() {
       const [registryPresets, formulasRes] = await Promise.all([
         getBatchPresetsFromRegistry(activeRestaurant.id, lang),
@@ -74,7 +85,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
     }
 
     loadDynamicPresets()
-  }, [activeRestaurant.id, lang, supabase])
+  }, [activeRestaurant.id, lang, supabase, isLoggedIn])
 
   const filteredPresets = useMemo(() => {
     const q = itemName.toLowerCase().trim()
@@ -87,6 +98,30 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
     const exact = presets.find((p) => p.name.toLowerCase() === itemName.trim().toLowerCase())
     return exact?.icon || suggestIconForText(itemName, '📦')
   }, [presets, itemName])
+
+  if (!isLoggedIn) {
+    return (
+      <section className="bg-slate-900/90 p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
+            🔒 {lang === 'da' ? 'Log ind for at tilføje nye batches' : 'Log in to add new batches'}
+          </h2>
+          <p className="text-xs text-slate-400">
+            {lang === 'da'
+              ? 'Kun personale og ledere med login kan registrere varer i Holdbarhedsradar.'
+              : 'Only signed-in kitchen staff and managers can log incoming batches.'}
+          </p>
+        </div>
+
+        <Link
+          href="/login"
+          className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shrink-0"
+        >
+          {lang === 'da' ? 'Log ind →' : 'Log in →'}
+        </Link>
+      </section>
+    )
+  }
 
   function handleSelectPreset(preset: RegistryBatchPreset) {
     setItemName(preset.name)
@@ -107,7 +142,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!itemName.trim() || !expiryDate || saving) return
+    if (!isLoggedIn || !itemName.trim() || !expiryDate || saving) return
     setSaving(true)
 
     await supabase.from('inventory_batches').insert({
@@ -142,7 +177,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
-          {/* 1. Ingredient / Batch Name driven dynamically by iconRegistry */}
+          {/* 1. Batch Name driven dynamically by iconRegistry */}
           <div className="sm:col-span-2 lg:col-span-3 relative">
             <span className="block text-xs text-slate-400 mb-1">
               {lang === 'da' ? 'Batch navn *' : 'Batch Name *'}
@@ -210,7 +245,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
             )}
           </div>
 
-          {/* 2. Quantity & Unit */}
+                    {/* 2. Quantity & Unit */}
           <div className="sm:col-span-1 lg:col-span-2">
             <span className="block text-xs text-slate-400 mb-1">
               {lang === 'da' ? 'Mængde *' : 'Qty *'}
@@ -238,7 +273,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
             </div>
           </div>
 
-                    {/* 3. Batch Value (DKK) */}
+          {/* 3. Batch Value (DKK) */}
           <div className="sm:col-span-1 lg:col-span-2">
             <span className="block text-xs text-slate-400 mb-1">
               {lang === 'da' ? 'Batch Værdi (DKK)' : 'Batch Value (DKK)'}
