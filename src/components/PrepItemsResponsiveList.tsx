@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { CATEGORY_ICONS, UNIT_ICONS } from '@/lib/iconRegistry'
 import {
   updatePrepItem,
   deletePrepItem,
-  UNIT_META,
   ITEM_UNITS,
   ITEM_FIELD_LABELS,
   type PrepItem,
@@ -38,13 +38,17 @@ export function PrepItemsResponsiveList({
   const [editPar, setEditPar] = useState('')
 
   function getCategoryIcon(catName: string) {
-    return categories.find((c) => c.name === catName)?.icon || '📦'
+    return (
+      categories.find((c) => c.name === catName)?.icon ||
+      CATEGORY_ICONS[catName] ||
+      '📦'
+    )
   }
 
   function startEdit(item: PrepItem) {
     setConfirmDeleteId(null)
     setEditingId(item.id)
-    setEditCategory(item.category || categories[0]?.name || 'Meat & Poultry')
+    setEditCategory(item.category || categories[0]?.name || 'Protein & Seafood')
     setEditUnit(item.unit || 'kg')
     setEditCost(String(item.cost_per_unit))
     setEditPar(String(item.default_par_level))
@@ -174,7 +178,7 @@ export function PrepItemsResponsiveList({
                     <div className="col-span-5">
                       <span className="block text-[10px] text-slate-400 mb-1">{labels.unit}</span>
                       <DynamicSelect
-                        leadingIcon={UNIT_META[editUnit]?.icon || '⚖️'}
+                        leadingIcon={UNIT_ICONS[editUnit] || '⚖️'}
                         value={editUnit}
                         onChange={(e) => setEditUnit(e.target.value)}
                         className="py-2 text-xs"
@@ -236,11 +240,11 @@ export function PrepItemsResponsiveList({
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
                   <div className="bg-slate-950/60 rounded-xl p-2.5">
                     <span className="block text-[10px] text-slate-400">{labels.price}</span>
-                                        <span className="font-extrabold text-emerald-300">
+                    <span className="font-extrabold text-emerald-300">
                       {item.cost_per_unit} DKK / {item.unit}
                     </span>
                   </div>
-                  <div className="bg-slate-950/60 rounded-xl p-2.5">
+                                   <div className="bg-slate-950/60 rounded-xl p-2.5">
                     <span className="block text-[10px] text-slate-400">{labels.target}</span>
                     <span className="font-extrabold text-white">
                       {item.default_par_level} {item.unit}
@@ -306,7 +310,7 @@ export function PrepItemsResponsiveList({
                     {isEditing ? (
                       <div className="min-w-[105px]">
                         <DynamicSelect
-                          leadingIcon={UNIT_META[editUnit]?.icon || '⚖️'}
+                          leadingIcon={UNIT_ICONS[editUnit] || '⚖️'}
                           value={editUnit}
                           onChange={(e) => setEditUnit(e.target.value)}
                           className="py-1.5 text-xs"
@@ -320,7 +324,7 @@ export function PrepItemsResponsiveList({
                       </div>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/80 text-slate-300 text-xs font-bold">
-                        <span>{UNIT_META[item.unit]?.icon || '⚖️'}</span>
+                        <span>{UNIT_ICONS[item.unit] || '⚖️'}</span>
                         <span>{item.unit}</span>
                       </span>
                     )}
