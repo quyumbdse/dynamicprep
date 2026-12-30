@@ -1,14 +1,3 @@
-export const CATEGORY_ICONS: Record<string, string> = {
-  'Protein & Seafood': '🥩',
-  'Produce & Herbs': '🥬',
-  'Dairy & Eggs': '🥛',
-  'Dry Goods & Grains': '🌾',
-  'Sauces & Oils': '🫒',
-  'Bakery & Pastry': '🥖',
-  'Beverages & Bar': '🍷',
-  'Kitchen Staples': '🧂',
-}
-
 export const UNIT_ICONS: Record<string, string> = {
   kg: '⚖️',
   g: '⚖️',
@@ -20,15 +9,56 @@ export const UNIT_ICONS: Record<string, string> = {
   bunch: '🌿',
   box: '📦',
 }
+export const CATEGORY_ICONS: Record<string, string> = {
+  'Meat & Poultry': '🥩',
+  'Protein & Seafood': '🥩',
+  'Seafood & Fish': '🐟',
+  'Fresh Fish & Shellfish': '🐟',
+  'Produce & Herbs': '🥬',
+  'Dairy & Eggs': '🥛',
+  'Artisan Cheeses': '🧀',
+  'Dry Goods & Grains': '🌾',
+  'Sauces & Oils': '🫙',
+  'Bakery & Pastry': '🥖',
+  'Beverages & Bar': '🍷',
+  'Kitchen Staples': '🧂',
+  'Spices & Seasonings': '🧂',
+  'Foraged & Wild': '🍄',
+  'Chocolate & Dessert': '🍫',
+  'Coffee & Tea': '☕',
+  'Frozen Goods': '🧊',
+  'Packaging & Supplies': '📦',
+}
+
+export const CATEGORY_ICON_POOL = [
+  '🥩', '🐟', '🥬', '🥛', '🧀', '🥚', '🥖', '🌾',
+  '🫙', '🫒', '🧂', '🍄', '🍫', '🍷', '☕', '🧊', '📦',
+] as const
+
+export const CATEGORY_ICON_SUGGESTIONS: Record<string, { en: string; da: string }> = {
+  '🥩': { en: 'Meat & Poultry', da: 'Kød & Fjerkræ' },
+  '🐟': { en: 'Seafood & Fish', da: 'Fisk & Skaldyr' },
+  '🥬': { en: 'Produce & Herbs', da: 'Grønt & Urter' },
+  '🥛': { en: 'Dairy & Eggs', da: 'Mejeri & Æg' },
+  '🧀': { en: 'Artisan Cheeses', da: 'Ost & Specialiteter' },
+  '🥚': { en: 'Eggs & Brining', da: 'Æg & Lage' },
+  '🥖': { en: 'Bakery & Pastry', da: 'Bageri & Konditori' },
+  '🌾': { en: 'Dry Goods & Grains', da: 'Tørvarer & Korn' },
+  '🫙': { en: 'Sauces & Stocks', da: 'Saucer & Fond' },
+  '🫒': { en: 'Oils & Vinegars', da: 'Olier & Eddike' },
+  '🧂': { en: 'Spices & Staples', da: 'Krydderier & Basis' },
+  '🍄': { en: 'Foraged & Wild', da: 'Svampe & Vildt' },
+  '🍫': { en: 'Chocolate & Dessert', da: 'Chokolade & Dessert' },
+  '🍷': { en: 'Beverages & Bar', da: 'Drikkevarer & Bar' },
+  '☕': { en: 'Coffee & Tea', da: 'Kaffe & Te' },
+  '🧊': { en: 'Frozen Goods', da: 'Frostvarer' },
+  '📦': { en: 'Packaging & Supplies', da: 'Emballage & Forbrug' },
+}
+
 
 export const RECIPE_ICON_POOL = [
   '🍲', '🥖', '🥗', '🥩', '🐟', '🍝', '🍰', '🍨',
   '🥣', '🫙', '🧈', '🍋', '🧄', '🍄', '🌿', '🍯',
-] as const
-
-export const CATEGORY_ICON_POOL = [
-  '🥩', '🥬', '🥛', '🌾', '🫒', '🥖', '🍷', '🧂',
-  '🐟', '🧀', '🥚', '🍄', '🍫', '☕', '❄️', '📦',
 ] as const
 
 export const RECIPE_ICON_SUGGESTIONS: Record<string, { en: string[]; da: string[] }> = {
@@ -48,25 +78,6 @@ export const RECIPE_ICON_SUGGESTIONS: Record<string, { en: string[]; da: string[
   '🍄': { en: ['Mushroom Duxelles', 'Pickled Chanterelles'], da: ['Svampeduxelles', 'Syltede Kantareller'] },
   '🌿': { en: ['Parsley Oil', 'Dill Oil', 'Basil Pesto'], da: ['Persilleolie', 'Dildolie', 'Basilikumpesto'] },
   '🍯': { en: ['Spiced Honey Glaze', 'Malt Syrup'], da: ['Krydret Honningglace', 'Maltsirup'] },
-}
-
-export const CATEGORY_ICON_SUGGESTIONS: Record<string, { en: string; da: string }> = {
-  '🥩': { en: 'Protein & Seafood', da: 'Kød & Fisk' },
-  '🥬': { en: 'Produce & Herbs', da: 'Grønt & Urter' },
-  '🥛': { en: 'Dairy & Eggs', da: 'Mejeri & Æg' },
-  '🌾': { en: 'Dry Goods & Grains', da: 'Tørvarer & Korn' },
-  '🫒': { en: 'Sauces & Oils', da: 'Saucer & Olier' },
-  '🥖': { en: 'Bakery & Pastry', da: 'Bageri & Konditori' },
-  '🍷': { en: 'Beverages & Bar', da: 'Drikkevarer & Bar' },
-  '🧂': { en: 'Kitchen Staples', da: 'Basisvarer' },
-  '🐟': { en: 'Fresh Fish & Shellfish', da: 'Frisk Fisk & Skaldyr' },
-  '🧀': { en: 'Artisan Cheeses', da: 'Ost & Specialiteter' },
-  '🥚': { en: 'Eggs & Brining', da: 'Æg & Lage' },
-  '🍄': { en: 'Foraged & Wild', da: 'Svampe & Vildt' },
-  '🍫': { en: 'Chocolate & Dessert', da: 'Chokolade & Dessert' },
-  '☕': { en: 'Coffee & Tea', da: 'Kaffe & Te' },
-  '❄️': { en: 'Frozen Goods', da: 'Frostvarer' },
-  '📦': { en: 'Packaging & Supplies', da: 'Emballage & Forbrug' },
 }
 
 export const EXTRA_ICON_SUGGESTIONS: Array<{ icon: string; en: string; da: string }> = [

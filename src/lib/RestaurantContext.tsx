@@ -31,21 +31,30 @@ const DEFAULT_RESTAURANT: Restaurant = {
 const RestaurantContext = createContext<RestaurantContextType>({
   restaurants: [DEFAULT_RESTAURANT],
   activeRestaurant: DEFAULT_RESTAURANT,
-  setActiveRestaurantId: () => {},
-  addRestaurant: async () => {},
+  setActiveRestaurantId: () => { },
+  addRestaurant: async () => { },
   loading: true,
 })
 
 export function RestaurantProvider({ children }: { children: ReactNode }) {
   const supabase = createClient()
-  const { userEmail, role } = useAuth()
+  const { userEmail, role, loading: authLoading } = useAuth()
   const perms = getPermissions(role)
 
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([DEFAULT_RESTAURANT])
-  const [activeId, setActiveId] = useState<string>(DEFAULT_RESTAURANT.id)
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([])
+  const [activeId, setActiveId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('dp_active_restaurant_id') || DEFAULT_RESTAURANT.id
+    }
+    return DEFAULT_RESTAURANT.id
+  })
   const [loading, setLoading] = useState(true)
 
+
   const loadRestaurants = useCallback(async () => {
+    // Wait until AuthContext finishes resolving the user's session & role on refresh
+    if (authLoading) return
+
     setLoading(true)
     const savedId =
       typeof window !== 'undefined' ? localStorage.getItem('dp_active_restaurant_id') : null
@@ -53,7 +62,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     const { data: sessionData } = await supabase.auth.getSession()
     const authEmail = sessionData.session?.user?.email?.toLowerCase()
 
-    // 1. SaaS Super Admin: Load ALL restaurants, defaulting cleanly to DynamicPrep Kitchen
+    // 1. SaaS Super Admin: Load ALL restaurants
     if (perms.isSuperAdmin) {
       const { data } = await supabase
         .from('restaurants')
@@ -67,8 +76,8 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
         const nextId = validSaved
           ? validSaved.id
           : defaultShowcase
-          ? defaultShowcase.id
-          : data[0].id
+            ? defaultShowcase.id
+            : data[0].id
 
         setActiveId(nextId)
         if (typeof window !== 'undefined') {
@@ -79,7 +88,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // 2. Logged-in Owner: Load ONLY branches owned by this email
+    // 2. Logged-in Owner: Load ONLY branches owned by this email & preserve savedId
     if (role === 'owner' && authEmail) {
       const { data } = await supabase
         .from('restaurants')
@@ -89,7 +98,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
 
       if (data && data.length > 0) {
         setRestaurants(data)
-        const validSaved = data.find((r) => r.id === savedId)
+        const validSaved = savedId ? data.find((r) => r.id === savedId) : null
         const nextId = validSaved ? validSaved.id : data[0].id
         setActiveId(nextId)
         if (typeof window !== 'undefined') {
@@ -102,7 +111,7 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // 3. Branch Manager: Single assigned branch
+    // 3. Branch Manager (PIN or email session): Single assigned branch
     if (role === 'branch_manager' && savedId) {
       const { data: mgrRest } = await supabase
         .from('restaurants')
@@ -118,14 +127,14 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // 4. Logged Out / Public Browser: Always purge storage and show default kitchen name
+    // 4. Logged Out / Public Browser (only runs AFTER authLoading is false)
     if (typeof window !== 'undefined') {
       localStorage.removeItem('dp_active_restaurant_id')
     }
     setRestaurants([DEFAULT_RESTAURANT])
     setActiveId(DEFAULT_RESTAURANT.id)
     setLoading(false)
-  }, [supabase, role, perms.isSuperAdmin])
+  }, [supabase, role, perms.isSuperAdmin, authLoading])
 
   useEffect(() => {
     loadRestaurants()
@@ -166,8 +175,12 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const activeRestaurant =
-    restaurants.find((r) => r.id === activeId) || restaurants[0] || DEFAULT_RESTAURANT
+    const activeRestaurant =
+    restaurants.find((r) => r.id === activeId) ||
+    restaurants[0] ||
+    (loading || authLoading
+      ? { id: activeId, name: '...', city: '' }
+      : DEFAULT_RESTAURANT)
 
   return (
     <RestaurantContext.Provider

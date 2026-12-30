@@ -1,26 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase'
 import { useAuth } from '@/lib/AuthContext'
 import { useLanguage } from '@/lib/LanguageContext'
 import { getPermissions } from '@/lib/permissions'
+import {
+  resolveWasteItemIcon,
+  updateWasteLogEntry,
+  deleteWasteLogEntry,
+  type WasteLogEntry,
+  type WasteReasonCode,
+} from '@/lib/wasteLogService'
 
-export type WasteLogEntry = {
-  id: string
-  item_id: string | null
-  custom_item_name: string | null
-  quantity: number
-  total_cost: number
-  reason: 'over_prep' | 'expired' | 'dropped_mistake'
-  logged_by: string | null
-  logged_at: string
-  prep_items?: {
-    name: string
-    unit: string
-    cost_per_unit: number
-  } | null
-}
+export type { WasteLogEntry }
 
 export function WasteLogItemRow({
   entry,
@@ -31,7 +23,6 @@ export function WasteLogItemRow({
   onUpdated: (updated: WasteLogEntry) => void
   onDeleted: (id: string) => void
 }) {
-  const supabase = createClient()
   const { role } = useAuth()
   const { lang } = useLanguage()
 
@@ -40,20 +31,22 @@ export function WasteLogItemRow({
 
   const displayName = entry.prep_items?.name || entry.custom_item_name || 'Logged Item'
   const displayUnit = entry.prep_items?.unit || ''
+  const itemIcon = resolveWasteItemIcon(displayName)
+
   const unitCost =
     entry.prep_items?.cost_per_unit ??
     (entry.quantity > 0 ? Number(entry.total_cost || 0) / Number(entry.quantity) : 0)
 
   const [editing, setEditing] = useState(false)
   const [qty, setQty] = useState(String(entry.quantity))
-  const [reason, setReason] = useState<'over_prep' | 'expired' | 'dropped_mistake'>(entry.reason)
+  const [reason, setReason] = useState<WasteReasonCode>(entry.reason)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
-  const reasonLabels: Record<'over_prep' | 'expired' | 'dropped_mistake', string> = {
-    over_prep: lang === 'da' ? 'Overproduktion' : 'Over-Prep',
-    expired: lang === 'da' ? 'Udløbet' : 'Expired',
-    dropped_mistake: lang === 'da' ? 'Fejl / Tabt' : 'Mistake / Drop',
+  const reasonLabels: Record<WasteReasonCode, string> = {
+    over_prep: lang === 'da' ? '📊 Overproduktion' : '📊 Over-Prep',
+    expired: lang === 'da' ? '⏳ Udløbet' : '⏳ Expired',
+    dropped_mistake: lang === 'da' ? '💥 Fejl / Tabt' : '💥 Mistake / Drop',
   }
 
   async function handleSaveEdit(e: React.FormEvent) {
@@ -63,19 +56,14 @@ export function WasteLogItemRow({
 
     setSaving(true)
     const newTotalCost = Number((numQty * unitCost).toFixed(2))
-
-    const { error } = await supabase
-      .from('waste_logs')
-      .update({
-        quantity: numQty,
-        reason,
-        total_cost: newTotalCost,
-      })
-      .eq('id', entry.id)
-
+    const err = await updateWasteLogEntry(entry.id, {
+      quantity: numQty,
+      reason,
+      total_cost: newTotalCost,
+    })
     setSaving(false)
 
-    if (!error) {
+    if (!err) {
       onUpdated({
         ...entry,
         quantity: numQty,
@@ -95,10 +83,10 @@ export function WasteLogItemRow({
     if (!confirmed) return
 
     setDeleting(true)
-    const { error } = await supabase.from('waste_logs').delete().eq('id', entry.id)
+    const err = await deleteWasteLogEntry(entry.id)
     setDeleting(false)
 
-    if (!error) {
+    if (!err) {
       onDeleted(entry.id)
     }
   }
@@ -110,8 +98,10 @@ export function WasteLogItemRow({
         className="bg-slate-950/90 border border-amber-400/50 rounded-2xl p-3.5 space-y-3"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold text-amber-300">
-            ✏️ {lang === 'da' ? 'Rediger' : 'Edit'}: {displayName}
+          <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+            <span>✏️ {lang === 'da' ? 'Rediger' : 'Edit'}:</span>
+            <span>{itemIcon}</span>
+            <span>{displayName}</span>
           </span>
           <span className="text-xs font-bold text-rose-400">
             -{Math.round((parseFloat(qty) || 0) * unitCost)} DKK
@@ -129,12 +119,14 @@ export function WasteLogItemRow({
               onChange={(e) => setQty(e.target.value)}
               className="w-full p-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-extrabold"
             />
-            {displayUnit && <span className="text-xs font-bold text-slate-400 shrink-0">{displayUnit}</span>}
+            {displayUnit && (
+              <span className="text-xs font-bold text-slate-400 shrink-0">{displayUnit}</span>
+            )}
           </div>
 
           <select
             value={reason}
-            onChange={(e) => setReason(e.target.value as 'over_prep' | 'expired' | 'dropped_mistake')}
+            onChange={(e) => setReason(e.target.value as WasteReasonCode)}
             className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-bold"
           >
             <option value="over_prep">{reasonLabels.over_prep}</option>
@@ -169,25 +161,31 @@ export function WasteLogItemRow({
 
   return (
     <div className="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-extrabold text-white text-sm truncate">{displayName}</span>
-          <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">
-            {entry.quantity} {displayUnit}
-          </span>
-          <span className="text-[11px] text-amber-300/90 font-semibold">
-            • {reasonLabels[entry.reason] || entry.reason}
-          </span>
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <span className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-base shrink-0 select-none">
+          {itemIcon}
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-extrabold text-white text-sm truncate">{displayName}</span>
+            <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">
+              {entry.quantity} {displayUnit}
+            </span>
+            <span className="text-[11px] text-amber-300/90 font-semibold">
+              • {reasonLabels[entry.reason] || entry.reason}
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            {entry.logged_by || 'Chef'} •{' '}
+            {new Date(entry.logged_at).toLocaleString('da-DK', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </p>
         </div>
-        <p className="text-[11px] text-slate-500 mt-0.5">
-          {entry.logged_by || 'Chef'} •{' '}
-          {new Date(entry.logged_at).toLocaleString('da-DK', {
-            day: '2-digit',
-            month: 'short',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </p>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">

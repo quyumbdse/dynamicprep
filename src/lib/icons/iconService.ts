@@ -1,11 +1,14 @@
 import { createClient } from '@/lib/supabase'
 import {
   RECIPE_ICON_POOL,
-  CATEGORY_ICON_POOL,
   RECIPE_ICON_SUGGESTIONS,
-  CATEGORY_ICON_SUGGESTIONS,
+  EXTRA_ICON_SUGGESTIONS,
 } from '@/lib/icons/iconPools'
-import { inferPresetStorage, toLabelArray } from '@/lib/icons/iconMatchers'
+import {
+  inferPresetStorage,
+  inferItemCategory,
+  toLabelArray,
+} from '@/lib/icons/iconMatchers'
 
 export type CustomIconEntry = {
   id: string
@@ -20,6 +23,7 @@ export type RegistryBatchPreset = {
   icon: string
   storage: string
   shelfLifeDays: number
+  suggestedCategory?: string
 }
 
 export async function getCustomIcons(
@@ -78,14 +82,12 @@ export async function deleteCustomIcon(
   return error ? error.message : null
 }
 
+// Item-only suggestions with auto-matched category (strictly excludes category names)
 export async function getBatchPresetsFromRegistry(
   restaurantId: string,
   lang: 'en' | 'da' = 'en'
 ): Promise<RegistryBatchPreset[]> {
-  const [customRecipeIcons, customCatIcons] = await Promise.all([
-    getCustomIcons(restaurantId, 'recipe'),
-    getCustomIcons(restaurantId, 'category'),
-  ])
+  const customItemIcons = await getCustomIcons(restaurantId, 'recipe')
 
   const seen = new Set<string>()
   const presets: RegistryBatchPreset[] = []
@@ -97,21 +99,22 @@ export async function getBatchPresetsFromRegistry(
     seen.add(key)
 
     const { storage, shelfLifeDays } = inferPresetStorage(clean)
-    presets.push({ name: clean, icon, storage, shelfLifeDays })
+    const suggestedCategory = inferItemCategory(clean)
+    presets.push({ name: clean, icon, storage, shelfLifeDays, suggestedCategory })
   }
 
-  for (const c of [...customRecipeIcons, ...customCatIcons]) {
+  for (const c of customItemIcons) {
     pushPreset(c.suggested_name, c.icon)
   }
+
   for (const icon of RECIPE_ICON_POOL) {
     for (const label of toLabelArray(RECIPE_ICON_SUGGESTIONS[icon]?.[lang])) {
       pushPreset(label, icon)
     }
   }
-  for (const icon of CATEGORY_ICON_POOL) {
-    for (const label of toLabelArray(CATEGORY_ICON_SUGGESTIONS[icon]?.[lang])) {
-      pushPreset(label, icon)
-    }
+
+  for (const extra of EXTRA_ICON_SUGGESTIONS) {
+    pushPreset(extra[lang], extra.icon)
   }
 
   return presets

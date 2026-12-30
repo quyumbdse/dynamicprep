@@ -113,14 +113,16 @@ export function CategoryCombobox({
   return (
     <div ref={containerRef} className="relative w-full">
       {/* Trigger Input */}
+            {/* Trigger Input (Exact 42px height matching all standard form inputs) */}
       <div
         onClick={() => setOpen(true)}
-        className={`flex items-center gap-2 w-full py-2 px-3 rounded-xl bg-slate-800/80 border transition cursor-text ${
+        className={`flex items-center gap-2 w-full h-[42px] px-3 rounded-xl bg-slate-800 border transition cursor-text ${
           open
             ? 'border-emerald-400 ring-2 ring-emerald-500/20'
-            : 'border-slate-700/80 hover:border-slate-600'
+            : 'border-slate-700 hover:border-slate-600'
         }`}
       >
+
         <span className="text-sm shrink-0 select-none">{activeCat?.icon || '📦'}</span>
         <input
           type="text"

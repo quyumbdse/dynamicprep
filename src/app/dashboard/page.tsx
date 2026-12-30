@@ -6,6 +6,10 @@ import { DashboardAnalytics } from '@/components/DashboardAnalytics'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
+import { SmartPrepAdvisorCard } from '@/components/SmartPrepAdvisorCard'
+import { DashboardWasteDrawerCard } from '@/components/DashboardWasteDrawerCard'
+import { TomorrowSmartPrepBoard } from '@/components/TomorrowSmartPrepBoard'
+
 
 type PrepItem = {
   id: string
@@ -43,12 +47,10 @@ export default function OwnerDashboardPage() {
   const [logs, setLogs] = useState<WasteLog[]>([])
   const [allItems, setAllItems] = useState<PrepItem[]>([])
   const [hqTotals, setHqTotals] = useState<Record<string, number>>({})
-  const [loading, setLoading] = useState<boolean>(true)
   const [seeding, setSeeding] = useState<boolean>(false)
   const [dateFilter, setDateFilter] = useState<DateFilter>('7d')
 
   const fetchDashboardData = useCallback(async () => {
-    setLoading(true)
     const sevenDaysAgo = new Date()
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
 
@@ -99,8 +101,6 @@ export default function OwnerDashboardPage() {
       })
       setHqTotals(grouped)
     }
-
-    setLoading(false)
   }, [supabase, RESTAURANT_ID, restaurants])
 
   useEffect(() => {
@@ -224,11 +224,11 @@ export default function OwnerDashboardPage() {
       }
     })
   }, [allItems, filteredLogs])
+    const dailySavingsDKK = useMemo(
+    () => fullSmartPrepPlan.reduce((sum, item) => sum + item.savedDKK, 0),
+    [fullSmartPrepPlan]
+  )
 
-  async function handleDeleteLog(id: string) {
-    await supabase.from('waste_logs').delete().eq('id', id)
-    setLogs((prev) => prev.filter((l) => l.id !== id))
-  }
 
   function handleExportCSV() {
     const headers = ['Location', 'Date', 'Item', 'Quantity', 'Unit', 'Reason', 'Logged By', 'Loss (DKK)']
@@ -258,7 +258,7 @@ export default function OwnerDashboardPage() {
   const combinedHq7dLoss = Object.values(hqTotals).reduce((sum, val) => sum + val, 0)
 
   return (
-    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
+    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8 pb-8">
       {/* Multi-Restaurant HQ Combined Summary (Visible when Owner has 2+ Restaurants) */}
       {restaurants.length > 1 && (
         <section className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-3 no-print">
@@ -279,14 +279,14 @@ export default function OwnerDashboardPage() {
             </div>
           </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {restaurants.map((rest) => {
               const isSelected = rest.id === activeRestaurant.id
               const restLoss = Math.round(hqTotals[rest.id] || 0)
 
               return (
                 <button
-                  key={rest.id}
+                                    key={rest.id}
                   type="button"
                   onClick={() => setActiveRestaurantId(rest.id)}
                   className={`p-3 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
@@ -325,7 +325,6 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
-    
       {/* Date Filter & Print / Export Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
@@ -369,108 +368,28 @@ export default function OwnerDashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards, Top Costly Items & Tomorrow's Smart Prep Board */}
+           {/* KPI Cards & Top Costly Waste Items */}
       <DashboardAnalytics
         totalLossDKK={totalLossDKK}
         overPrepLossDKK={overPrepLoss}
         expiredLossDKK={expiredLoss}
+        dailySavingsDKK={dailySavingsDKK}
         logCount={filteredLogs.length}
         topItems={topWastedItems}
-        prepPlan={fullSmartPrepPlan}
       />
 
-      {/* Responsive Waste Logs */}
-      <section className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden print-card">
-        <div className="p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center">
-          <h2 className="text-base sm:text-lg font-bold">
-            {t.wasteLog} — {activeRestaurant.name}
-          </h2>
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-xs text-slate-300 font-bold">
-            {filteredLogs.length}
-          </span>
-        </div>
+      {/* Single Interactive, Supabase-Synced Tomorrow's Smart Prep Board */}
+      <TomorrowSmartPrepBoard
+        prepPlan={fullSmartPrepPlan}
+        onParUpdated={fetchDashboardData}
+      />
 
-        {loading ? (
-          <p className="p-6 text-slate-400 text-sm">Loading...</p>
-        ) : filteredLogs.length === 0 ? (
-          <p className="p-6 text-slate-400 text-sm">No waste logs recorded for this period.</p>
-        ) : (
-          <div className="divide-y divide-slate-800">
-            {filteredLogs.map((log) => {
-              const itemName = log.prep_items?.name || log.custom_item_name || 'Unknown Item'
-              const formattedDate = new Date(log.logged_at).toLocaleDateString('da-DK', {
-                day: '2-digit',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              })
 
-              return (
-                <div key={log.id} className="p-4 hover:bg-slate-800/30 transition">
-                  {/* Mobile Card View (< 768px) */}
-                  <div className="md:hidden space-y-2">
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="min-w-0">
-                        <p className="font-bold text-white text-sm truncate">{itemName}</p>
-                        <p className="text-[11px] text-slate-400">
-                          {formattedDate} • {log.logged_by}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-extrabold text-rose-400 text-sm">
-                          -{Number(log.total_cost).toFixed(0)} DKK
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLog(log.id)}
-                          className="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 no-print"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-semibold">
-                        {log.quantity} {log.prep_items?.unit}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-amber-300">
-                        {log.reason.replace('_', ' ')}
-                      </span>
-                    </div>
-                  </div>
+      {/* Toggleable Waste Logs Drawer */}
+      <DashboardWasteDrawerCard />
 
-                  {/* Tablet & Desktop 12-Col Row View (>= 768px) */}
-                  <div className="hidden md:grid md:grid-cols-12 items-center gap-2 text-sm">
-                    <div className="md:col-span-2 text-slate-400 text-xs">{formattedDate}</div>
-                    <div className="md:col-span-3 font-semibold text-white truncate">{itemName}</div>
-                    <div className="md:col-span-2 text-slate-300">
-                      {log.quantity} {log.prep_items?.unit}
-                    </div>
-                    <div className="md:col-span-2">
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-amber-300">
-                        {log.reason.replace('_', ' ')}
-                      </span>
-                    </div>
-                    <div className="md:col-span-1 text-slate-400 text-xs truncate">{log.logged_by}</div>
-                    <div className="md:col-span-1 text-right font-bold text-rose-400">
-                      -{Number(log.total_cost).toFixed(0)} DKK
-                    </div>
-                    <div className="md:col-span-1 text-right no-print">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteLog(log.id)}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </section>
+      {/* 7-Day Over-Prep Par-Level Advisor */}
+      <SmartPrepAdvisorCard />
     </main>
   )
 }

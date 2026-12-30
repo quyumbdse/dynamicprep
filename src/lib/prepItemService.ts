@@ -8,7 +8,8 @@ export type PrepItem = {
   category: string
   unit: string
   cost_per_unit: number
-  default_par_level: number
+  default_par_level: number | null
+  shelf_life_days?: number | null
 }
 
 export type CategoryOption = {
@@ -171,14 +172,33 @@ export async function createPrepItem(input: {
 
 export async function updatePrepItem(
   id: string,
-  updates: Partial<
-    Pick<PrepItem, 'name' | 'category' | 'unit' | 'cost_per_unit' | 'default_par_level'>
-  >
+  updates: {
+    name: string
+    category: string
+    unit: string
+    cost_per_unit: number
+    default_par_level: number
+    shelf_life_days?: number
+  }
 ): Promise<string | null> {
   const supabase = createClient()
-  const { error } = await supabase.from('prep_items').update(updates).eq('id', id)
+  const { error } = await supabase
+    .from('prep_items')
+    .update({
+      name: updates.name,
+      category: updates.category,
+      unit: updates.unit,
+      cost_per_unit: updates.cost_per_unit,
+      default_par_level: updates.default_par_level,
+      ...(updates.shelf_life_days !== undefined
+        ? { shelf_life_days: Math.max(1, Math.round(updates.shelf_life_days)) }
+        : {}),
+    })
+    .eq('id', id)
+
   return error ? error.message : null
 }
+
 
 export async function deletePrepItem(id: string): Promise<string | null> {
   const supabase = createClient()

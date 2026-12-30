@@ -12,6 +12,7 @@ import {
   type PrepItem,
   type CategoryOption,
 } from '@/lib/prepItemService'
+import { getCategoryIcon } from '@/lib/iconRegistry'
 import { ItemsLogo } from '@/components/ItemsLogo'
 import { AddPrepItemForm } from '@/components/AddPrepItemForm'
 import { PrepItemsResponsiveList } from '@/components/PrepItemsResponsiveList'
@@ -19,7 +20,7 @@ import { DynamicSelect } from '@/components/DynamicSelect'
 
 export default function ItemsAndPricePage() {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
 
   const [items, setItems] = useState<PrepItem[]>([])
   const [categories, setCategories] = useState<CategoryOption[]>(
@@ -36,6 +37,8 @@ export default function ItemsAndPricePage() {
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback(async () => {
+    if (restaurantLoading) return
+
     setLoading(true)
     const [itemsData, catsData] = await Promise.all([
       getPrepItems(activeRestaurant.id),
@@ -44,7 +47,7 @@ export default function ItemsAndPricePage() {
     setItems(itemsData)
     setCategories(catsData)
     setLoading(false)
-  }, [activeRestaurant.id])
+  }, [activeRestaurant.id, restaurantLoading])
 
   useEffect(() => {
     load()
@@ -77,14 +80,18 @@ export default function ItemsAndPricePage() {
     if (!deletedItem || restoring) return
     setRestoring(true)
 
-    const { data } = await createPrepItem({
+        const { data } = await createPrepItem({
       restaurant_id: deletedItem.restaurant_id,
       name: deletedItem.name,
       category: deletedItem.category,
       unit: deletedItem.unit,
       cost_per_unit: deletedItem.cost_per_unit,
-      default_par_level: deletedItem.default_par_level,
+      default_par_level: deletedItem.default_par_level ?? 0,
+      ...(deletedItem.shelf_life_days != null
+        ? { shelf_life_days: deletedItem.shelf_life_days }
+        : {}),
     })
+
 
     setRestoring(false)
     if (data) {
@@ -94,20 +101,39 @@ export default function ItemsAndPricePage() {
     }
   }
 
+  // Only show categories that actually have items in your list (with live item counts)
+  const activeFilterCategories = useMemo(() => {
+    const counts = new Map<string, { name: string; icon: string; count: number }>()
+
+    for (const item of items) {
+      const cleanName = (item.category || '').trim()
+      if (!cleanName) continue
+      const key = cleanName.toLowerCase()
+      const existing = counts.get(key)
+      if (existing) {
+        existing.count += 1
+      } else {
+        const storedIcon = categories.find((c) => c.name.toLowerCase() === key)?.icon
+        const icon =
+          storedIcon && storedIcon !== '📦' ? storedIcon : getCategoryIcon(cleanName)
+        counts.set(key, { name: cleanName, icon, count: 1 })
+      }
+    }
+
+    return Array.from(counts.values()).sort((a, b) => a.name.localeCompare(b.name))
+  }, [items, categories])
+
   const filteredItems = useMemo(() => {
     const q = search.toLowerCase().trim()
     return items.filter((item) => {
-      const matchesCat = selectedCategory === 'ALL' || item.category === selectedCategory
+      const matchesCat =
+        selectedCategory === 'ALL' ||
+        item.category.toLowerCase() === selectedCategory.toLowerCase()
       const matchesQuery =
         !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)
       return matchesCat && matchesQuery
     })
   }, [items, search, selectedCategory])
-
-  const activeFilterIcon =
-    selectedCategory === 'ALL'
-      ? '🗂️'
-      : categories.find((c) => c.name === selectedCategory)?.icon || '📦'
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5">
@@ -117,7 +143,7 @@ export default function ItemsAndPricePage() {
 
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-block px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
-            📍 {activeRestaurant.name}
+            📍 {restaurantLoading ? '...' : activeRestaurant.name}
           </span>
           <button
             type="button"
@@ -135,7 +161,7 @@ export default function ItemsAndPricePage() {
         </div>
       </div>
 
-            {/* Modular Add Form */}
+      {/* Modular Add Form */}
       {showAddForm && (
         <AddPrepItemForm
           restaurantId={activeRestaurant.id}
@@ -152,8 +178,7 @@ export default function ItemsAndPricePage() {
         />
       )}
 
-
-      {/* Compact Search + Dropdown Category Filter Bar */}
+      {/* Compact Search + Clean Active-Only Category Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
           <input
@@ -164,19 +189,21 @@ export default function ItemsAndPricePage() {
             className="w-full sm:max-w-xs p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-teal-400"
           />
 
-          <div className="w-full sm:w-56">
+          <div className="w-full sm:w-60">
             <DynamicSelect
-              leadingIcon={activeFilterIcon}
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="py-2 text-xs bg-slate-900 border-slate-800"
             >
               <option value="ALL" className="bg-slate-900 text-white">
-                {lang === 'da' ? `Alle kategorier (${items.length})` : `All Categories (${items.length})`}
+                🗂️{' '}
+                {lang === 'da'
+                  ? `Alle kategorier (${items.length})`
+                  : `All Categories (${items.length})`}
               </option>
-              {categories.map((cat) => (
+              {activeFilterCategories.map((cat) => (
                 <option key={cat.name} value={cat.name} className="bg-slate-900 text-white">
-                  {cat.icon} {cat.name}
+                  {cat.icon} {cat.name} ({cat.count})
                 </option>
               ))}
             </DynamicSelect>
@@ -189,8 +216,10 @@ export default function ItemsAndPricePage() {
       </div>
 
       {/* Modular Responsive List */}
-      {loading ? (
-        <p className="text-sm text-slate-400">Loading items...</p>
+      {loading || restaurantLoading ? (
+        <p className="text-sm text-slate-400">
+          {lang === 'da' ? 'Indlæser varer...' : 'Loading items...'}
+        </p>
       ) : filteredItems.length === 0 ? (
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">
           {lang === 'da' ? 'Ingen varer fundet.' : 'No items found.'}

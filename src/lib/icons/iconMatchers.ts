@@ -1,4 +1,6 @@
+
 import {
+  CATEGORY_ICONS,
   RECIPE_ICON_SUGGESTIONS,
   CATEGORY_ICON_SUGGESTIONS,
 } from '@/lib/icons/iconPools'
@@ -10,6 +12,31 @@ export type IconNamedItem = {
 }
 
 type KeywordRule<T> = { keywords: string[]; value: T }
+
+const CATEGORY_RULES: KeywordRule<string>[] = [
+  { keywords: ['fish', 'seafood', 'shellfish', 'fisk', 'skaldyr', 'laks'], value: '🐟' },
+  { keywords: ['meat', 'poultry', 'protein', 'beef', 'pork', 'kød', 'fjerkræ', 'okse', 'svin'], value: '🥩' },
+  { keywords: ['cheese', 'ost'], value: '🧀' },
+  { keywords: ['dairy', 'milk', 'cream', 'egg', 'mejeri', 'mælk', 'fløde', 'æg'], value: '🥛' },
+  { keywords: ['produce', 'herb', 'veg', 'fruit', 'grønt', 'urter', 'frugt', 'salat'], value: '🥬' },
+  { keywords: ['bakery', 'pastry', 'bread', 'dough', 'bageri', 'konditor', 'brød'], value: '🥖' },
+  { keywords: ['dry', 'grain', 'flour', 'pasta', 'rice', 'tør', 'korn', 'mel', 'ris'], value: '🌾' },
+  { keywords: ['sauce', 'stock', 'oil', 'vinegar', 'condiment', 'fond', 'olie', 'eddike'], value: '🫙' },
+  { keywords: ['spice', 'salt', 'staple', 'seasoning', 'krydderi', 'basis'], value: '🧂' },
+  { keywords: ['mushroom', 'forag', 'wild', 'svamp', 'vildt'], value: '🍄' },
+  { keywords: ['chocolate', 'dessert', 'sweet', 'chokolade', 'kage'], value: '🍫' },
+  { keywords: ['coffee', 'tea', 'kaffe', 'te'], value: '☕' },
+  { keywords: ['beverage', 'bar', 'wine', 'drink', 'drikke', 'vin'], value: '🍷' },
+  { keywords: ['frozen', 'freezer', 'frost', 'fryser'], value: '🧊' },
+]
+
+export function getCategoryIcon(catName: string, fallback = '📦'): string {
+  const clean = (catName || '').trim()
+  if (!clean) return fallback
+  if (CATEGORY_ICONS[clean]) return CATEGORY_ICONS[clean]
+  return matchRules(clean, CATEGORY_RULES, fallback)
+}
+
 
 const KEYWORD_GROUPS = {
   frozen: ['freezer', 'frozen', 'frost', 'fryser', 'frys', 'ice', 'sorbet', 'gelato', 'is'],
@@ -74,6 +101,20 @@ export function toLabelArray(val: string | string[] | undefined): string[] {
   return Array.isArray(val) ? val : [val]
 }
 
+const ITEM_CATEGORY_RULES: KeywordRule<string>[] = [
+  { keywords: KEYWORD_GROUPS.protein, value: 'Protein & Seafood' },
+  { keywords: ['milk', 'cream', 'butter', 'cheese', 'egg', 'yogurt', 'fløde', 'mælk', 'smør', 'ost', 'æg', 'crème'], value: 'Dairy & Eggs' },
+  { keywords: KEYWORD_GROUPS.bakery, value: 'Bakery & Pastry' },
+  { keywords: KEYWORD_GROUPS.pastry, value: 'Bakery & Pastry' },
+  { keywords: ['oil', 'vinegar', 'mayo', 'emulsion', 'jus', 'stock', 'glace', 'pesto', 'tapenade', 'sauce', 'olie', 'eddike', 'fond'], value: 'Sauces & Oils' },
+  { keywords: ['flour', 'grain', 'rice', 'pasta', 'sugar', 'malt', 'nut', 'praline', 'mel', 'ris', 'sukker', 'nød'], value: 'Dry Goods & Grains' },
+  { keywords: ['salt', 'pepper', 'spice', 'chili', 'garlic', 'herb', 'dill', 'parsley', 'tarragon', 'basil', 'onion', 'cucumber', 'lemon', 'mushroom', 'chanterelle', 'hvidløg', 'løg', 'agurk', 'citron', 'svamp', 'dild', 'persille', 'estragon', 'salt'], value: 'Produce & Herbs' },
+  { keywords: KEYWORD_GROUPS.bar, value: 'Beverages & Bar' },
+]
+
+export const inferItemCategory = (name: string, fallback = 'Kitchen Staples') =>
+  matchRules(name, ITEM_CATEGORY_RULES, fallback)
+
 export function isLabelSimilar(a: string, b: string): boolean {
   if (typeof a !== 'string' || typeof b !== 'string') return false
   const cleanA = a.trim().toLowerCase()
@@ -117,15 +158,50 @@ export function extractLeadingIcon(
   return match ? { icon: match[1], cleanName: match[2].trim() } : { icon: fallbackIcon, cleanName: trimmed }
 }
 
+const ITEM_KEYWORD_ICONS: KeywordRule<string>[] = [
+  { keywords: ['salmon', 'laks', 'fish', 'cod', 'torsk', 'halibut', 'shrimp', 'reje', 'tuna', 'herring', 'sild', 'seafood', 'fisk', 'skaldyr'], value: '🐟' },
+  { keywords: ['beef', 'steak', 'rib', 'pork', 'bacon', 'chicken', 'duck', 'lamb', 'veal', 'meat', 'burger', 'patty', 'okse', 'svin', 'kylling', 'and', 'lam', 'kalv', 'kød', 'fars'], value: '🥩' },
+  { keywords: ['bun', 'bread', 'brioche', 'sourdough', 'dough', 'croissant', 'roll', 'baguette', 'bolle', 'brød', 'surdej', 'dej'], value: '🥖' },
+  { keywords: ['cake', 'pastry', 'tart', 'pie', 'crème', 'cream puff', 'kage', 'wienerbrød'], value: '🍰' },
+  { keywords: ['ice cream', 'sorbet', 'gelato', 'is'], value: '🍨' },
+  { keywords: ['cheese', 'parmesan', 'mozzarella', 'cheddar', 'brie', 'ost'], value: '🧀' },
+  { keywords: ['milk', 'cream', 'yogurt', 'mælk', 'fløde', 'yoghurt'], value: '🥛' },
+  { keywords: ['butter', 'smør'], value: '🧈' },
+  { keywords: ['egg', 'æg'], value: '🥚' },
+  { keywords: ['pasta', 'spaghetti', 'ravioli', 'noodle', 'nudler'], value: '🍝' },
+  { keywords: ['flour', 'rice', 'grain', 'oat', 'sugar', 'salt', 'mel', 'ris', 'korn', 'havre', 'sukker'], value: '🌾' },
+  { keywords: ['oil', 'olive', 'vinegar', 'olie', 'oliven', 'eddike'], value: '🫒' },
+  { keywords: ['jus', 'stock', 'glace', 'sauce', 'soup', 'stew', 'fond', 'suppe'], value: '🍲' },
+  { keywords: ['mayo', 'emulsion', 'hollandaise', 'bearnaise', 'aioli', 'dressing'], value: '🥣' },
+  { keywords: ['pickle', 'jar', 'jam', 'ferment', 'syltet', 'marmelade'], value: '🫙' },
+  { keywords: ['honey', 'syrup', 'honning', 'sirup'], value: '🍯' },
+  { keywords: ['garlic', 'hvidløg'], value: '🧄' },
+  { keywords: ['onion', 'shallot', 'leek', 'løg', 'skalotteløg', 'porre'], value: '🧅' },
+  { keywords: ['mushroom', 'chanterelle', 'truffle', 'svamp', 'kantarel', 'trøffel'], value: '🍄' },
+  { keywords: ['lemon', 'lime', 'citrus', 'orange', 'citron', 'appelsin'], value: '🍋' },
+  { keywords: ['tomato', 'tomat'], value: '🍅' },
+  { keywords: ['potato', 'kartoffel', 'kartofler'], value: '🥔' },
+  { keywords: ['carrot', 'gulerod', 'gulerødder'], value: '🥕' },
+  { keywords: ['chili', 'pepper', 'peber', 'jalapeno'], value: '🌶️' },
+  { keywords: ['avocado', 'guacamole'], value: '🥑' },
+  { keywords: ['herb', 'salad', 'lettuce', 'parsley', 'dill', 'basil', 'tarragon', 'spinach', 'urt', 'salat', 'persille', 'dild', 'basilikum', 'estragon', 'spinat', 'grønt'], value: '🌿' },
+  { keywords: ['chocolate', 'cocoa', 'chokolade', 'kakao'], value: '🍫' },
+  { keywords: ['coffee', 'espresso', 'tea', 'kaffe', 'te'], value: '☕' },
+  { keywords: ['wine', 'beer', 'juice', 'drink', 'vin', 'øl'], value: '🍷' },
+]
+
 export function suggestIconForText(text: string, fallback = '📦'): string {
   const lower = (text || '').toLowerCase().trim()
   if (!lower) return fallback
 
+  // 1. Check exact bilingual recipe & category phrases first
   for (const map of [RECIPE_ICON_SUGGESTIONS, CATEGORY_ICON_SUGGESTIONS]) {
     for (const [icon, langs] of Object.entries(map)) {
       const labels = [...toLabelArray(langs?.en), ...toLabelArray(langs?.da)]
       if (labels.some((label) => lower.includes(label.toLowerCase()))) return icon
     }
   }
-  return fallback
+
+  // 2. Match any common kitchen ingredient keyword (English & Danish)
+  return matchRules(lower, ITEM_KEYWORD_ICONS, fallback)
 }
