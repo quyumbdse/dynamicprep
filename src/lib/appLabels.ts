@@ -14,7 +14,7 @@ export const APP_SECTIONS = {
       en: { label: 'Expiry Radar', short: 'Radar', desc: 'Spot batches expiring within 48 hours.' },
       da: { label: 'Udløbsradar', short: 'Radar', desc: 'Se partier der udløber inden 48 timer.' },
     },
-            prepAndDishes: {
+    prepAndDishes: {
       href: '/kitchen/recipes',
       icon: '📖',
       en: {
@@ -30,7 +30,6 @@ export const APP_SECTIONS = {
         desc: '1×–5× stamopskrift-skalering, anretningsfotos og EU 14 allergenkort.',
       },
     },
-
   },
   subModules: {
     houseRecipes: {
@@ -57,11 +56,17 @@ export const APP_SECTIONS = {
       en: { label: 'Dish Margins', short: 'Margins' },
       da: { label: 'Marginer', short: 'Marginer' },
     },
-        costs: {
+    costs: {
       href: '/dashboard/items',
       icon: '🏷️',
       en: { label: 'Items & Price', short: 'Items & Price' },
       da: { label: 'Varer & Pris', short: 'Varer & Pris' },
+    },
+    expiry: {
+      href: '/kitchen/expiry',
+      icon: '⏰',
+      en: { label: 'Expiry Radar', short: 'Radar' },
+      da: { label: 'Udløbsradar', short: 'Radar' },
     },
   },
 } as const

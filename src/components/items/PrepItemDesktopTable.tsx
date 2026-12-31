@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/lib/LanguageContext'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 import { UNIT_ICONS } from '@/lib/iconRegistry'
 import {
   ITEM_UNITS,
@@ -22,8 +23,11 @@ export function PrepItemDesktopTable({
   const { lang } = useLanguage()
   const labels = ITEM_FIELD_LABELS[lang]
 
+  const inlineInput =
+    'p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-white text-xs font-extrabold focus:outline-none'
+
   return (
-    <div className="hidden md:block bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+    <div className={`hidden md:block ${UI.cardRound} overflow-hidden`}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-slate-950/80 border-b border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -112,7 +116,7 @@ export function PrepItemDesktopTable({
                         step="0.01"
                         value={ctrl.editCost}
                         onChange={(e) => ctrl.setEditCost(e.target.value)}
-                        className="w-20 p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-white text-xs font-extrabold"
+                        className={`w-20 ${inlineInput}`}
                       />
                       <span className="text-xs text-slate-400">DKK</span>
                     </div>
@@ -131,7 +135,7 @@ export function PrepItemDesktopTable({
                         step="0.5"
                         value={ctrl.editPar}
                         onChange={(e) => ctrl.setEditPar(e.target.value)}
-                        className="w-16 p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-white text-xs font-extrabold text-center"
+                        className={`w-16 text-center ${inlineInput}`}
                       />
                       <span className="text-xs text-slate-400">{ctrl.editUnit}</span>
                     </div>
@@ -151,7 +155,7 @@ export function PrepItemDesktopTable({
                         min="1"
                         value={ctrl.editShelfLife}
                         onChange={(e) => ctrl.setEditShelfLife(e.target.value)}
-                        className="w-16 p-1.5 rounded-lg bg-slate-800 border border-amber-400 text-white text-xs font-extrabold text-center"
+                        className={`w-16 text-center ${inlineInput}`}
                       />
                       <span className="text-xs text-slate-400">d</span>
                     </div>
@@ -180,7 +184,7 @@ export function PrepItemDesktopTable({
                       <button
                         type="button"
                         onClick={() => ctrl.setConfirmDeleteId(null)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
+                        className={UI.btnGhost}
                       >
                         {lang === 'da' ? 'Annuller' : 'Cancel'}
                       </button>
@@ -197,24 +201,20 @@ export function PrepItemDesktopTable({
                       <button
                         type="button"
                         onClick={() => ctrl.setEditingId(null)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
+                        className={UI.btnGhost}
                       >
                         ✕
                       </button>
                     </div>
                   ) : (
                     <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => ctrl.startEdit(item)}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 text-amber-300 text-xs font-extrabold transition"
-                      >
+                      <button type="button" onClick={() => ctrl.startEdit(item)} className={UI.btnEdit}>
                         ✏️ {lang === 'da' ? 'Ret' : 'Edit'}
                       </button>
                       <button
                         type="button"
-                                                onClick={() => ctrl.setConfirmDeleteId(item.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-extrabold transition"
+                        onClick={() => ctrl.setConfirmDeleteId(item.id)}
+                        className={UI.btnDelete}
                       >
                         🗑️ {lang === 'da' ? 'Slet' : 'Delete'}
                       </button>

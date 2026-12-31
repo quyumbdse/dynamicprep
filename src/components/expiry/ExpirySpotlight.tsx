@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { type BatchItem } from '@/components/ExpiryBatchCard'
+import { type BatchItem } from '@/components/expiry/ExpiryBatchCard'
 import { useLanguage } from '@/lib/LanguageContext'
 import { getStorageIcon } from '@/lib/iconRegistry'
 

@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
-import { ExpirySpotlight } from '@/components/ExpirySpotlight'
-import { ExpiryBatchCard, type BatchItem } from '@/components/ExpiryBatchCard'
-import { ExpiryAddForm } from '@/components/ExpiryAddForm'
-import { ExpiryZoneFilterBar } from '@/components/ExpiryZoneFilterBar'
+import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
+import { ExpirySpotlight } from '@/components/expiry/ExpirySpotlight'
+import { type BatchItem } from '@/components/expiry/ExpiryBatchCard'
+import { ExpiryAddForm } from '@/components/expiry/ExpiryAddForm'
+import { ExpiryActiveBatchesSection } from '@/components/expiry/ExpiryActiveBatchesSection'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { UI } from '@/lib/uiClasses'
 import {
   fetchExpiryRadarData,
   getDaysRemaining,
@@ -17,8 +18,8 @@ import {
 } from '@/lib/expiryService'
 
 export default function CreativeExpiryRadarPage() {
-  const { t, lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { lang } = useLanguage()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
   const RESTAURANT_ID = activeRestaurant.id
 
   const [batches, setBatches] = useState<BatchItem[]>([])
@@ -36,13 +37,15 @@ export default function CreativeExpiryRadarPage() {
   )
 
   const loadRadar = useCallback(async () => {
+    if (restaurantLoading) return
+
     setLoading(true)
     const data = await fetchExpiryRadarData(RESTAURANT_ID)
     setBatches(data.batches)
     setSavedDkkTotal(data.savedDkkTotal)
     setSavedCount(data.savedCount)
     setLoading(false)
-  }, [RESTAURANT_ID])
+  }, [RESTAURANT_ID, restaurantLoading])
 
   useEffect(() => {
     loadRadar()
@@ -81,11 +84,11 @@ export default function CreativeExpiryRadarPage() {
   const spotlightBatch = batches[0] || null
 
   return (
-    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
         <ExpiryRadarLogo lang={lang} />
-        <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
-          📍 {activeRestaurant.name}
+        <span className={UI.pillBadge}>
+          📍 {restaurantLoading ? '...' : activeRestaurant.name}
         </span>
       </div>
 
@@ -99,39 +102,15 @@ export default function CreativeExpiryRadarPage() {
 
       <ExpiryAddForm onAdded={loadRadar} />
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap justify-between items-center gap-3">
-          <h2 className="text-lg font-bold text-white">
-            {t.activeBatches} ({filteredBatches.length})
-          </h2>
-
-          <ExpiryZoneFilterBar
-            locations={locations}
-            activeLocation={locationFilter}
-            onSelectLocation={setLocationFilter}
-            onAddLocation={handleAddLocation}
-          />
-        </div>
-
-        {loading ? (
-          <p className="text-slate-400">Loading...</p>
-        ) : filteredBatches.length === 0 ? (
-          <p className="text-slate-500 bg-slate-900 p-6 rounded-2xl border border-slate-800">
-            No active batches in this storage area.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredBatches.map((batch) => (
-              <ExpiryBatchCard
-                key={batch.id}
-                batch={batch}
-                daysLeft={getDaysRemaining(batch.expiry_date)}
-                onMarkStatus={handleMarkStatus}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      <ExpiryActiveBatchesSection
+        batches={filteredBatches}
+        locations={locations}
+        activeLocation={locationFilter}
+        loading={loading || restaurantLoading}
+        onSelectLocation={setLocationFilter}
+        onAddLocation={handleAddLocation}
+        onMarkStatus={handleMarkStatus}
+      />
     </main>
   )
 }

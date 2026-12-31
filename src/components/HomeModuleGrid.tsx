@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { WasteLogLogo } from '@/components/WasteLogLogo'
-import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
+import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/RecipeCardLogo'
 import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'

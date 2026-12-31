@@ -5,6 +5,7 @@ import { useLanguage } from '@/lib/LanguageContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { UNIT_ICONS } from '@/lib/iconRegistry'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 import {
   createWasteLogEntry,
   resolveWasteItemIcon,
@@ -98,7 +99,7 @@ export function WasteItemLoggerForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl"
+      className={`${UI.cardRound} p-4 sm:p-6 md:p-8 space-y-6 shadow-2xl`}
     >
       {/* 1. Select Wasted Item */}
       <div className="space-y-3">
@@ -113,7 +114,7 @@ export function WasteItemLoggerForm({
               setIsCustomMode((prev) => !prev)
               setQuantity(0)
             }}
-            className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition text-center"
+            className={`w-full sm:w-auto ${UI.btnGhost} text-amber-300 text-center`}
           >
             {isCustomMode
               ? lang === 'da'
@@ -126,7 +127,7 @@ export function WasteItemLoggerForm({
         </div>
 
         {isCustomMode ? (
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 sm:p-4 rounded-2xl bg-slate-950/70 border border-amber-500/30">
+          <div className={`grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 sm:p-4 ${UI.subPanel} border-amber-500/30`}>
             <div className="sm:col-span-6 flex items-center rounded-xl bg-slate-800 border border-slate-700 focus-within:border-amber-400 transition">
               <span className="pl-3 text-base shrink-0 select-none">
                 {resolveWasteItemIcon(customItemName)}
@@ -165,7 +166,7 @@ export function WasteItemLoggerForm({
                 step="1"
                 value={customCostPerUnit}
                 onChange={(e) => setCustomCostPerUnit(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-bold"
+                className={UI.input}
               />
               <span className="text-xs text-slate-400 shrink-0">DKK</span>
             </div>
@@ -180,7 +181,7 @@ export function WasteItemLoggerForm({
                 placeholder={lang === 'da' ? '🔍 Søg råvare...' : '🔍 Quick search item...'}
                 value={itemSearch}
                 onChange={(e) => setItemSearch(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500"
+                className={UI.input}
               />
             )}
 
@@ -244,15 +245,15 @@ export function WasteItemLoggerForm({
               <button
                 key={amt}
                 type="button"
-                                onClick={() => setQuantity((prev) => Number((prev + amt).toFixed(2)))}
+                onClick={() => setQuantity((prev) => Number((prev + amt).toFixed(2)))}
                 className="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-extrabold text-sm sm:text-base transition active:scale-95 text-center"
               >
-                +{amt} {activeUnit}
+                                +{amt} {activeUnit}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center justify-between lg:justify-end gap-3 bg-slate-950 px-5 py-3.5 rounded-2xl border border-slate-800">
+          <div className={`flex items-center justify-between lg:justify-end gap-3 ${UI.subPanel} px-5 py-3.5`}>
             <span className="text-xs text-slate-400">Total:</span>
             <div className="flex items-baseline gap-2">
               <span className="text-xl sm:text-2xl font-extrabold text-white">
@@ -317,16 +318,12 @@ export function WasteItemLoggerForm({
         </div>
       </div>
 
-      {successMsg && (
-        <p className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-sm font-bold text-center">
-          {successMsg}
-        </p>
-      )}
+      {successMsg && <p className={`${UI.bannerSuccess} text-center`}>{successMsg}</p>}
 
       <button
         type="submit"
         disabled={submitting || quantity <= 0}
-        className="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base transition shadow-xl shadow-emerald-500/20 disabled:opacity-40"
+        className={`w-full py-4 h-auto ${UI.btnPrimary} text-sm sm:text-base shadow-xl shadow-emerald-500/20`}
       >
         {submitting
           ? 'Logging...'
@@ -337,3 +334,5 @@ export function WasteItemLoggerForm({
     </form>
   )
 }
+
+

@@ -18,6 +18,8 @@ import { ensureAndCreateCategory, insertNewPrepItem } from '@/lib/itemFormServic
 import { ItemNameAutocomplete } from '@/components/ItemNameAutocomplete'
 import { CategoryCombobox } from '@/components/CategoryCombobox'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { FormField } from '@/components/ui/FormField'
+import { UI } from '@/lib/uiClasses'
 
 const UNITS = ['kg', 'g', 'liters', 'pcs'] as const
 
@@ -40,7 +42,7 @@ export function AddPrepItemForm({
 
   const [presets, setPresets] = useState<RegistryBatchPreset[]>([])
   const [name, setName] = useState('')
-  const [category, setCategory] = useState(categories[0]?.name || 'Protein & Seafood')
+  const [category, setCategory] = useState(categories[0]?.name || 'Meat & Poultry')
   const [categoryManuallySet, setCategoryManuallySet] = useState(false)
   const [unit, setUnit] = useState<string>('kg')
   const [costPerUnit, setCostPerUnit] = useState('')
@@ -128,23 +130,16 @@ export function AddPrepItemForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 no-print"
-    >
+    <form onSubmit={handleSubmit} className={`${UI.card} p-4 sm:p-5 space-y-3 no-print`}>
       <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
         + {lang === 'da' ? 'Tilføj Ny Vare & Pris' : 'Add New Item & Price'}
       </h2>
 
-      {/* Mobile: 12-col stacked | Tablet/Laptop: 2-row balanced grid | XL Desktop: 1 aligned flex row */}
       <div className="grid grid-cols-12 gap-2.5 xl:flex xl:items-end xl:gap-2">
-        {/* 1. Item Name */}
-        <div className="col-span-12 sm:col-span-6 xl:flex-[2.4] min-w-0">
-          <div className="h-4 flex items-center mb-1">
-            <span className="text-xs text-slate-400">
-              {lang === 'da' ? 'Varenavn *' : 'Item Name *'}
-            </span>
-          </div>
+        <FormField
+          label={lang === 'da' ? 'Varenavn *' : 'Item Name *'}
+          className="col-span-12 sm:col-span-6 xl:flex-[2.4] min-w-0"
+        >
           <div className="h-[42px] [&_input]:h-[42px] [&_input]:py-0">
             <ItemNameAutocomplete
               value={name}
@@ -168,41 +163,35 @@ export function AddPrepItemForm({
               }}
             />
           </div>
-        </div>
+        </FormField>
 
-        {/* 2. Category (Uniform 42px height + clean mobile/tablet/desktop width) */}
-        <div className="col-span-12 sm:col-span-6 xl:flex-[2.1] min-w-0">
-          <div className="h-4 flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-400">
-              {lang === 'da' ? 'Kategori' : 'Category'}
-            </span>
-            {!categoryManuallySet && name.trim().length >= 2 && (
+        <FormField
+          label={lang === 'da' ? 'Kategori' : 'Category'}
+          badge={
+            !categoryManuallySet && name.trim().length >= 2 ? (
               <span className="text-[10px] font-bold text-emerald-400 leading-none">✨ Auto</span>
-            )}
-          </div>
-          <div className="h-[42px] [&>div]:space-y-0 [&>div]:h-full [&_button]:h-[42px] [&_button]:min-h-[42px] [&_button]:max-h-[42px] [&_button]:py-0 [&_input]:h-[42px] [&_input]:py-0">
-            <CategoryCombobox
-              categories={categories}
-              value={category}
-              onChange={(val) => {
-                setCategory(val)
-                setCategoryManuallySet(true)
-              }}
-              canManage={perms.canAccessDashboard}
-              onCreateCategory={handleCreateCategory}
-              onDeleteCategory={handleDeleteCategory}
-              lang={lang}
-            />
-          </div>
-        </div>
+            ) : undefined
+          }
+          className="col-span-12 sm:col-span-6 xl:flex-[2.1] min-w-0"
+        >
+          <CategoryCombobox
+            categories={categories}
+            value={category}
+            onChange={(val) => {
+              setCategory(val)
+              setCategoryManuallySet(true)
+            }}
+            canManage={perms.canAccessDashboard}
+            onCreateCategory={handleCreateCategory}
+            onDeleteCategory={handleDeleteCategory}
+            lang={lang}
+          />
+        </FormField>
 
-        {/* 3. Unit (2-per-row on mobile, 4-per-row on tablet, fixed w-24 on xl) */}
-        <div className="col-span-6 sm:col-span-3 xl:w-24 shrink-0">
-          <div className="h-4 flex items-center mb-1">
-            <span className="text-xs text-slate-400">
-              {lang === 'da' ? 'Enhed' : 'Unit'}
-            </span>
-          </div>
+        <FormField
+          label={lang === 'da' ? 'Enhed' : 'Unit'}
+          className="col-span-6 sm:col-span-3 xl:w-24 shrink-0"
+        >
           <DynamicSelect
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
@@ -214,15 +203,12 @@ export function AddPrepItemForm({
               </option>
             ))}
           </DynamicSelect>
-        </div>
+        </FormField>
 
-        {/* 4. Cost (DKK) */}
-        <div className="col-span-6 sm:col-span-3 xl:w-24 shrink-0">
-          <div className="h-4 flex items-center mb-1">
-            <span className="text-xs text-slate-400 truncate">
-              {lang === 'da' ? 'Pris (DKK)' : 'Cost (DKK)'}
-            </span>
-          </div>
+        <FormField
+          label={lang === 'da' ? 'Pris (DKK)' : 'Cost (DKK)'}
+          className="col-span-6 sm:col-span-3 xl:w-24 shrink-0"
+        >
           <input
             type="number"
             step="0.01"
@@ -230,17 +216,14 @@ export function AddPrepItemForm({
             placeholder="0.00"
             value={costPerUnit}
             onChange={(e) => setCostPerUnit(e.target.value)}
-            className="w-full h-[42px] px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-white font-bold text-center xl:text-left focus:outline-none focus:border-emerald-400"
+            className={UI.inputCompact}
           />
-        </div>
+        </FormField>
 
-        {/* 5. Daily Target */}
-        <div className="col-span-6 sm:col-span-3 xl:w-24 shrink-0">
-          <div className="h-4 flex items-center mb-1">
-            <span className="text-xs text-slate-400 truncate">
-              {lang === 'da' ? `Mål (${unit})` : `Target (${unit})`}
-            </span>
-          </div>
+        <FormField
+          label={lang === 'da' ? `Mål (${unit})` : `Target (${unit})`}
+          className="col-span-6 sm:col-span-3 xl:w-24 shrink-0"
+        >
           <input
             type="number"
             step="0.5"
@@ -248,17 +231,14 @@ export function AddPrepItemForm({
             placeholder="5"
             value={parLevel}
             onChange={(e) => setParLevel(e.target.value)}
-            className="w-full h-[42px] px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-white font-bold text-center xl:text-left focus:outline-none focus:border-emerald-400"
+            className={UI.inputCompact}
           />
-        </div>
+        </FormField>
 
-               {/* 6. Shelf Life (Days) */}
-        <div className="col-span-6 sm:col-span-3 xl:w-24 shrink-0">
-          <div className="h-4 flex items-center mb-1">
-            <span className="text-xs text-slate-400 truncate">
-              {lang === 'da' ? 'Holdb. (d)' : 'Life (days)'}
-            </span>
-          </div>
+        <FormField
+          label={lang === 'da' ? 'Holdb. (d)' : 'Life (days)'}
+          className="col-span-6 sm:col-span-3 xl:w-24 shrink-0"
+        >
           <input
             type="number"
             step="1"
@@ -269,27 +249,18 @@ export function AddPrepItemForm({
               setShelfLifeDays(e.target.value)
               setShelfLifeManuallySet(true)
             }}
-            className="w-full h-[42px] px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-white font-bold text-center xl:text-left focus:outline-none focus:border-emerald-400"
+            className={UI.inputCompact}
           />
-        </div>
+        </FormField>
 
-        {/* 7. Responsive Submit Button */}
         <div className="col-span-12 xl:w-auto shrink-0">
-          <button
-            type="submit"
-            disabled={saving || !name.trim()}
-            className="w-full xl:w-auto h-[42px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm whitespace-nowrap transition disabled:opacity-40"
-          >
+          <button type="submit" disabled={saving || !name.trim()} className={`w-full xl:w-auto ${UI.btnPrimary}`}>
             {saving ? '...' : lang === 'da' ? '+ Tilføj Vare' : '+ Add Item'}
           </button>
         </div>
       </div>
 
-      {errorMsg && (
-        <p className="text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 px-3 py-2 rounded-xl">
-          {errorMsg}
-        </p>
-      )}
+      {errorMsg && <p className={UI.bannerError}>{errorMsg}</p>}
     </form>
   )
 }

@@ -16,7 +16,7 @@ import { DashboardLogo } from '@/components/DashboardLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/ItemsLogo'
 import { WasteLogLogo } from '@/components/WasteLogLogo'
-import { ExpiryRadarLogo } from '@/components/ExpiryRadarLogo'
+import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/RecipeCardLogo'
 
 export function TopAppNav() {
@@ -70,6 +70,12 @@ export function TopAppNav() {
       icon: ownerSections.costs.icon,
       logo: <ItemsLogo lang={lang} compact />,
     },
+    {
+      href: kitchenSections.expiry.href,
+      label: kitchenSections.expiry[lang].short,
+      icon: kitchenSections.expiry.icon,
+      logo: <ExpiryRadarLogo lang={lang} compact />,
+    },
   ]
 
   const kitchenTabs = [
@@ -98,7 +104,13 @@ export function TopAppNav() {
     (tab) => !(pathname === ownerSections.dashboard.href && tab.href === ownerSections.dashboard.href)
   )
 
-  const mobileGridCols = tabs.length + 1 === 3 ? 'grid-cols-3' : 'grid-cols-4'
+  const totalMobileCols = tabs.length + 1
+  const mobileGridCols =
+    totalMobileCols === 3
+      ? 'grid-cols-3'
+      : totalMobileCols === 4
+        ? 'grid-cols-4'
+        : 'grid-cols-5'
 
   const navTabClass =
     'h-9 flex-1 max-w-[148px] min-w-0 px-2.5 lg:px-3 rounded-xl border text-xs font-extrabold inline-flex items-center justify-center transition whitespace-nowrap overflow-hidden'
@@ -125,11 +137,10 @@ export function TopAppNav() {
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`${navTabClass} ${
-                    active
+                  className={`${navTabClass} ${active
                       ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300 shadow-sm shadow-emerald-500/10'
                       : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <span className="lg:hidden inline-flex items-center justify-center gap-1.5 truncate">
                     <span className="shrink-0">{tab.icon}</span>
@@ -151,11 +162,10 @@ export function TopAppNav() {
               <Link
                 href="/admin"
                 aria-label="SaaS Admin"
-                className={`${hoverPillClass} ${
-                  pathname === '/admin'
+                className={`${hoverPillClass} ${pathname === '/admin'
                     ? 'bg-purple-500 text-slate-950 border-purple-400'
                     : 'bg-purple-500/15 hover:bg-purple-500/25 border-purple-500/40 text-purple-300'
-                }`}
+                  }`}
               >
                 <span className="shrink-0">👑</span>
                 <span className={hoverTextClass}>SaaS Admin</span>
@@ -176,19 +186,18 @@ export function TopAppNav() {
                         ? 'Køkkenlinje'
                         : 'Kitchen Floor'
                       : lang === 'da'
-                      ? 'Økonomi Overblik'
-                      : 'Owner Dashboard'}
+                        ? 'Økonomi Overblik'
+                        : 'Owner Dashboard'}
                   </span>
                 </Link>
 
                 <Link
                   href="/dashboard/profile"
                   aria-label="My Profile"
-                  className={`${hoverPillClass} ${
-                    pathname === '/dashboard/profile'
+                  className={`${hoverPillClass} ${pathname === '/dashboard/profile'
                       ? 'bg-emerald-500 text-slate-950 border-emerald-400'
                       : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-emerald-300'
-                  }`}
+                    }`}
                 >
                   {avatarUrl ? (
                     <img
@@ -241,7 +250,7 @@ export function TopAppNav() {
       </header>
 
       {/* Mobile Bottom Dock (< 768px) */}
-            <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 pb-[env(safe-area-inset-bottom,6px)] no-print">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 pb-[env(safe-area-inset-bottom,6px)] no-print">
         <div className={`grid ${mobileGridCols} gap-1.5`}>
           {tabs.map((tab) => {
             const active = pathname === tab.href
@@ -249,11 +258,10 @@ export function TopAppNav() {
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`h-12 flex flex-col items-center justify-center px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${
-                  active
+                className={`h-12 flex flex-col items-center justify-center px-1 rounded-xl text-[11px] font-extrabold transition min-w-0 ${active
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                     : 'text-slate-400 hover:text-white border border-transparent'
-                }`}
+                  }`}
               >
                 <span className="text-base leading-none mb-1">{tab.icon}</span>
                 <span className="truncate w-full text-center">{tab.label}</span>

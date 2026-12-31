@@ -2,6 +2,8 @@
 
 import { useLanguage } from '@/lib/LanguageContext'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { FormField } from '@/components/ui/FormField'
+import { UI } from '@/lib/uiClasses'
 import { UNIT_ICONS } from '@/lib/iconRegistry'
 import {
   ITEM_UNITS,
@@ -21,6 +23,9 @@ export function PrepItemMobileCards({
 }) {
   const { lang } = useLanguage()
   const labels = ITEM_FIELD_LABELS[lang]
+
+  const compactInput =
+    'w-full p-2 rounded-xl bg-slate-800 border border-amber-400/50 text-white text-xs font-extrabold focus:outline-none focus:border-amber-300'
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
@@ -51,17 +56,13 @@ export function PrepItemMobileCards({
 
               {!isEditing && !isConfirmingDelete && (
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => ctrl.startEdit(item)}
-                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/20 border border-slate-700 text-amber-300 text-xs font-extrabold transition"
-                  >
+                  <button type="button" onClick={() => ctrl.startEdit(item)} className={UI.btnEdit}>
                     ✏️ {lang === 'da' ? 'Ret' : 'Edit'}
                   </button>
                   <button
                     type="button"
                     onClick={() => ctrl.setConfirmDeleteId(item.id)}
-                    className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-extrabold transition"
+                    className={UI.btnDelete}
                   >
                     🗑️ {lang === 'da' ? 'Slet' : 'Delete'}
                   </button>
@@ -86,7 +87,7 @@ export function PrepItemMobileCards({
                   <button
                     type="button"
                     onClick={() => ctrl.setConfirmDeleteId(null)}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 font-bold"
+                    className={UI.btnGhost}
                   >
                     {lang === 'da' ? 'Annuller' : 'Cancel'}
                   </button>
@@ -95,8 +96,7 @@ export function PrepItemMobileCards({
             ) : isEditing ? (
               <div className="space-y-3 pt-2 border-t border-slate-800">
                 <div className="grid grid-cols-12 gap-2">
-                  <div className="col-span-7">
-                    <span className="block text-[10px] text-slate-400 mb-1">{labels.category}</span>
+                  <FormField label={labels.category} className="col-span-7">
                     <DynamicSelect
                       value={ctrl.editCategory}
                       onChange={(e) => ctrl.setEditCategory(e.target.value)}
@@ -108,10 +108,9 @@ export function PrepItemMobileCards({
                         </option>
                       ))}
                     </DynamicSelect>
-                  </div>
+                  </FormField>
 
-                  <div className="col-span-5">
-                    <span className="block text-[10px] text-slate-400 mb-1">{labels.unit}</span>
+                  <FormField label={labels.unit} className="col-span-5">
                     <DynamicSelect
                       value={ctrl.editUnit}
                       onChange={(e) => ctrl.setEditUnit(e.target.value)}
@@ -123,61 +122,54 @@ export function PrepItemMobileCards({
                         </option>
                       ))}
                     </DynamicSelect>
-                  </div>
+                  </FormField>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <span className="block text-[10px] text-slate-400 mb-1">
-                      {labels.price}
-                    </span>
+                  <FormField label={labels.price}>
                     <input
                       type="number"
                       step="0.01"
                       value={ctrl.editCost}
                       onChange={(e) => ctrl.setEditCost(e.target.value)}
-                      className="w-full p-2 rounded-xl bg-slate-800 border border-amber-400/50 text-white text-xs font-extrabold"
+                      className={compactInput}
                     />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-slate-400 mb-1">
-                      {labels.target}
-                    </span>
+                  </FormField>
+
+                  <FormField label={labels.target}>
                     <input
                       type="number"
                       step="0.5"
                       value={ctrl.editPar}
                       onChange={(e) => ctrl.setEditPar(e.target.value)}
-                      className="w-full p-2 rounded-xl bg-slate-800 border border-amber-400/50 text-white text-xs font-extrabold"
+                      className={compactInput}
                     />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-slate-400 mb-1">
-                      {lang === 'da' ? 'Holdb. (d)' : 'Life (d)'}
-                    </span>
+                  </FormField>
+
+                  <FormField label={lang === 'da' ? 'Holdb. (d)' : 'Life (d)'}>
                     <input
                       type="number"
                       step="1"
                       min="1"
                       value={ctrl.editShelfLife}
                       onChange={(e) => ctrl.setEditShelfLife(e.target.value)}
-                      className="w-full p-2 rounded-xl bg-slate-800 border border-amber-400/50 text-white text-xs font-extrabold"
+                      className={compactInput}
                     />
-                  </div>
+                  </FormField>
                 </div>
 
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => ctrl.setEditingId(null)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 font-bold"
+                    className={UI.btnGhost}
                   >
                     {lang === 'da' ? 'Annuller' : 'Cancel'}
                   </button>
                   <button
                     type="button"
                     onClick={() => ctrl.saveEdit(item)}
-                    className="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition"
                   >
                     ✓ {lang === 'da' ? 'Gem' : 'Save'}
                   </button>
@@ -185,25 +177,23 @@ export function PrepItemMobileCards({
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                <div className="bg-slate-950/60 rounded-xl p-2">
+                <div className={`${UI.subPanel} p-2`}>
                   <span className="block text-[10px] text-slate-400">{labels.price}</span>
                   <span className="font-extrabold text-emerald-300">
                     {item.cost_per_unit} DKK/{item.unit}
                   </span>
                 </div>
-                <div className="bg-slate-950/60 rounded-xl p-2">
+                <div className={`${UI.subPanel} p-2`}>
                   <span className="block text-[10px] text-slate-400">{labels.target}</span>
                   <span className="font-extrabold text-white">
                     {item.default_par_level} {item.unit}
                   </span>
                 </div>
-                <div className="bg-slate-950/60 rounded-xl p-2">
+                <div className={`${UI.subPanel} p-2`}>
                   <span className="block text-[10px] text-slate-400">
                     {lang === 'da' ? 'Holdbarhed' : 'Shelf Life'}
                   </span>
-                  <span className="font-extrabold text-amber-300">
-                    ⏳ {shelfLife} {lang === 'da' ? 'd' : 'd'}
-                  </span>
+                  <span className="font-extrabold text-amber-300">⏳ {shelfLife} d</span>
                 </div>
               </div>
             )}
