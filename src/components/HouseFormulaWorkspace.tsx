@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { OwnerOnly } from '@/components/OwnerOnly'
-import { type EditableFormula } from '@/components/CustomFormulaForm'
+import { type EditableFormula } from '@/components/recipes/CustomFormulaForm'
 
 export type ActiveFormula = {
   id: string

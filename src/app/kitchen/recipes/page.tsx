@@ -8,14 +8,15 @@ import {
   deleteDishRecipe,
   type Recipe,
 } from '@/lib/recipeService'
-import { RecipeCardsSection } from '@/components/RecipeCardsSection'
-import { BatchPrepCalculator } from '@/components/BatchPrepCalculator'
-import { RecipeCardLogo } from '@/components/RecipeCardLogo'
-import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
+import { RecipeCardsSection } from '@/components/recipes/RecipeCardsSection'
+import { BatchPrepCalculator } from '@/components/recipes/BatchPrepCalculator'
+import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
+import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
+import { UI } from '@/lib/uiClasses'
 
 export default function AllergenRecipePage() {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
   const RESTAURANT_ID = activeRestaurant.id
 
   const [recipes, setRecipes] = useState<Recipe[]>([])
@@ -24,11 +25,13 @@ export default function AllergenRecipePage() {
   const [showHouseRecipe, setShowHouseRecipe] = useState(true)
 
   const fetchRecipes = useCallback(async () => {
+    if (restaurantLoading) return
+
     setLoading(true)
     const data = await getDishRecipes(RESTAURANT_ID)
     setRecipes(data)
     setLoading(false)
-  }, [RESTAURANT_ID])
+  }, [RESTAURANT_ID, restaurantLoading])
 
   useEffect(() => {
     fetchRecipes()
@@ -42,8 +45,8 @@ export default function AllergenRecipePage() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 p-3.5 sm:p-4 rounded-2xl border border-slate-800 no-print">
+    <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8 pb-8">
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${UI.card} p-3.5 sm:p-4 no-print`}>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
@@ -89,13 +92,13 @@ export default function AllergenRecipePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300">
-            📍 {activeRestaurant.name}
+          <span className={`hidden sm:inline-block ${UI.pillBadge}`}>
+            📍 {restaurantLoading ? '...' : activeRestaurant.name}
           </span>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
+            className={UI.btnGhost}
           >
             🖨️ {lang === 'da' ? 'Print' : 'Print'}
           </button>
@@ -107,7 +110,7 @@ export default function AllergenRecipePage() {
       {showRecipeCards && (
         <RecipeCardsSection
           recipes={recipes}
-          loading={loading}
+          loading={loading || restaurantLoading}
           lang={lang}
           onSaved={fetchRecipes}
           onDelete={handleDeleteRecipe}

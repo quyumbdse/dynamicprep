@@ -4,10 +4,10 @@ import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { OwnerOnly } from '@/components/OwnerOnly'
-import { HouseRecipeLogo } from '@/components/HouseRecipeLogo'
+import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
 import { HouseFormulaSidebar } from '@/components/HouseFormulaSidebar'
 import { HouseFormulaWorkspace, type ActiveFormula } from '@/components/HouseFormulaWorkspace'
-import { CustomFormulaForm, type EditableFormula } from '@/components/CustomFormulaForm'
+import { CustomFormulaForm, type EditableFormula } from '@/components/recipes/CustomFormulaForm'
 
 const DEFAULT_FORMULAS: ActiveFormula[] = [
   {

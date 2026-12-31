@@ -16,6 +16,8 @@ import {
   type RegistryBatchPreset,
 } from '@/lib/iconRegistry'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { FormField } from '@/components/ui/FormField'
+import { UI } from '@/lib/uiClasses'
 
 function getFutureDate(days: number): string {
   const d = new Date()
@@ -30,9 +32,6 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
 
   const { role } = useAuth()
   const isLoggedIn = getPermissions(role).canAccessDashboard
-
-
-
 
   const [presets, setPresets] = useState<RegistryBatchPreset[]>([])
   const [presetMenuOpen, setPresetMenuOpen] = useState(false)
@@ -101,7 +100,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
 
   if (!isLoggedIn) {
     return (
-      <section className="bg-slate-900/90 p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+      <section className={`${UI.card} p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 no-print`}>
         <div className="space-y-0.5">
           <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
             🔒 {lang === 'da' ? 'Log ind for at tilføje nye batches' : 'Log in to add new batches'}
@@ -113,10 +112,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
           </p>
         </div>
 
-        <Link
-          href="/login"
-          className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shrink-0"
-        >
+        <Link href="/login" className={`${UI.btnPrimary} inline-flex items-center shrink-0`}>
           {lang === 'da' ? 'Log ind →' : 'Log in →'}
         </Link>
       </section>
@@ -165,24 +161,22 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
   }
 
   return (
-    <section className="bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-800 no-print">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 className="text-sm sm:text-base font-bold text-emerald-400">
-          +{' '}
-          {lang === 'da'
-            ? 'Registrer Ny Batch i Holdbarhedsradar'
-            : 'Log New Incoming Batch to Expiry Radar'}
-        </h2>
-      </div>
+    <section className={`${UI.card} p-4 sm:p-5 no-print`}>
+      <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400 mb-3">
+        +{' '}
+        {lang === 'da'
+          ? 'Registrer Ny Batch i Holdbarhedsradar'
+          : 'Log New Incoming Batch to Expiry Radar'}
+      </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
-          {/* 1. Batch Name driven dynamically by iconRegistry */}
-          <div className="sm:col-span-2 lg:col-span-3 relative">
-            <span className="block text-xs text-slate-400 mb-1">
-              {lang === 'da' ? 'Batch navn *' : 'Batch Name *'}
-            </span>
-            <div className="flex items-center rounded-xl bg-slate-800 border border-slate-700 focus-within:border-emerald-500 transition">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="grid grid-cols-12 gap-2.5 xl:flex xl:items-end xl:gap-2">
+          {/* 1. Batch Name */}
+          <FormField
+            label={lang === 'da' ? 'Batch navn *' : 'Batch Name *'}
+            className="col-span-12 sm:col-span-6 xl:flex-[2.2] min-w-0 relative"
+          >
+            <div className="h-[42px] flex items-center rounded-xl bg-slate-800 border border-slate-700 focus-within:border-emerald-400 transition">
               <span className="pl-3 text-base shrink-0 select-none">{activeIcon}</span>
               <input
                 type="text"
@@ -197,7 +191,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                   setItemName(e.target.value)
                   if (!presetMenuOpen) setPresetMenuOpen(true)
                 }}
-                className="w-full min-w-0 p-2.5 sm:p-3 bg-transparent text-white text-sm font-semibold focus:outline-none"
+                className="w-full min-w-0 h-full px-2.5 bg-transparent text-white text-xs sm:text-sm font-bold focus:outline-none"
               />
               <button
                 type="button"
@@ -206,7 +200,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                   setPresetMenuOpen((prev) => !prev)
                 }}
                 title={lang === 'da' ? 'Vis standardnavne' : 'Show default batch names'}
-                className={`px-3 py-2.5 text-[10px] text-slate-400 transition-transform ${
+                className={`px-3 h-full text-[10px] text-slate-400 transition-transform ${
                   presetMenuOpen ? 'rotate-180 text-emerald-400' : ''
                 }`}
               >
@@ -243,13 +237,13 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                 ))}
               </div>
             )}
-          </div>
+          </FormField>
 
                     {/* 2. Quantity & Unit */}
-          <div className="sm:col-span-1 lg:col-span-2">
-            <span className="block text-xs text-slate-400 mb-1">
-              {lang === 'da' ? 'Mængde *' : 'Qty *'}
-            </span>
+          <FormField
+            label={lang === 'da' ? 'Mængde *' : 'Qty *'}
+            className="col-span-6 sm:col-span-6 xl:w-40 shrink-0"
+          >
             <div className="flex gap-1.5">
               <input
                 type="number"
@@ -258,61 +252,59 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full min-w-0 p-2.5 sm:p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm text-center font-bold focus:outline-none focus:border-emerald-500"
+                className={`${UI.input} text-center px-2`}
               />
-              <select
+              <DynamicSelect
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-20 shrink-0 p-2.5 sm:p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-bold"
+                className="w-20 shrink-0 h-[42px] py-0 px-2 text-xs sm:text-sm"
               >
-                <option value="kg">kg</option>
-                <option value="pcs">pcs</option>
-                <option value="L">L</option>
-                <option value="trays">trays</option>
-              </select>
+                <option value="kg" className="bg-slate-900 text-white">kg</option>
+                <option value="pcs" className="bg-slate-900 text-white">pcs</option>
+                <option value="L" className="bg-slate-900 text-white">L</option>
+                <option value="trays" className="bg-slate-900 text-white">trays</option>
+              </DynamicSelect>
             </div>
-          </div>
+          </FormField>
 
           {/* 3. Batch Value (DKK) */}
-          <div className="sm:col-span-1 lg:col-span-2">
-            <span className="block text-xs text-slate-400 mb-1">
-              {lang === 'da' ? 'Batch Værdi (DKK)' : 'Batch Value (DKK)'}
-            </span>
+          <FormField
+            label={lang === 'da' ? 'Værdi (DKK)' : 'Value (DKK)'}
+            className="col-span-6 sm:col-span-4 xl:w-28 shrink-0"
+          >
             <input
               type="number"
               step="0.01"
               min="0"
-              placeholder="e.g., 450"
+              placeholder="450"
               value={valueDkk}
               onChange={(e) => setValueDkk(e.target.value)}
-              className="w-full p-2.5 sm:p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
+              className={UI.input}
             />
-          </div>
+          </FormField>
 
           {/* 4. Expiry Date */}
-          <div className="sm:col-span-1 lg:col-span-2">
-            <span className="block text-xs text-slate-400 mb-1">
-              {lang === 'da' ? 'Udløbsdato *' : 'Expiry Date *'}
-            </span>
+          <FormField
+            label={lang === 'da' ? 'Udløbsdato *' : 'Expiry Date *'}
+            className="col-span-6 sm:col-span-4 xl:w-36 shrink-0"
+          >
             <input
               type="date"
               required
               value={expiryDate}
               onChange={(e) => setExpiryDate(e.target.value)}
-              className="w-full p-2.5 sm:p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500"
+              className={`${UI.input} px-2.5`}
             />
-          </div>
+          </FormField>
 
-          {/* 5. Storage Location with Dynamic Icons & Inline + New */}
-          <div className="sm:col-span-1 lg:col-span-3">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-slate-400">
-                {lang === 'da' ? 'Opbevaringssted' : 'Storage Location'}
-              </span>
+          {/* 5. Storage Location */}
+          <FormField
+            label={lang === 'da' ? 'Opbevaringssted' : 'Storage Zone'}
+            badge={
               <button
                 type="button"
                 onClick={() => setAddingZone((prev) => !prev)}
-                className="text-[11px] font-bold text-emerald-400 hover:underline"
+                className="text-[10px] font-extrabold text-emerald-400 hover:underline leading-none"
               >
                 {addingZone
                   ? lang === 'da'
@@ -320,16 +312,17 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                     : 'Cancel'
                   : lang === 'da'
                   ? '+ Ny zone'
-                  : '+ New zone'}
+                  : '+ New'}
               </button>
-            </div>
-
+            }
+            className="col-span-6 sm:col-span-4 xl:flex-1 min-w-0"
+          >
             {addingZone ? (
               <div className="flex gap-1.5">
                 <input
                   type="text"
                   autoFocus
-                  placeholder="e.g., Dry Pantry"
+                  placeholder="Dry Pantry"
                   value={newZoneDraft}
                   onChange={(e) => setNewZoneDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -338,12 +331,12 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                       handleAddZone()
                     }
                   }}
-                  className="w-full min-w-0 p-2.5 sm:p-3 rounded-xl bg-slate-800 border border-emerald-400 text-sm text-white focus:outline-none"
+                  className={`${UI.input} border-emerald-400`}
                 />
                 <button
                   type="button"
                   onClick={handleAddZone}
-                  className="px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0"
+                  className="h-[42px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shrink-0"
                 >
                   ✓
                 </button>
@@ -352,6 +345,7 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
               <DynamicSelect
                 value={storageLocation}
                 onChange={(e) => setStorageLocation(e.target.value)}
+                className="h-[42px] py-0 text-xs sm:text-sm"
               >
                 {storageOptions.map((zone) => (
                   <option key={zone} value={zone} className="bg-slate-900 text-white">
@@ -360,27 +354,20 @@ export function ExpiryAddForm({ onAdded }: { onAdded: () => void }) {
                 ))}
               </DynamicSelect>
             )}
-          </div>
-        </div>
+          </FormField>
 
-        {/* Full-Width Mobile / Right-Aligned Desktop Submit Action */}
-        <div className="flex justify-end pt-1">
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full sm:w-auto py-3 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition disabled:opacity-40"
-          >
-            {saving
-              ? lang === 'da'
-                ? 'Tilføjer...'
-                : 'Adding...'
-              : lang === 'da'
-              ? '+ Tilføj Batch'
-              : '+ Add Batch'}
-          </button>
+          {/* 6. Inline Submit Button */}
+          <div className="col-span-12 xl:w-auto shrink-0">
+            <button
+              type="submit"
+              disabled={saving}
+              className={`w-full xl:w-auto ${UI.btnPrimary}`}
+            >
+              {saving ? '...' : lang === 'da' ? '+ Tilføj Batch' : '+ Add Batch'}
+            </button>
+          </div>
         </div>
       </form>
     </section>
   )
 }
-

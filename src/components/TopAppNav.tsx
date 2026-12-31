@@ -17,7 +17,7 @@ import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/ItemsLogo'
 import { WasteLogLogo } from '@/components/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
-import { RecipeCardLogo } from '@/components/RecipeCardLogo'
+import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
 
 export function TopAppNav() {
   const pathname = usePathname()
