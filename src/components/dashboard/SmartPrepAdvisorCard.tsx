@@ -8,10 +8,11 @@ import {
   applySuggestedParLevel,
   type ParLevelSuggestion,
 } from '@/lib/smartPrepAdvisorService'
+import { UI } from '@/lib/uiClasses'
 
 export function SmartPrepAdvisorCard() {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
 
   const [suggestions, setSuggestions] = useState<ParLevelSuggestion[]>([])
   const [loading, setLoading] = useState(true)
@@ -19,11 +20,12 @@ export function SmartPrepAdvisorCard() {
   const [appliedToast, setAppliedToast] = useState('')
 
   const loadSuggestions = useCallback(async () => {
+    if (restaurantLoading) return
     setLoading(true)
     const list = await fetchSmartPrepSuggestions(activeRestaurant.id)
     setSuggestions(list)
     setLoading(false)
-  }, [activeRestaurant.id])
+  }, [activeRestaurant.id, restaurantLoading])
 
   useEffect(() => {
     loadSuggestions()
@@ -51,7 +53,7 @@ export function SmartPrepAdvisorCard() {
   )
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
+    <section className={`${UI.cardRound} p-4 sm:p-6 space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
@@ -75,18 +77,14 @@ export function SmartPrepAdvisorCard() {
         )}
       </div>
 
-      {appliedToast && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-extrabold text-emerald-300">
-          {appliedToast}
-        </div>
-      )}
+      {appliedToast && <div className={UI.bannerSuccess}>{appliedToast}</div>}
 
-      {loading ? (
+      {loading || restaurantLoading ? (
         <p className="text-xs text-slate-400 py-3">
           {lang === 'da' ? 'Analyserer madspild...' : 'Analyzing over-prep waste logs...'}
         </p>
       ) : suggestions.length === 0 ? (
-        <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 flex items-center gap-2">
+        <div className={`${UI.subPanel} p-4 text-xs text-slate-400 flex items-center gap-2`}>
           <span>✨</span>
           <span>
             {lang === 'da'
@@ -99,7 +97,7 @@ export function SmartPrepAdvisorCard() {
           {suggestions.map((sug) => (
             <div
               key={sug.itemId}
-              className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between gap-3"
+              className={`${UI.subPanel} p-4 flex flex-col justify-between gap-3`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -139,7 +137,7 @@ export function SmartPrepAdvisorCard() {
                   type="button"
                   disabled={applyingId === sug.itemId}
                   onClick={() => handleApply(sug)}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition disabled:opacity-40"
+                  className={`${UI.btnPrimary} h-8 px-3 text-xs`}
                 >
                   {applyingId === sug.itemId
                     ? '...'

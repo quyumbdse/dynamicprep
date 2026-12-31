@@ -19,6 +19,7 @@ import {
   PrepItemsResponsiveList,
 } from '@/components/items'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { UI } from '@/lib/uiClasses'
 
 export default function ItemsAndPricePage() {
@@ -138,14 +139,10 @@ export default function ItemsAndPricePage() {
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 pb-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <ItemsLogo lang={lang} />
-
-        <div className="flex items-center gap-2">
-          <span className={`hidden sm:inline-block ${UI.pillBadge}`}>
-            📍 {restaurantLoading ? '...' : activeRestaurant.name}
-          </span>
+      {/* Shared Modular PageHeader */}
+      <PageHeader
+        logo={<ItemsLogo lang={lang} />}
+        actions={
           <button
             type="button"
             onClick={() => setShowAddForm((prev) => !prev)}
@@ -159,8 +156,8 @@ export default function ItemsAndPricePage() {
               ? '+ Tilføj Vare'
               : '+ Add Item'}
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Modular Add Form */}
       {showAddForm && (

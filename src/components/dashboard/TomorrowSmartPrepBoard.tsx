@@ -10,6 +10,7 @@ import {
   lockAdjustedParLevel,
   getTomorrowDateStr,
 } from '@/lib/smartPrepActionService'
+import { UI } from '@/lib/uiClasses'
 
 export type SmartPrepPlanRow = {
   id: string
@@ -30,7 +31,7 @@ export function TomorrowSmartPrepBoard({
   onParUpdated?: () => void
 }) {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
 
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -39,9 +40,10 @@ export function TomorrowSmartPrepBoard({
   const [errorMsg, setErrorMsg] = useState<string>('')
 
   const loadStatuses = useCallback(async () => {
+    if (restaurantLoading) return
     const map = await fetchTomorrowPrepStatuses(activeRestaurant.id)
     setCompletedMap(map)
-  }, [activeRestaurant.id])
+  }, [activeRestaurant.id, restaurantLoading])
 
   useEffect(() => {
     loadStatuses()
@@ -104,13 +106,13 @@ export function TomorrowSmartPrepBoard({
   const totalSavings = prepPlan.reduce((sum, r) => sum + r.savedDKK, 0)
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
+    <section className={`${UI.cardRound} p-4 sm:p-6 space-y-4`}>
       {/* Header + Auto-Expiry Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
             📋 {lang === 'da' ? 'I Morgens Smart Prep Plan' : "Tomorrow's Smart Prep Plan"}
-            <span className="px-2 py-0.5 rounded-full bg-slate-800 text-xs font-extrabold text-emerald-300">
+            <span className={`${UI.pillBadge} text-emerald-300`}>
               {completedCount}/{prepPlan.length}
             </span>
           </h2>
@@ -148,17 +150,8 @@ export function TomorrowSmartPrepBoard({
         </div>
       </div>
 
-      {toastMsg && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-extrabold text-emerald-300">
-          {toastMsg}
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-extrabold text-rose-300">
-          {errorMsg}
-        </div>
-      )}
+      {toastMsg && <div className={UI.bannerSuccess}>{toastMsg}</div>}
+      {errorMsg && <div className={UI.bannerError}>{errorMsg}</div>}
 
       {prepPlan.length === 0 ? (
         <p className="text-xs text-slate-400 py-4 text-center">
@@ -238,7 +231,7 @@ export function TomorrowSmartPrepBoard({
                           ? 'Gem som ny fast par-level'
                           : 'Save as new default par level'
                       }
-                      className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition"
+                      className={`${UI.btnEdit} text-[11px]`}
                     >
                       🎯 {lang === 'da' ? 'Gem Mål' : 'Lock Par'}
                     </button>

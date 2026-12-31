@@ -13,7 +13,7 @@ import {
   type WastePrepItem,
   type WasteLogEntry,
 } from '@/lib/wasteLogService'
-import { UI } from '@/lib/uiClasses'
+import { PageHeader } from '@/components/ui/PageHeader'
 
 export default function KitchenWastePage() {
   const { lang } = useLanguage()
@@ -39,11 +39,9 @@ export default function KitchenWastePage() {
 
   return (
     <main className="max-w-5xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 sm:space-y-6 pb-8">
-      {/* Header + View Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <WasteLogLogo lang={lang} />
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        logo={<WasteLogLogo lang={lang} />}
+        actions={
           <div className="inline-flex bg-slate-900 p-1 rounded-2xl border border-slate-800 gap-1">
             <button
               type="button"
@@ -78,12 +76,8 @@ export default function KitchenWastePage() {
               </span>
             </button>
           </div>
-
-          <span className={`hidden sm:inline-block ${UI.pillBadge}`}>
-            📍 {restaurantLoading ? '...' : activeRestaurant.name}
-          </span>
-        </div>
-      </div>
+        }
+      />
 
       {/* TAB 1: Waste Item Logger */}
       {activeTab === 'log' && (

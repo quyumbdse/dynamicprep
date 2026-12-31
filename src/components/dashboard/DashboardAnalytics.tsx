@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/lib/LanguageContext'
 import { suggestIconForText } from '@/lib/iconRegistry'
+import { UI } from '@/lib/uiClasses'
 
 export type CostlyItemStat = {
   name: string
@@ -38,7 +39,7 @@ export function DashboardAnalytics({
     <div className="space-y-6">
       {/* 1. Responsive 4-Card KPI Row */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+        <div className={`${UI.card} p-4 sm:p-5 min-w-0`}>
           <p className="text-xs text-slate-400 font-semibold truncate">
             {lang === 'da' ? 'Samlet Madspild' : 'Total Waste Loss'}
           </p>
@@ -50,7 +51,7 @@ export function DashboardAnalytics({
           </p>
         </div>
 
-        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+        <div className={`${UI.card} p-4 sm:p-5 min-w-0`}>
           <p className="text-xs text-slate-400 font-semibold truncate">
             {lang === 'da' ? 'Overproduktion Tab' : 'Over-Prep Loss'}
           </p>
@@ -62,7 +63,7 @@ export function DashboardAnalytics({
           </p>
         </div>
 
-        <div className="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 min-w-0">
+        <div className={`${UI.card} p-4 sm:p-5 min-w-0`}>
           <p className="text-xs text-slate-400 font-semibold truncate">
             {lang === 'da' ? 'Udløbet Råvaretab' : 'Expired Loss'}
           </p>
@@ -74,7 +75,9 @@ export function DashboardAnalytics({
           </p>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-950/60 to-slate-900 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 min-w-0">
+        <div
+          className={`${UI.card} bg-gradient-to-br from-emerald-950/60 to-slate-900 border-emerald-500/30 p-4 sm:p-5 min-w-0`}
+        >
           <p className="text-xs text-emerald-300 font-bold truncate">
             {lang === 'da' ? 'Smart Prep Besparelse / Dag' : 'Daily Smart Prep Savings'}
           </p>
@@ -88,7 +91,7 @@ export function DashboardAnalytics({
       </section>
 
       {/* 2. Top Costly Waste Items & Reason Breakdown */}
-      <section className="bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-5 min-w-0">
+      <section className={`${UI.card} p-5 sm:p-6 space-y-5 min-w-0`}>
         <div className="flex justify-between items-center border-b border-slate-800 pb-3">
           <h2 className="text-sm sm:text-base font-extrabold text-white">
             🔥 {lang === 'da' ? 'Top Dyreste Madspild' : 'Top Costly Waste Items'}
@@ -97,7 +100,7 @@ export function DashboardAnalytics({
         </div>
 
         {totalLossDKK > 0 && (
-          <div className="space-y-2 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+          <div className={`${UI.subPanel} space-y-2 p-3.5`}>
             <div className="flex justify-between text-[11px] font-bold">
               <span className="text-amber-400">Over-Prep {overPrepPct}%</span>
               <span className="text-orange-400">Expired {expiredPct}%</span>
@@ -127,7 +130,7 @@ export function DashboardAnalytics({
               const widthPct = Math.max(8, Math.round((item.cost / maxItemCost) * 100))
               const itemIcon = suggestIconForText(item.name, '📦')
               return (
-                <div key={item.name} className="space-y-1.5 bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
+                <div key={item.name} className={`${UI.subPanel} space-y-1.5 p-3`}>
                   <div className="flex justify-between items-baseline gap-2 text-xs">
                     <span className="font-bold text-slate-200 truncate flex items-center gap-1.5">
                       <span>{itemIcon}</span>

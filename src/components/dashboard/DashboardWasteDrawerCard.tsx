@@ -9,11 +9,12 @@ import {
   type WasteLogEntry,
   type WasteReasonCode,
 } from '@/lib/wasteLogService'
-import { WasteLogItemRow } from '@/components/waste/WasteLogItemRow'
+import { WasteLogItemRow } from '@/components/waste'
+import { UI } from '@/lib/uiClasses'
 
 export function DashboardWasteDrawerCard() {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
 
   const [isOpen, setIsOpen] = useState(false)
   const [logs, setLogs] = useState<WasteLogEntry[]>([])
@@ -21,11 +22,12 @@ export function DashboardWasteDrawerCard() {
   const [loading, setLoading] = useState(false)
 
   const loadWasteLogs = useCallback(async () => {
+    if (restaurantLoading) return
     setLoading(true)
     const data = await fetchWastePageData(activeRestaurant.id)
     setLogs(data.logs)
     setLoading(false)
-  }, [activeRestaurant.id])
+  }, [activeRestaurant.id, restaurantLoading])
 
   useEffect(() => {
     loadWasteLogs()
@@ -42,7 +44,7 @@ export function DashboardWasteDrawerCard() {
   )
 
   return (
-    <section className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl transition">
+    <section className={`${UI.cardRound} p-4 sm:p-6 transition`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-lg shrink-0">
@@ -51,9 +53,7 @@ export function DashboardWasteDrawerCard() {
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
               <span>{lang === 'da' ? 'Madspildslogs' : 'Kitchen Waste Logs'}</span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-extrabold">
-                {logs.length}
-              </span>
+              <span className={UI.pillBadge}>{logs.length}</span>
               {totalLossDkk > 0 && (
                 <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-extrabold">
                   -{totalLossDkk.toLocaleString('da-DK')} DKK
@@ -71,7 +71,7 @@ export function DashboardWasteDrawerCard() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/kitchen/waste"
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-extrabold text-xs transition"
+            className={`${UI.btnGhost} py-2 px-3.5 text-emerald-300`}
           >
             + {lang === 'da' ? 'Registrer' : 'Log Waste'}
           </Link>
@@ -132,12 +132,12 @@ export function DashboardWasteDrawerCard() {
             </button>
           </div>
 
-          {loading ? (
+          {loading || restaurantLoading ? (
             <p className="text-xs text-slate-400 py-6 text-center">
               {lang === 'da' ? 'Indlæser madspildslogs...' : 'Loading waste logs...'}
             </p>
           ) : filteredLogs.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">
+            <div className={`${UI.subPanel} p-6 text-center text-xs text-slate-400`}>
               {lang === 'da'
                 ? 'Ingen madspildsposter fundet under dette filter.'
                 : 'No waste log entries match this filter.'}

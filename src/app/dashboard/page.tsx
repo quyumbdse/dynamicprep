@@ -2,14 +2,19 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
-import { DashboardAnalytics } from '@/components/dashboard/DashboardAnalytics'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { SmartPrepAdvisorCard } from '@/components/dashboard/SmartPrepAdvisorCard'
-import { DashboardWasteDrawerCard } from '@/components/dashboard/DashboardWasteDrawerCard'
-import { TomorrowSmartPrepBoard } from '@/components/dashboard/TomorrowSmartPrepBoard'
-
+import {
+  DashboardLogo,
+  DashboardAnalytics,
+  TomorrowSmartPrepBoard,
+  DashboardWasteDrawerCard,
+  SmartPrepAdvisorCard,
+  HqGroupPulseCard,
+} from '@/components/dashboard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { UI } from '@/lib/uiClasses'
 
 type PrepItem = {
   id: string
@@ -41,7 +46,7 @@ type DateFilter = 'today' | '7d' | '30d' | 'all'
 export default function OwnerDashboardPage() {
   const supabase = createClient()
   const { t, lang } = useLanguage()
-  const { restaurants, activeRestaurant, setActiveRestaurantId } = useRestaurant()
+  const { restaurants, activeRestaurant, loading: restaurantLoading } = useRestaurant()
   const RESTAURANT_ID = activeRestaurant.id
 
   const [logs, setLogs] = useState<WasteLog[]>([])
@@ -51,6 +56,7 @@ export default function OwnerDashboardPage() {
   const [dateFilter, setDateFilter] = useState<DateFilter>('7d')
 
   const fetchDashboardData = useCallback(async () => {
+    if (restaurantLoading) return
     const sevenDaysAgo = new Date()
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
 
@@ -101,7 +107,7 @@ export default function OwnerDashboardPage() {
       })
       setHqTotals(grouped)
     }
-  }, [supabase, RESTAURANT_ID, restaurants])
+  }, [supabase, RESTAURANT_ID, restaurants, restaurantLoading])
 
   useEffect(() => {
     fetchDashboardData()
@@ -224,11 +230,11 @@ export default function OwnerDashboardPage() {
       }
     })
   }, [allItems, filteredLogs])
-    const dailySavingsDKK = useMemo(
+
+  const dailySavingsDKK = useMemo(
     () => fullSmartPrepPlan.reduce((sum, item) => sum + item.savedDKK, 0),
     [fullSmartPrepPlan]
   )
-
 
   function handleExportCSV() {
     const headers = ['Location', 'Date', 'Item', 'Quantity', 'Unit', 'Reason', 'Logged By', 'Loss (DKK)']
@@ -255,79 +261,34 @@ export default function OwnerDashboardPage() {
     document.body.removeChild(link)
   }
 
-  const combinedHq7dLoss = Object.values(hqTotals).reduce((sum, val) => sum + val, 0)
-
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8 pb-8">
-      {/* Multi-Restaurant HQ Combined Summary (Visible when Owner has 2+ Restaurants) */}
-      {restaurants.length > 1 && (
-        <section className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-3 no-print">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">
-                🏢{' '}
-                {lang === 'da'
-                  ? `HQ Overblik (${restaurants.length} Restauranter)`
-                  : `HQ Group Pulse (${restaurants.length} Locations)`}
-              </span>
-              <span className="text-xs text-slate-400">
-                {lang === 'da' ? 'Samlet 7-dages spild:' : 'Combined 7-day waste:'}{' '}
-                <strong className="text-rose-400">
-                  -{Math.round(combinedHq7dLoss).toLocaleString('da-DK')} DKK
-                </strong>
-              </span>
-            </div>
+      {/* Multi-Restaurant HQ Group Pulse */}
+      <HqGroupPulseCard hqTotals={hqTotals} />
+
+      {/* Shared Modular PageHeader */}
+      <PageHeader
+        logo={<DashboardLogo lang={lang} />}
+        actions={
+          <div className="flex items-center gap-2 no-print">
+            <button type="button" onClick={() => window.print()} className={UI.btnGhost}>
+              🖨️ {t.printPrepList}
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              disabled={filteredLogs.length === 0}
+              className={UI.btnGhost}
+            >
+              📥 {t.exportCsv}
+            </button>
           </div>
+        }
+      />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {restaurants.map((rest) => {
-              const isSelected = rest.id === activeRestaurant.id
-              const restLoss = Math.round(hqTotals[rest.id] || 0)
-
-              return (
-                <button
-                                    key={rest.id}
-                  type="button"
-                  onClick={() => setActiveRestaurantId(rest.id)}
-                  className={`p-3 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
-                    isSelected
-                      ? 'bg-emerald-500/15 border-emerald-400 shadow-lg shadow-emerald-500/10'
-                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="font-extrabold text-white text-xs sm:text-sm truncate">
-                      📍 {rest.name}
-                    </p>
-                    <p className="text-[11px] text-slate-400 truncate">
-                      {rest.city || 'København'}
-                    </p>
-                  </div>
-                  <span className="font-extrabold text-rose-400 text-xs sm:text-sm shrink-0">
-                    -{restLoss.toLocaleString('da-DK')} DKK
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Active Restaurant Location Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-            📍 {activeRestaurant.name}
-          </h1>
-          <p className="text-xs text-slate-400">
-            {lang === 'da' ? 'Økonomi & Smart Prep Overblik' : 'Financial & Smart Prep Overview'}
-          </p>
-        </div>
-      </div>
-
-      {/* Date Filter & Print / Export Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-        <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+      {/* Date Range Filter Bar */}
+      <div className="flex items-center justify-between gap-3 no-print">
+        <div className="grid grid-cols-4 sm:inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
           {[
             { id: 'today', label: '24h' },
             { id: '7d', label: '7d' },
@@ -337,7 +298,7 @@ export default function OwnerDashboardPage() {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setDateFilter(tab.id as DateFilter)}
+                            onClick={() => setDateFilter(tab.id as DateFilter)}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
                 dateFilter === tab.id
                   ? 'bg-emerald-500 text-slate-950'
@@ -348,27 +309,9 @@ export default function OwnerDashboardPage() {
             </button>
           ))}
         </div>
-
-        <div className="grid grid-cols-2 sm:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition"
-          >
-            🖨️ {t.printPrepList}
-          </button>
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            disabled={filteredLogs.length === 0}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition disabled:opacity-40"
-          >
-            📥 {t.exportCsv}
-          </button>
-        </div>
       </div>
 
-           {/* KPI Cards & Top Costly Waste Items */}
+      {/* KPI Cards & Top Costly Waste Items */}
       <DashboardAnalytics
         totalLossDKK={totalLossDKK}
         overPrepLossDKK={overPrepLoss}
@@ -378,12 +321,11 @@ export default function OwnerDashboardPage() {
         topItems={topWastedItems}
       />
 
-      {/* Single Interactive, Supabase-Synced Tomorrow's Smart Prep Board */}
+      {/* Interactive Supabase-Synced Tomorrow's Smart Prep Board */}
       <TomorrowSmartPrepBoard
         prepPlan={fullSmartPrepPlan}
         onParUpdated={fetchDashboardData}
       />
-
 
       {/* Toggleable Waste Logs Drawer */}
       <DashboardWasteDrawerCard />

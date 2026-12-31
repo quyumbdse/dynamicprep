@@ -12,7 +12,7 @@ import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
-import { UI } from '@/lib/uiClasses'
+import { PageHeader } from '@/components/ui/PageHeader'
 import {
   fetchExpiryRadarData,
   getDaysRemaining,
@@ -87,12 +87,7 @@ export default function CreativeExpiryRadarPage() {
 
   return (
     <main className="max-w-6xl mx-auto px-3.5 pt-6 sm:px-6 md:px-8 space-y-6 sm:space-y-8 pb-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-        <ExpiryRadarLogo lang={lang} />
-        <span className={UI.pillBadge}>
-          📍 {restaurantLoading ? '...' : activeRestaurant.name}
-        </span>
-      </div>
+      <PageHeader logo={<ExpiryRadarLogo lang={lang} />} />
 
       {spotlightBatch && (
         <ExpirySpotlight

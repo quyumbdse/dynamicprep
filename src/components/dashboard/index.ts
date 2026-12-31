@@ -1,5 +1,6 @@
+export * from './DashboardLogo'
 export * from './DashboardAnalytics'
 export * from './TomorrowSmartPrepBoard'
 export * from './DashboardWasteDrawerCard'
 export * from './SmartPrepAdvisorCard'
-export * from './DashboardLogo'
+export * from './HqGroupPulseCard'
