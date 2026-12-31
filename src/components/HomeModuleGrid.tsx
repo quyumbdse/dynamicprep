@@ -7,7 +7,7 @@ import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
 import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/items'
-import { DashboardLogo } from '@/components/DashboardLogo'
+import { DashboardLogo } from '@/components/dashboard/DashboardLogo'
 import { type LivePulseStats } from '@/components/HomeHeroPulse'
 
 export function HomeModuleGrid({

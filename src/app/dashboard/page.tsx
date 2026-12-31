@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
-import { DashboardAnalytics } from '@/components/DashboardAnalytics'
+import { DashboardAnalytics } from '@/components/dashboard/DashboardAnalytics'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { SmartPrepAdvisorCard } from '@/components/SmartPrepAdvisorCard'
-import { DashboardWasteDrawerCard } from '@/components/DashboardWasteDrawerCard'
-import { TomorrowSmartPrepBoard } from '@/components/TomorrowSmartPrepBoard'
+import { SmartPrepAdvisorCard } from '@/components/dashboard/SmartPrepAdvisorCard'
+import { DashboardWasteDrawerCard } from '@/components/dashboard/DashboardWasteDrawerCard'
+import { TomorrowSmartPrepBoard } from '@/components/dashboard/TomorrowSmartPrepBoard'
 
 
 type PrepItem = {

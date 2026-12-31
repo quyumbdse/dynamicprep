@@ -11,7 +11,7 @@ import { APP_SECTIONS } from '@/lib/appLabels'
 import { WasteLogLogo } from '@/components/waste/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
-import { DashboardLogo } from '@/components/DashboardLogo'
+import { DashboardLogo } from '@/components/dashboard/DashboardLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
 import { ItemsLogo } from '@/components/items'
 
