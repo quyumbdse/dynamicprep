@@ -8,10 +8,12 @@ import {
   deleteDishRecipe,
   type Recipe,
 } from '@/lib/recipeService'
-import { RecipeCardsSection } from '@/components/recipes/RecipeCardsSection'
-import { BatchPrepCalculator } from '@/components/recipes/BatchPrepCalculator'
-import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
-import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
+import {
+  RecipeCardsSection,
+  BatchPrepCalculator,
+  RecipeCardLogo,
+  HouseRecipeLogo,
+} from '@/components/recipes'
 import { UI } from '@/lib/uiClasses'
 
 export default function AllergenRecipePage() {

@@ -13,10 +13,13 @@ import {
   type CategoryOption,
 } from '@/lib/prepItemService'
 import { getCategoryIcon } from '@/lib/iconRegistry'
-import { ItemsLogo } from '@/components/ItemsLogo'
-import { AddPrepItemForm } from '@/components/AddPrepItemForm'
-import { PrepItemsResponsiveList } from '@/components/PrepItemsResponsiveList'
+import {
+  ItemsLogo,
+  AddPrepItemForm,
+  PrepItemsResponsiveList,
+} from '@/components/items'
 import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 
 export default function ItemsAndPricePage() {
   const { lang } = useLanguage()
@@ -80,7 +83,7 @@ export default function ItemsAndPricePage() {
     if (!deletedItem || restoring) return
     setRestoring(true)
 
-        const { data } = await createPrepItem({
+    const { data } = await createPrepItem({
       restaurant_id: deletedItem.restaurant_id,
       name: deletedItem.name,
       category: deletedItem.category,
@@ -92,7 +95,6 @@ export default function ItemsAndPricePage() {
         : {}),
     })
 
-
     setRestoring(false)
     if (data) {
       setItems((prev) => [...prev, data].sort((a, b) => a.name.localeCompare(b.name)))
@@ -101,7 +103,6 @@ export default function ItemsAndPricePage() {
     }
   }
 
-  // Only show categories that actually have items in your list (with live item counts)
   const activeFilterCategories = useMemo(() => {
     const counts = new Map<string, { name: string; icon: string; count: number }>()
 
@@ -136,19 +137,19 @@ export default function ItemsAndPricePage() {
   }, [items, search, selectedCategory])
 
   return (
-    <main className="max-w-6xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5">
+    <main className="max-w-6xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 pb-8">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <ItemsLogo lang={lang} />
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-block px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
+          <span className={`hidden sm:inline-block ${UI.pillBadge}`}>
             📍 {restaurantLoading ? '...' : activeRestaurant.name}
           </span>
           <button
             type="button"
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+            className={`${UI.btnPrimary} h-9 px-4 text-xs`}
           >
             {showAddForm
               ? lang === 'da'
@@ -178,7 +179,7 @@ export default function ItemsAndPricePage() {
         />
       )}
 
-      {/* Compact Search + Clean Active-Only Category Filter */}
+      {/* Search + Active-Only Category Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
           <input
@@ -186,14 +187,14 @@ export default function ItemsAndPricePage() {
             placeholder={lang === 'da' ? '🔍 Søg efter vare...' : '🔍 Search item or category...'}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full sm:max-w-xs p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-teal-400"
+            className={`${UI.input} bg-slate-900 border-slate-800 sm:max-w-xs`}
           />
 
           <div className="w-full sm:w-60">
             <DynamicSelect
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="py-2 text-xs bg-slate-900 border-slate-800"
+              className="h-[42px] py-0 text-xs bg-slate-900 border-slate-800"
             >
               <option value="ALL" className="bg-slate-900 text-white">
                 🗂️{' '}
@@ -221,7 +222,7 @@ export default function ItemsAndPricePage() {
           {lang === 'da' ? 'Indlæser varer...' : 'Loading items...'}
         </p>
       ) : filteredItems.length === 0 ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">
+        <div className={`${UI.cardRound} p-8 text-center text-xs text-slate-400`}>
           {lang === 'da' ? 'Ingen varer fundet.' : 'No items found.'}
         </div>
       ) : (

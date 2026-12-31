@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
 import { useLanguage } from '@/lib/LanguageContext'
 import { getPermissions } from '@/lib/permissions'
+import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 import {
   resolveWasteItemIcon,
   updateWasteLogEntry,
@@ -95,7 +97,7 @@ export function WasteLogItemRow({
     return (
       <form
         onSubmit={handleSaveEdit}
-        className="bg-slate-950/90 border border-amber-400/50 rounded-2xl p-3.5 space-y-3"
+        className={`${UI.subPanel} border-amber-400/50 p-3.5 space-y-3`}
       >
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
@@ -117,28 +119,28 @@ export function WasteLogItemRow({
               required
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="w-full p-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-extrabold"
+              className={`${UI.input} h-9 text-xs font-extrabold`}
             />
             {displayUnit && (
               <span className="text-xs font-bold text-slate-400 shrink-0">{displayUnit}</span>
             )}
           </div>
 
-          <select
+          <DynamicSelect
             value={reason}
             onChange={(e) => setReason(e.target.value as WasteReasonCode)}
-            className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-bold"
+            className="h-9 py-0 text-xs font-bold"
           >
-            <option value="over_prep">{reasonLabels.over_prep}</option>
-            <option value="expired">{reasonLabels.expired}</option>
-            <option value="dropped_mistake">{reasonLabels.dropped_mistake}</option>
-          </select>
+            <option value="over_prep" className="bg-slate-900 text-white">{reasonLabels.over_prep}</option>
+            <option value="expired" className="bg-slate-900 text-white">{reasonLabels.expired}</option>
+            <option value="dropped_mistake" className="bg-slate-900 text-white">{reasonLabels.dropped_mistake}</option>
+          </DynamicSelect>
 
           <div className="flex items-center justify-end gap-1.5">
             <button
               type="submit"
               disabled={saving}
-              className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+              className="h-9 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
             >
               {saving ? '...' : lang === 'da' ? '✓ Gem' : '✓ Save'}
             </button>
@@ -149,7 +151,7 @@ export function WasteLogItemRow({
                 setReason(entry.reason)
                 setEditing(false)
               }}
-              className="px-2.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs"
+              className={`${UI.btnGhost} h-9 px-2.5`}
             >
               ✕
             </button>
@@ -160,7 +162,7 @@ export function WasteLogItemRow({
   }
 
   return (
-    <div className="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div className={`${UI.subPanel} p-3.5 flex flex-wrap items-center justify-between gap-3`}>
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <span className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-base shrink-0 select-none">
           {itemIcon}
@@ -200,7 +202,7 @@ export function WasteLogItemRow({
                 type="button"
                 onClick={() => setEditing(true)}
                 title={lang === 'da' ? 'Rediger post' : 'Edit entry'}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-amber-300 text-xs transition"
+                className={UI.btnEdit}
               >
                 ✏️
               </button>
@@ -212,7 +214,7 @@ export function WasteLogItemRow({
                 disabled={deleting}
                 onClick={handleDelete}
                 title={lang === 'da' ? 'Slet post' : 'Delete entry'}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-400/50 text-rose-300 text-xs transition disabled:opacity-40"
+                className={UI.btnDelete}
               >
                 🗑️
               </button>

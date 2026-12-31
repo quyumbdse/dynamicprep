@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
-import { WasteLogItemRow } from '@/components/WasteLogItemRow'
+import { WasteLogItemRow } from '@/components/waste/WasteLogItemRow'
 import { type WasteLogEntry, type WasteReasonCode } from '@/lib/wasteLogService'
+import { UI } from '@/lib/uiClasses'
 
 export function WasteLogsHistorySection({
   logs,
@@ -25,7 +26,7 @@ export function WasteLogsHistorySection({
   }, [logs, reasonFilter])
 
   return (
-    <section className="bg-slate-900 rounded-3xl border border-slate-800 p-4 sm:p-6 space-y-4 shadow-xl">
+    <section className={`${UI.cardRound} p-4 sm:p-6 space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-white">
@@ -41,7 +42,7 @@ export function WasteLogsHistorySection({
         <button
           type="button"
           onClick={onSwitchToLog}
-          className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+          className={`${UI.btnPrimary} h-9 px-3.5 text-xs`}
         >
           + {lang === 'da' ? 'Ny Registrering' : 'Log New Item'}
         </button>

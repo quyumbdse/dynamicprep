@@ -3,18 +3,21 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { WasteLogLogo } from '@/components/WasteLogLogo'
-import { WasteItemLoggerForm } from '@/components/WasteItemLoggerForm'
-import { WasteLogsHistorySection } from '@/components/WasteLogsHistorySection'
+import {
+  WasteLogLogo,
+  WasteItemLoggerForm,
+  WasteLogsHistorySection,
+} from '@/components/waste'
 import {
   fetchWastePageData,
   type WastePrepItem,
   type WasteLogEntry,
 } from '@/lib/wasteLogService'
+import { UI } from '@/lib/uiClasses'
 
 export default function KitchenWastePage() {
   const { lang } = useLanguage()
-  const { activeRestaurant } = useRestaurant()
+  const { activeRestaurant, loading: restaurantLoading } = useRestaurant()
 
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log')
   const [items, setItems] = useState<WastePrepItem[]>([])
@@ -22,19 +25,20 @@ export default function KitchenWastePage() {
   const [loading, setLoading] = useState<boolean>(true)
 
   const loadData = useCallback(async () => {
+    if (restaurantLoading) return
     setLoading(true)
     const res = await fetchWastePageData(activeRestaurant.id)
     setItems(res.items)
     setRecentLogs(res.logs)
     setLoading(false)
-  }, [activeRestaurant.id])
+  }, [activeRestaurant.id, restaurantLoading])
 
   useEffect(() => {
     loadData()
   }, [loadData])
 
   return (
-    <main className="max-w-5xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 sm:space-y-6">
+    <main className="max-w-5xl mx-auto px-3.5 pt-5 sm:pt-6 sm:px-6 md:px-8 space-y-5 sm:space-y-6 pb-8">
       {/* Header + View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <WasteLogLogo lang={lang} />
@@ -75,15 +79,15 @@ export default function KitchenWastePage() {
             </button>
           </div>
 
-          <span className="hidden sm:inline-block px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300">
-            📍 {activeRestaurant.name}
+          <span className={`hidden sm:inline-block ${UI.pillBadge}`}>
+            📍 {restaurantLoading ? '...' : activeRestaurant.name}
           </span>
         </div>
       </div>
 
       {/* TAB 1: Waste Item Logger */}
       {activeTab === 'log' && (
-        <WasteItemLoggerForm items={items} loading={loading} onLogged={loadData} />
+        <WasteItemLoggerForm items={items} loading={loading || restaurantLoading} onLogged={loadData} />
       )}
 
       {/* TAB 2: Filterable Waste Logs History */}

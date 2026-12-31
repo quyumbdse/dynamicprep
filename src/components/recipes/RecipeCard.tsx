@@ -2,10 +2,13 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { EU_ALLERGENS } from '@/components/RecipeAddForm'
+import { EU_ALLERGENS } from '@/components/recipes/CreateRecipeCardForm'
 import { PlatingVisualizer } from '@/components/PlatingVisualizer'
 import { polishDishPhoto } from '@/lib/polishDishPhoto'
 import { OwnerOnly } from '@/components/OwnerOnly'
+import { DynamicSelect } from '@/components/DynamicSelect'
+import { FormField } from '@/components/ui/FormField'
+import { UI } from '@/lib/uiClasses'
 
 export type Recipe = {
   id: string
@@ -43,7 +46,6 @@ export function RecipeCard({
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
 
-  // 'photo' | 'blueprint' | 'hidden'
   const [visualMode, setVisualMode] = useState<'photo' | 'blueprint' | 'hidden'>(
     recipe.photo_url ? 'photo' : 'blueprint'
   )
@@ -101,7 +103,7 @@ export function RecipeCard({
       .update({
         dish_name: dishName.trim(),
         category,
-        prep_time_mins: parseInt(prepTime) || 15,
+        prep_time_mins: parseInt(prepTime, 10) || 15,
         ingredients: ingredients.trim(),
         plating_steps: platingSteps.trim(),
         allergens,
@@ -123,80 +125,75 @@ export function RecipeCard({
     setIsEditing(false)
   }
 
+  const textareaClass =
+    'w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition'
+
   if (isEditing) {
     return (
       <OwnerOnly permission="canEditRecipe">
-        <div className="bg-slate-900 rounded-2xl border-2 border-amber-500/60 p-6 space-y-4 shadow-2xl no-print">
+        <div className={`${UI.card} border-2 border-amber-500/60 p-4 sm:p-6 space-y-4 shadow-2xl no-print`}>
           <div className="flex justify-between items-center border-b border-slate-800 pb-3">
             <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
               ✏️ {lang === 'da' ? 'Rediger Opskriftskort' : 'Editing Recipe Card'}
             </span>
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="text-xs text-slate-400 hover:text-white"
-            >
+            <button type="button" onClick={handleCancelEdit} className={UI.btnGhost}>
               ✕ {lang === 'da' ? 'Annuller' : 'Cancel'}
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
-              <span className="block text-[11px] text-slate-400 mb-1">Dish Name</span>
+            <FormField label={lang === 'da' ? 'Retnavn' : 'Dish Name'} className="sm:col-span-2">
               <input
                 type="text"
                 value={dishName}
                 onChange={(e) => setDishName(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-bold"
+                className={UI.input}
               />
-            </div>
-            <div>
-              <span className="block text-[11px] text-slate-400 mb-1">Prep Time (min)</span>
+            </FormField>
+
+            <FormField label={lang === 'da' ? 'Tid (min)' : 'Prep Time (min)'}>
               <input
                 type="number"
                 value={prepTime}
                 onChange={(e) => setPrepTime(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm"
+                className={UI.input}
               />
-            </div>
+            </FormField>
           </div>
 
-          <div>
-            <span className="block text-[11px] text-slate-400 mb-1">Category</span>
-            <select
+          <FormField label={lang === 'da' ? 'Kategori' : 'Category'}>
+            <DynamicSelect
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+              className="h-[42px] py-0 text-xs sm:text-sm"
             >
-              <option value="Starter">Starter</option>
-              <option value="Main Course">Main Course</option>
-              <option value="Dessert">Dessert</option>
-              <option value="Sauce / Prep">Sauce / Prep</option>
-            </select>
-          </div>
+              <option value="Starter" className="bg-slate-900 text-white">Starter</option>
+              <option value="Main Course" className="bg-slate-900 text-white">Main Course</option>
+              <option value="Dessert" className="bg-slate-900 text-white">Dessert</option>
+              <option value="Sauce / Prep" className="bg-slate-900 text-white">Sauce / Prep</option>
+            </DynamicSelect>
+          </FormField>
 
-          <div>
-            <span className="block text-[11px] text-slate-400 mb-1">Ingredients &amp; Weights</span>
+          <FormField label={lang === 'da' ? 'Ingredienser & Vægt' : 'Ingredients & Weights'}>
             <textarea
               rows={3}
               value={ingredients}
               onChange={(e) => setIngredients(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+              className={textareaClass}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <span className="block text-[11px] text-slate-400 mb-1">Plating &amp; Line Guide</span>
+          <FormField label={lang === 'da' ? 'Anretning & Prep-guide' : 'Plating & Line Guide'}>
             <textarea
               rows={3}
               value={platingSteps}
               onChange={(e) => setPlatingSteps(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+              className={textareaClass}
             />
-          </div>
+          </FormField>
 
           <div>
-            <span className="block text-[11px] text-slate-400 mb-1.5">EU 14 Allergens</span>
+            <span className="block text-xs text-slate-400 mb-1.5">EU 14 Allergens</span>
             <div className="flex flex-wrap gap-1.5">
               {EU_ALLERGENS.map((item) => {
                 const active = allergens.includes(item)
@@ -223,15 +220,11 @@ export function RecipeCard({
               type="button"
               onClick={handleSaveEdit}
               disabled={saving}
-              className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+              className={`flex-1 ${UI.btnPrimary}`}
             >
               {saving ? 'Saving...' : lang === 'da' ? '✓ Gem Ændringer' : '✓ Save Changes'}
             </button>
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition"
-            >
+            <button type="button" onClick={handleCancelEdit} className={UI.btnGhost}>
               {lang === 'da' ? 'Annuller' : 'Cancel'}
             </button>
           </div>
@@ -243,7 +236,7 @@ export function RecipeCard({
   const hasAllergens = recipe.allergens && recipe.allergens.length > 0
 
   return (
-    <div className="w-full min-w-0 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between shadow-xl print-card">
+    <div className={`w-full min-w-0 ${UI.card} overflow-hidden flex flex-col justify-between print-card`}>
       <div className="h-2 w-full bg-gradient-to-r from-sky-400 via-emerald-400 to-teal-500" />
 
       <div className="p-4 sm:p-6 space-y-5 flex-1">
@@ -274,20 +267,20 @@ export function RecipeCard({
               </button>
             ))}
 
-                       <OwnerOnly permission="canEditRecipe">
+            <OwnerOnly permission="canEditRecipe">
               <button
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="ml-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 font-bold transition"
+                className={`ml-1.5 ${UI.btnEdit}`}
               >
                 ✏️ Edit
               </button>
 
-              <OwnerOnly permission="canDeleteRecipe">
+                           <OwnerOnly permission="canDeleteRecipe">
                 <button
                   type="button"
                   onClick={() => onDelete(recipe.id)}
-                  className="text-xs px-2 py-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                  className={UI.btnDelete}
                 >
                   ✕
                 </button>
@@ -307,7 +300,7 @@ export function RecipeCard({
           )}
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+        <div className={`${UI.subPanel} p-3.5 space-y-2`}>
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             {lang === 'da' ? 'EU 14 Allergener' : 'EU 14 Allergens'}
           </p>

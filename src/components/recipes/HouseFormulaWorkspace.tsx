@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { OwnerOnly } from '@/components/OwnerOnly'
 import { type EditableFormula } from '@/components/recipes/CustomFormulaForm'
+import { UI } from '@/lib/uiClasses'
 
 export type ActiveFormula = {
   id: string
@@ -61,7 +62,7 @@ export function HouseFormulaWorkspace({
   return (
     <div className="space-y-5">
       {/* Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 bg-slate-950/60 p-4 sm:p-5 rounded-2xl border border-slate-800">
+      <div className={`flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${UI.subPanel} p-4 sm:p-5`}>
         <div className="min-w-0">
           <span className="inline-block px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 text-[11px] font-extrabold uppercase">
             {formula.category}
@@ -104,7 +105,7 @@ export function HouseFormulaWorkspace({
                   steps: formula.steps,
                 })
               }
-              className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition"
+              className={UI.btnEdit}
             >
               ✏️ {lang === 'da' ? 'Rediger' : 'Edit'}
             </button>
@@ -113,7 +114,7 @@ export function HouseFormulaWorkspace({
               <button
                 type="button"
                 onClick={() => onDelete(formula.id)}
-                className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition"
+                className={UI.btnDelete}
               >
                 🗑️ {lang === 'da' ? 'Slet' : 'Delete'}
               </button>
@@ -123,7 +124,7 @@ export function HouseFormulaWorkspace({
       </div>
 
       {/* 1. 1-Tap Batch Multiplier (1×, 2×, 3×, 4×, 5×) + Exact kg Input */}
-      <div className="bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-4">
+      <div className={`${UI.subPanel} p-4 sm:p-5 border-emerald-500/30 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             1.{' '}
@@ -247,13 +248,13 @@ export function HouseFormulaWorkspace({
       <div className="space-y-2.5">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
           3.{' '}
-                   {lang === 'da'
+          {lang === 'da'
             ? 'Fremgangsmåde (Tryk for at afkrydse):'
             : 'Prep Execution Steps (Tap to check):'}
         </h3>
         <div className="space-y-2">
           {formula.steps.map((step, idx) => {
-            const done = !!checkedSteps[idx]
+                        const done = !!checkedSteps[idx]
             return (
               <button
                 key={idx}
@@ -267,7 +268,9 @@ export function HouseFormulaWorkspace({
               >
                 <span
                   className={`w-5 h-5 rounded-md flex items-center justify-center font-bold shrink-0 ${
-                    done ? 'bg-emerald-500 text-slate-950' : 'border border-slate-500 text-transparent'
+                    done
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'border border-slate-500 text-transparent'
                   }`}
                 >
                   ✓
@@ -281,20 +284,16 @@ export function HouseFormulaWorkspace({
 
       {/* 4. Log Batch to Expiry Radar */}
       <div className="pt-2 space-y-2.5 no-print">
-        {savedMsg && (
-          <p className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl">
-            {savedMsg}
-          </p>
-        )}
+        {savedMsg && <p className={UI.bannerSuccess}>{savedMsg}</p>}
 
         <button
           type="button"
           onClick={onLogToRadar}
           disabled={savingToRadar || batchLogged || targetKg <= 0}
-          className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg ${
+          className={`w-full ${
             batchLogged
-              ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 cursor-not-allowed'
-              : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/15 disabled:opacity-50'
+              ? 'h-[42px] px-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs sm:text-sm cursor-not-allowed'
+              : `${UI.btnAmber} shadow-lg shadow-amber-500/15`
           }`}
         >
           {savingToRadar
@@ -311,4 +310,3 @@ export function HouseFormulaWorkspace({
     </div>
   )
 }
-

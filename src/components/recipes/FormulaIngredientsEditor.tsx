@@ -4,6 +4,8 @@ import { useRef } from 'react'
 import { type UnifiedIngredient } from '@/lib/kitchenIngredients'
 import { createIngredientRow, type SimpleIngredientRow } from '@/lib/formulaService'
 import { IngredientCombobox } from '@/components/IngredientCombobox'
+import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 
 export function FormulaIngredientsEditor({
   lang = 'en',
@@ -45,7 +47,7 @@ export function FormulaIngredientsEditor({
   }
 
   return (
-    <div className="space-y-3 bg-slate-900/60 p-3.5 sm:p-4 rounded-2xl border border-slate-800">
+    <div className={`space-y-3 ${UI.card} p-3.5 sm:p-4`}>
       <div className="flex flex-wrap justify-between items-center gap-2">
         <div>
           <span className="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
@@ -116,23 +118,25 @@ export function FormulaIngredientsEditor({
                     addRowAndFocus()
                   }
                 }}
-                className="col-span-5 sm:col-span-3 p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white text-center font-extrabold focus:outline-none focus:border-emerald-400"
+                className={`col-span-5 sm:col-span-3 ${UI.input} text-center px-2`}
               />
 
-              <select
-                value={row.unit}
-                onChange={(e) => updateRow(row.id, { unit: e.target.value as 'g' | 'ml' })}
-                className="col-span-5 sm:col-span-2 p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white font-bold"
-              >
-                <option value="g">g</option>
-                <option value="ml">ml</option>
-              </select>
+              <div className="col-span-5 sm:col-span-2">
+                <DynamicSelect
+                  value={row.unit}
+                  onChange={(e) => updateRow(row.id, { unit: e.target.value as 'g' | 'ml' })}
+                  className="h-[42px] py-0 px-2 text-xs sm:text-sm"
+                >
+                  <option value="g" className="bg-slate-900 text-white">g</option>
+                  <option value="ml" className="bg-slate-900 text-white">ml</option>
+                </DynamicSelect>
+              </div>
 
               <button
                 type="button"
                 onClick={() => removeRow(row.id)}
                 title={lang === 'da' ? 'Fjern linje' : 'Remove row'}
-                className="col-span-2 sm:col-span-1 py-2 text-center text-xs text-slate-400 hover:text-rose-400 font-bold transition"
+                className={`col-span-2 sm:col-span-1 h-[42px] flex items-center justify-center ${UI.btnDelete}`}
               >
                 ✕
               </button>
@@ -149,6 +153,7 @@ export function FormulaIngredientsEditor({
             : 'Please pick an ingredient from the list (or click "+ Save" in the dropdown) for every row.'}
         </p>
       )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
         <span className="text-xs font-bold text-slate-300">
           {lang === 'da' ? 'Samlet udbytte:' : 'Total Yield:'}
@@ -157,7 +162,6 @@ export function FormulaIngredientsEditor({
           ⚡ {autoTotalKg} kg ({totalGrams.toLocaleString('da-DK')} g)
         </span>
       </div>
-
     </div>
   )
 }

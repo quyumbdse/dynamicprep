@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import { KITCHEN_STATIONS, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { DynamicSelect } from '@/components/DynamicSelect'
+import { UI } from '@/lib/uiClasses'
 
 export type SidebarFormula = {
   id: string
@@ -44,12 +46,12 @@ export function HouseFormulaSidebar({
   }, [formulas, search, activeCategory])
 
   return (
-    <aside className="bg-slate-950/80 rounded-2xl border border-slate-800 p-4 space-y-3 no-print">
+    <aside className={`${UI.subPanel} p-4 space-y-3 no-print`}>
       <div className="flex justify-between items-center">
         <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
           📚 {lang === 'da' ? 'Vælg Opskrift' : 'Select Formula'}
         </span>
-        <span className="text-[11px] text-slate-400 font-bold">
+        <span className={UI.pillBadge}>
           {filtered.length} / {formulas.length}
         </span>
       </div>
@@ -60,26 +62,28 @@ export function HouseFormulaSidebar({
         placeholder={lang === 'da' ? '🔍 Søg blandt opskrifter...' : '🔍 Search 50+ recipes...'}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+        className={`${UI.input} bg-slate-900`}
       />
 
       {/* Dynamic Station Category Filter */}
-      <select
+      <DynamicSelect
         value={activeCategory}
         onChange={(e) => setActiveCategory(e.target.value)}
-        className="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 font-semibold"
+        className="h-[42px] py-0 text-xs bg-slate-900"
       >
         {dynamicStations.map((cat) => (
-          <option key={cat} value={cat}>
+          <option key={cat} value={cat} className="bg-slate-900 text-white">
             {cat === 'All' ? (lang === 'da' ? 'Alle Stationer (All)' : 'All Stations') : cat}
           </option>
         ))}
-      </select>
+      </DynamicSelect>
 
       {/* Scrollable Compact List */}
       <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
         {filtered.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4 text-center">No matching formulas.</p>
+          <p className="text-xs text-slate-500 py-4 text-center">
+            {lang === 'da' ? 'Ingen matchende opskrifter.' : 'No matching formulas.'}
+          </p>
         ) : (
           filtered.map((f) => {
             const isSelected = f.id === selectedId

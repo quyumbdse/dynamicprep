@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
-import { ExpirySpotlight } from '@/components/expiry/ExpirySpotlight'
-import { type BatchItem } from '@/components/expiry/ExpiryBatchCard'
-import { ExpiryAddForm } from '@/components/expiry/ExpiryAddForm'
-import { ExpiryActiveBatchesSection } from '@/components/expiry/ExpiryActiveBatchesSection'
+import {
+  ExpiryRadarLogo,
+  ExpirySpotlight,
+  ExpiryAddForm,
+  ExpiryActiveBatchesSection,
+  type BatchItem,
+} from '@/components/expiry'
 import { useLanguage } from '@/lib/LanguageContext'
 import { usePageNavAction } from '@/lib/NavActionContext'
 import { useRestaurant } from '@/lib/RestaurantContext'

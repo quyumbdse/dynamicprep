@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { WasteLogLogo } from '@/components/WasteLogLogo'
+import { WasteLogLogo } from '@/components/waste/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
 import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
-import { ItemsLogo } from '@/components/ItemsLogo'
+import { ItemsLogo } from '@/components/items'
 import { DashboardLogo } from '@/components/DashboardLogo'
 import { type LivePulseStats } from '@/components/HomeHeroPulse'
 

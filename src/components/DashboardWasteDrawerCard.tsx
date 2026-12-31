@@ -9,7 +9,7 @@ import {
   type WasteLogEntry,
   type WasteReasonCode,
 } from '@/lib/wasteLogService'
-import { WasteLogItemRow } from '@/components/WasteLogItemRow'
+import { WasteLogItemRow } from '@/components/waste/WasteLogItemRow'
 
 export function DashboardWasteDrawerCard() {
   const { lang } = useLanguage()

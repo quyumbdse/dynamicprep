@@ -8,12 +8,12 @@ import { useAuth } from '@/lib/AuthContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { getPermissions } from '@/lib/permissions'
 import { APP_SECTIONS } from '@/lib/appLabels'
-import { WasteLogLogo } from '@/components/WasteLogLogo'
+import { WasteLogLogo } from '@/components/waste/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
 import { DashboardLogo } from '@/components/DashboardLogo'
 import { DishMarginLogo } from '@/components/DishMarginLogo'
-import { ItemsLogo } from '@/components/ItemsLogo'
+import { ItemsLogo } from '@/components/items'
 
 export default function DynamicHomePage() {
   const supabase = createClient()
