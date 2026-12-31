@@ -20,8 +20,10 @@ import {
   type SimpleIngredientRow,
 } from '@/lib/formulaService'
 import { IconNameCombobox } from '@/components/IconNameCombobox'
-import { FormulaIngredientsEditor } from '@/components/FormulaIngredientsEditor'
-import { KitchenStationPicker, FormulaStorageFields } from '@/components/FormulaStorageFields'
+import { FormulaIngredientsEditor } from '@/components/recipes/FormulaIngredientsEditor'
+import { KitchenStationPicker, FormulaStorageFields } from '@/components/recipes/FormulaStorageFields'
+import { FormField } from '@/components/ui/FormField'
+import { UI } from '@/lib/uiClasses'
 
 export type { EditableFormula, RatioRow }
 
@@ -83,7 +85,7 @@ export function CustomFormulaForm({
 
   const { totalGrams, autoTotalKg } = useMemo(
     () => calculateFormulaTotals(ingredients, unifiedIngredients),
-    [ingredients ]
+    [ingredients, unifiedIngredients]
   )
 
   const hasUnselectedIngredient = useMemo(() => {
@@ -117,7 +119,7 @@ export function CustomFormulaForm({
       fullName: `${selectedIcon} ${name.trim()}`,
       category,
       autoTotalKg,
-      shelfLifeDays: parseInt(shelfLifeDays) || 3,
+      shelfLifeDays: parseInt(shelfLifeDays, 10) || 3,
       marinateHours,
       storageZone,
       validRows,
@@ -131,7 +133,7 @@ export function CustomFormulaForm({
   }
 
   return (
-    <div className="bg-slate-950/90 p-4 sm:p-6 rounded-2xl border-2 border-emerald-500/40 space-y-5 no-print">
+    <div className={`${UI.subPanel} p-4 sm:p-6 border-2 border-emerald-500/40 space-y-5 no-print`}>
       <div className="flex justify-between items-center border-b border-slate-800 pb-3">
         <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
           {isEditing
@@ -142,21 +144,17 @@ export function CustomFormulaForm({
             ? '+ Opret Ny StamOpskrift'
             : '+ Create House Recipe'}
         </h3>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white"
-        >
+        <button type="button" onClick={onCancel} className={UI.btnGhost}>
           ✕ {lang === 'da' ? 'Luk' : 'Close'}
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-          <div className="md:col-span-7 space-y-1.5">
-            <span className="block text-xs text-slate-400">
-              {lang === 'da' ? 'Ikon & Opskriftsnavn *' : 'Icon & Recipe Name *'}
-            </span>
+          <FormField
+            label={lang === 'da' ? 'Ikon & Opskriftsnavn *' : 'Icon & Recipe Name *'}
+            className="md:col-span-7"
+          >
             <IconNameCombobox
               scope="recipe"
               basePool={RECIPE_ICON_POOL}
@@ -169,7 +167,7 @@ export function CustomFormulaForm({
               onSelectIcon={setSelectedIcon}
               onChangeName={setName}
             />
-          </div>
+          </FormField>
 
           <div className="md:col-span-5">
             <KitchenStationPicker value={category} onChange={setCategory} />
@@ -196,8 +194,9 @@ export function CustomFormulaForm({
           onChangeStorageZone={setStorageZone}
         />
 
-        <div>
-          <span className="block text-xs text-slate-400 mb-1">Prep Steps (one per line)</span>
+        <FormField
+          label={lang === 'da' ? 'Fremgangsmåde (én linje pr. trin)' : 'Prep Steps (one per line)'}
+        >
           <textarea
             rows={3}
             placeholder={
@@ -207,9 +206,9 @@ export function CustomFormulaForm({
             }
             value={stepsText}
             onChange={(e) => setStepsText(e.target.value)}
-            className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs"
+            className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-400 transition"
           />
-        </div>
+        </FormField>
 
         <button
           type="submit"
@@ -220,12 +219,18 @@ export function CustomFormulaForm({
             conflict.duplicateName ||
             conflict.duplicateIcon
           }
-          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition disabled:opacity-40"
+          className={`w-full sm:w-auto ${UI.btnPrimary}`}
         >
           {saving
-            ? 'Saving...'
+            ? lang === 'da'
+              ? 'Gemmer...'
+              : 'Saving...'
             : isEditing
-            ? `✓ Update Recipe (${autoTotalKg} kg)`
+            ? lang === 'da'
+              ? `✓ Opdater Opskrift (${autoTotalKg} kg)`
+              : `✓ Update Recipe (${autoTotalKg} kg)`
+            : lang === 'da'
+            ? `✓ Gem StamOpskrift (${autoTotalKg} kg)`
             : `✓ Save House Recipe (${autoTotalKg} kg)`}
         </button>
       </form>

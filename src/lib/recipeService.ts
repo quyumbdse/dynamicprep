@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase'
-import { type Recipe } from '@/components/RecipeCard'
+import { type Recipe } from '@/components/recipes/RecipeCard'
 
 export type { Recipe }
 
