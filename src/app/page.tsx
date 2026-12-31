@@ -12,7 +12,7 @@ import { WasteLogLogo } from '@/components/waste/WasteLogLogo'
 import { ExpiryRadarLogo } from '@/components/expiry/ExpiryRadarLogo'
 import { RecipeCardLogo } from '@/components/recipes/RecipeCardLogo'
 import { DashboardLogo } from '@/components/dashboard/DashboardLogo'
-import { DishMarginLogo } from '@/components/DishMarginLogo'
+import { DishMarginLogo } from '@/components/products/DishMarginLogo'
 import { ItemsLogo } from '@/components/items'
 
 export default function DynamicHomePage() {
