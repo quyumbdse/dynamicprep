@@ -6,9 +6,9 @@ import { useLanguage } from '@/lib/LanguageContext'
 import { useAuth } from '@/lib/AuthContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { getPermissions } from '@/lib/permissions'
-import { OwnerProfileCard } from '@/components/OwnerProfileCard'
-import { OwnerPinSettings } from '@/components/OwnerPinSettings'
-import { BranchManagerAssignment } from '@/components/BranchManagerAssignment'
+import { OwnerProfileCard } from '@/components/profile/OwnerProfileCard'
+import { OwnerPinSettings } from '@/components/profile/OwnerPinSettings'
+import { BranchManagerAssignment } from '@/components/profile/BranchManagerAssignment'
 
 export default function OwnerProfilePage() {
   const router = useRouter()

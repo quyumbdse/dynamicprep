@@ -4,7 +4,7 @@ import { LanguageProvider } from '@/lib/LanguageContext'
 import { AuthProvider } from '@/lib/AuthContext'
 import { RestaurantProvider } from '@/lib/RestaurantContext'
 import { NavActionProvider } from '@/lib/NavActionContext'
-import { AppShell } from '@/components/AppShell'
+import { AppShell } from '@/components/layout/AppShell'
 
 export const metadata: Metadata = {
   title: 'DynamicPrep | Zero-Waste Kitchen OS',

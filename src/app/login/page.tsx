@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useAuth } from '@/lib/AuthContext'
 import { useLanguage } from '@/lib/LanguageContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { RegisterRestaurantForm } from '@/components/RegisterRestaurantForm'
+import { RegisterRestaurantForm } from '@/components/auth/RegisterRestaurantForm'
 
 export default function LoginPage() {
   const router = useRouter()

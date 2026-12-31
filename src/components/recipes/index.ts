@@ -9,3 +9,4 @@ export { HouseFormulaSidebar, HOUSE_CATEGORIES, type SidebarFormula } from './Ho
 export { HouseFormulaWorkspace, type ActiveFormula } from './HouseFormulaWorkspace'
 export { FormulaIngredientsEditor } from './FormulaIngredientsEditor'
 export { KitchenStationPicker, FormulaStorageFields } from './FormulaStorageFields'
+export * from './RecipeAddForm'
