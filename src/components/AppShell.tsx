@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { TopAppNav } from '@/components/TopAppNav'
+import { TopAppNav } from '@/components/layout/TopAppNav'
 import { useAuth } from '@/lib/AuthContext'
 import { getPermissions } from '@/lib/permissions'
 

@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useLanguage } from '@/lib/LanguageContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { suggestIconForText } from '@/lib/iconRegistry'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

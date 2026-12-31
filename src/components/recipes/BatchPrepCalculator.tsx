@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { OwnerOnly } from '@/components/OwnerOnly'
+import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
 import { HouseFormulaSidebar } from '@/components/recipes/HouseFormulaSidebar'
 import { HouseFormulaWorkspace, type ActiveFormula } from '@/components/recipes/HouseFormulaWorkspace'

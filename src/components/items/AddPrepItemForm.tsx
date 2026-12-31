@@ -15,9 +15,9 @@ import {
   type RegistryBatchPreset,
 } from '@/lib/iconRegistry'
 import { ensureAndCreateCategory, insertNewPrepItem } from '@/lib/itemFormService'
-import { ItemNameAutocomplete } from '@/components/ItemNameAutocomplete'
-import { CategoryCombobox } from '@/components/CategoryCombobox'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { ItemNameAutocomplete } from '@/components/shared/ItemNameAutocomplete'
+import { CategoryCombobox } from '@/components/shared/CategoryCombobox'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

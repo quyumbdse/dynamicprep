@@ -19,7 +19,7 @@ import {
   type RatioRow,
   type SimpleIngredientRow,
 } from '@/lib/formulaService'
-import { IconNameCombobox } from '@/components/IconNameCombobox'
+import { IconNameCombobox } from '@/components/shared/IconNameCombobox'
 import { FormulaIngredientsEditor } from '@/components/recipes/FormulaIngredientsEditor'
 import { KitchenStationPicker, FormulaStorageFields } from '@/components/recipes/FormulaStorageFields'
 import { FormField } from '@/components/ui/FormField'

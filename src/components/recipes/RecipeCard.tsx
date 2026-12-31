@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { EU_ALLERGENS } from '@/components/recipes/CreateRecipeCardForm'
-import { PlatingVisualizer } from '@/components/PlatingVisualizer'
+import { PlatingVisualizer } from '@/components/shared/PlatingVisualizer'
 import { polishDishPhoto } from '@/lib/polishDishPhoto'
-import { OwnerOnly } from '@/components/OwnerOnly'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { OwnerOnly } from '@/components/auth/OwnerOnly'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

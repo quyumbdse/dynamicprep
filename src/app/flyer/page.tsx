@@ -1,6 +1,6 @@
 'use client'
 
-import { AppLogo } from '@/components/AppLogo'
+import { AppLogo } from '@/components/layout/AppLogo'
 
 export default function SalesFlyerPage() {
   return (

@@ -3,8 +3,8 @@
 import { useRef } from 'react'
 import { type UnifiedIngredient } from '@/lib/kitchenIngredients'
 import { createIngredientRow, type SimpleIngredientRow } from '@/lib/formulaService'
-import { IngredientCombobox } from '@/components/IngredientCombobox'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { IngredientCombobox } from '@/components/shared/IngredientCombobox'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { UI } from '@/lib/uiClasses'
 
 export function FormulaIngredientsEditor({

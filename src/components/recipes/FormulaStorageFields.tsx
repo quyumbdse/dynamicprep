@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { KITCHEN_STATIONS, STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
 import { getStorageIcon, getStationIcon } from '@/lib/iconRegistry'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

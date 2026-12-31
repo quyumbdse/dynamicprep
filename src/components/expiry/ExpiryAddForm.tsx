@@ -15,7 +15,7 @@ import {
   getBatchPresetsFromRegistry,
   type RegistryBatchPreset,
 } from '@/lib/iconRegistry'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
 import { UI } from '@/lib/uiClasses'
 

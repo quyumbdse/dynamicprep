@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
 import { useRestaurant } from '@/lib/RestaurantContext'
 import { UNIT_ICONS } from '@/lib/iconRegistry'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { UI } from '@/lib/uiClasses'
 import {
   createWasteLogEntry,

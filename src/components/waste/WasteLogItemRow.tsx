@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
 import { useLanguage } from '@/lib/LanguageContext'
 import { getPermissions } from '@/lib/permissions'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { UI } from '@/lib/uiClasses'
 import {
   resolveWasteItemIcon,

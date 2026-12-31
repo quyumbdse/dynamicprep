@@ -1,7 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/lib/LanguageContext'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { UI } from '@/lib/uiClasses'
 import { UNIT_ICONS } from '@/lib/iconRegistry'
 import {

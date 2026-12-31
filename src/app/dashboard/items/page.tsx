@@ -18,7 +18,7 @@ import {
   AddPrepItemForm,
   PrepItemsResponsiveList,
 } from '@/components/items'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { UI } from '@/lib/uiClasses'
 

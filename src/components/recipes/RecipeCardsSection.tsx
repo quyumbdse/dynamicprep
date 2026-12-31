@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { useRestaurant } from '@/lib/RestaurantContext'
-import { OwnerOnly } from '@/components/OwnerOnly'
+import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { RecipeCard, type Recipe } from '@/components/recipes/RecipeCard'
 import { CreateRecipeCardForm } from '@/components/recipes/CreateRecipeCardForm'
 import { UI } from '@/lib/uiClasses'

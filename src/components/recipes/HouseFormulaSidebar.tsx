@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { KITCHEN_STATIONS, mergeUniqueOptions } from '@/lib/kitchenConfig'
-import { DynamicSelect } from '@/components/DynamicSelect'
+import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { UI } from '@/lib/uiClasses'
 
 export type SidebarFormula = {
