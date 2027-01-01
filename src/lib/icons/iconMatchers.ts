@@ -3,6 +3,7 @@ import {
   CATEGORY_ICONS,
   RECIPE_ICON_SUGGESTIONS,
   CATEGORY_ICON_SUGGESTIONS,
+  EXTRA_ICON_SUGGESTIONS,
 } from '@/lib/icons/iconPools'
 
 export type IconNamedItem = {
@@ -162,6 +163,7 @@ const ITEM_KEYWORD_ICONS: KeywordRule<string>[] = [
   { keywords: ['salmon', 'laks', 'fish', 'cod', 'torsk', 'halibut', 'shrimp', 'reje', 'tuna', 'herring', 'sild', 'seafood', 'fisk', 'skaldyr'], value: '🐟' },
   { keywords: ['beef', 'steak', 'rib', 'pork', 'bacon', 'chicken', 'duck', 'lamb', 'veal', 'meat', 'burger', 'patty', 'okse', 'svin', 'kylling', 'and', 'lam', 'kalv', 'kød', 'fars'], value: '🥩' },
   { keywords: ['bun', 'bread', 'brioche', 'sourdough', 'dough', 'croissant', 'roll', 'baguette', 'bolle', 'brød', 'surdej', 'dej'], value: '🥖' },
+  { keywords: ['taco', 'tacos', 'tortilla', 'tortillas', 'burrito', 'quesadilla', 'nachos', 'wrap', 'wraps'], value: '🌮' },
   { keywords: ['cake', 'pastry', 'tart', 'pie', 'crème', 'cream puff', 'kage', 'wienerbrød'], value: '🍰' },
   { keywords: ['ice cream', 'sorbet', 'gelato', 'is'], value: '🍨' },
   { keywords: ['cheese', 'parmesan', 'mozzarella', 'cheddar', 'brie', 'ost'], value: '🧀' },
@@ -202,6 +204,16 @@ export function suggestIconForText(text: string, fallback = '📦'): string {
     }
   }
 
-  // 2. Match any common kitchen ingredient keyword (English & Danish)
+  // 2. Check EXTRA_ICON_SUGGESTIONS (Tacos & Tortillas, Pizza Dough, Sushi Rice, etc.)
+  for (const extra of EXTRA_ICON_SUGGESTIONS) {
+    if (
+      lower.includes(extra.en.toLowerCase()) ||
+      lower.includes(extra.da.toLowerCase())
+    ) {
+      return extra.icon
+    }
+  }
+
+  // 3. Match any common kitchen ingredient keyword (English & Danish)
   return matchRules(lower, ITEM_KEYWORD_ICONS, fallback)
 }

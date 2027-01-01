@@ -188,7 +188,7 @@ export function WasteItemLoggerForm({
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5 max-h-[280px] overflow-y-auto pr-0.5">
               {filteredItems.map((item) => {
                 const active = item.id === selectedItemId
-                const icon = resolveWasteItemIcon(item.name)
+                const icon = resolveWasteItemIcon(item.name, item.category)
                 return (
                   <button
                     key={item.id}

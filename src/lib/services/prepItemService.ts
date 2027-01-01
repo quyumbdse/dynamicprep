@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/core/supabase'
-import { CATEGORY_ICONS, UNIT_ICONS } from '@/lib/config/iconRegistry'
+import { CATEGORY_ICONS, UNIT_ICONS, getCategoryIcon } from '@/lib/config/iconRegistry'
 
 export type PrepItem = {
   id: string
@@ -72,7 +72,7 @@ export async function getRestaurantCategories(restaurantId: string): Promise<Cat
     (name) => !hiddenSet.has(name.toLowerCase())
   ).map((name) => ({
     name,
-    icon: CATEGORY_ICONS[name] || '📦',
+    icon: getCategoryIcon(name),
     isCustom: false,
   }))
 
@@ -81,15 +81,17 @@ export async function getRestaurantCategories(restaurantId: string): Promise<Cat
   const merged = [...defaults]
   for (const row of data) {
     if (row.is_hidden) continue
+    const cleanIcon = row.icon && row.icon !== '📦' ? row.icon : getCategoryIcon(row.name)
     const existing = merged.find((c) => c.name.toLowerCase() === row.name.toLowerCase())
     if (existing) {
-      existing.icon = row.icon || existing.icon
+      existing.icon = cleanIcon
     } else {
-      merged.push({ name: row.name, icon: row.icon || '📦', isCustom: true })
+      merged.push({ name: row.name, icon: cleanIcon, isCustom: true })
     }
   }
   return merged
 }
+
 
 export async function addRestaurantCategory(
   restaurantId: string,

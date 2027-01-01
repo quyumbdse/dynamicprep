@@ -8,6 +8,7 @@ import { deleteRestaurantCategory, type CategoryOption } from '@/lib/services/pr
 import {
   CATEGORY_ICONS,
   UNIT_ICONS,
+  getCategoryIcon,
   suggestIconForText,
   inferItemCategory,
   inferPresetStorage,
@@ -56,15 +57,27 @@ export function AddPrepItemForm({
     getBatchPresetsFromRegistry(restaurantId, lang).then(setPresets)
   }, [restaurantId, lang])
 
+  const resolvedCategories = useMemo(() => {
+    if (!category || categories.some((c) => c.name.toLowerCase() === category.toLowerCase())) {
+      return categories
+    }
+    return [
+      ...categories,
+      { name: category, icon: CATEGORY_ICONS[category] || getCategoryIcon(category), isCustom: false },
+    ]
+  }, [categories, category])
+
   const activeIcon = useMemo(() => {
     const exact = presets.find((p) => p.name.toLowerCase() === name.trim().toLowerCase())
-    const catIcon = categories.find((c) => c.name === category)?.icon || CATEGORY_ICONS[category]
-    return exact?.icon || suggestIconForText(name, catIcon || '📦')
-  }, [presets, name, category, categories])
+    const catIcon =
+      resolvedCategories.find((c) => c.name.toLowerCase() === category.toLowerCase())?.icon ||
+      CATEGORY_ICONS[category] ||
+      getCategoryIcon(category)
+    return exact?.icon || suggestIconForText(name, catIcon || '🧂')
+  }, [presets, name, category, resolvedCategories])
 
   function applyAutoCategory(targetName: string, suggestedCat?: string) {
-    const detected = suggestedCat || inferItemCategory(targetName, '')
-    if (!detected) return
+    const detected = suggestedCat || inferItemCategory(targetName, 'Kitchen Staples')
     const existing = categories.find((c) => c.name.toLowerCase() === detected.toLowerCase())
     setCategory(existing ? existing.name : detected)
   }
@@ -175,7 +188,7 @@ export function AddPrepItemForm({
           className="col-span-12 sm:col-span-6 xl:flex-[2.1] min-w-0"
         >
           <CategoryCombobox
-            categories={categories}
+            categories={resolvedCategories}
             value={category}
             onChange={(val) => {
               setCategory(val)
@@ -254,7 +267,11 @@ export function AddPrepItemForm({
         </FormField>
 
         <div className="col-span-12 xl:w-auto shrink-0">
-          <button type="submit" disabled={saving || !name.trim()} className={`w-full xl:w-auto ${UI.btnPrimary}`}>
+          <button
+            type="submit"
+            disabled={saving || !name.trim()}
+            className={`w-full xl:w-auto ${UI.btnPrimary}`}
+          >
             {saving ? '...' : lang === 'da' ? '+ Tilføj Vare' : '+ Add Item'}
           </button>
         </div>

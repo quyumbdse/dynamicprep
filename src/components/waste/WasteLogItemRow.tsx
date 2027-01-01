@@ -33,7 +33,7 @@ export function WasteLogItemRow({
 
   const displayName = entry.prep_items?.name || entry.custom_item_name || 'Logged Item'
   const displayUnit = entry.prep_items?.unit || ''
-  const itemIcon = resolveWasteItemIcon(displayName)
+  const itemIcon = resolveWasteItemIcon(displayName, entry.prep_items?.category)
 
   const unitCost =
     entry.prep_items?.cost_per_unit ??

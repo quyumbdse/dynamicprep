@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/core/supabase'
-import { suggestIconForText } from '@/lib/config/iconRegistry'
+import { suggestIconForText, getCategoryIcon } from '@/lib/config/iconRegistry'
 
 export type WasteReasonCode = 'over_prep' | 'expired' | 'dropped_mistake'
 
@@ -22,13 +22,15 @@ export type WasteLogEntry = {
   logged_at: string
   prep_items?: {
     name: string
+    category?: string | null
     unit: string
     cost_per_unit: number
   } | null
 }
 
-export function resolveWasteItemIcon(name: string): string {
-  return suggestIconForText(name, '📦')
+export function resolveWasteItemIcon(name: string, category?: string | null): string {
+  const fallback = category ? getCategoryIcon(category, '📦') : '📦'
+  return suggestIconForText(name, fallback)
 }
 
 export async function fetchWastePageData(restaurantId: string): Promise<{
@@ -44,7 +46,7 @@ export async function fetchWastePageData(restaurantId: string): Promise<{
       .order('name', { ascending: true }),
     supabase
       .from('waste_logs')
-      .select('*, prep_items(name, unit, cost_per_unit)')
+      .select('*, prep_items(name, category, unit, cost_per_unit)')
       .eq('restaurant_id', restaurantId)
       .order('logged_at', { ascending: false })
       .limit(30),
