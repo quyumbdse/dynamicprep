@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { suggestIconForText } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { suggestIconForText } from '@/lib/config/iconRegistry'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export type PrepOption = {
   id: string

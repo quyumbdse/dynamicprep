@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { type BatchItem } from '@/components/expiry/ExpiryBatchCard'
-import { useLanguage } from '@/lib/LanguageContext'
-import { getStorageIcon } from '@/lib/iconRegistry'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { getStorageIcon } from '@/lib/config/iconRegistry'
 
 function getChefSpecialIdea(itemName: string, valueDkk: number, lang: 'en' | 'da') {
   const lower = itemName.toLowerCase()

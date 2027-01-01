@@ -1,7 +1,7 @@
 'use client'
 
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 
 export function OwnerLocationsList() {
   const { lang } = useLanguage()

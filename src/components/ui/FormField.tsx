@@ -1,7 +1,7 @@
 'use client'
 
 import { type ReactNode } from 'react'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export function FormField({
   label,

@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { isLabelSimilar } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { isLabelSimilar } from '@/lib/config/iconRegistry'
 
 export type UnifiedIngredient = {
   id: string

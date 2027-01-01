@@ -1,6 +1,6 @@
 'use client'
 
-import { useLanguage } from '@/lib/LanguageContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
 
 export function LanguageToggle() {
   const { lang, toggleLang } = useLanguage()

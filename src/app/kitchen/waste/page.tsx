@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   WasteLogLogo,
   WasteItemLoggerForm,
@@ -12,7 +12,7 @@ import {
   fetchWastePageData,
   type WastePrepItem,
   type WasteLogEntry,
-} from '@/lib/wasteLogService'
+} from '@/lib/services/wasteLogService'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 export default function KitchenWastePage() {

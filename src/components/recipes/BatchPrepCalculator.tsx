@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { HouseRecipeLogo } from '@/components/recipes/HouseRecipeLogo'
 import { HouseFormulaSidebar } from '@/components/recipes/HouseFormulaSidebar'
@@ -13,8 +13,8 @@ import {
   checkFormulaRadarBatch,
   logFormulaBatchToRadar,
   deleteHouseFormulaById,
-} from '@/lib/houseFormulaService'
-import { UI } from '@/lib/uiClasses'
+} from '@/lib/services/houseFormulaService'
+import { UI } from '@/lib/core/uiClasses'
 
 export function BatchPrepCalculator({ lang = 'en' }: { lang?: 'en' | 'da' }) {
   const { activeRestaurant } = useRestaurant()

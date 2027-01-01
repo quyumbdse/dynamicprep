@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
-import { deleteRestaurantCategory, type CategoryOption } from '@/lib/prepItemService'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
+import { deleteRestaurantCategory, type CategoryOption } from '@/lib/services/prepItemService'
 import {
   CATEGORY_ICONS,
   UNIT_ICONS,
@@ -13,13 +13,13 @@ import {
   inferPresetStorage,
   getBatchPresetsFromRegistry,
   type RegistryBatchPreset,
-} from '@/lib/iconRegistry'
-import { ensureAndCreateCategory, insertNewPrepItem } from '@/lib/itemFormService'
+} from '@/lib/config/iconRegistry'
+import { ensureAndCreateCategory, insertNewPrepItem } from '@/lib/services/itemFormService'
 import { ItemNameAutocomplete } from '@/components/shared/ItemNameAutocomplete'
 import { CategoryCombobox } from '@/components/shared/CategoryCombobox'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 const UNITS = ['kg', 'g', 'liters', 'pcs'] as const
 

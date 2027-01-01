@@ -1,13 +1,13 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
-import { getCategoryIcon, suggestIconForText, inferPresetStorage } from '@/lib/iconRegistry'
+import { getCategoryIcon, suggestIconForText, inferPresetStorage } from '@/lib/config/iconRegistry'
 import {
   updatePrepItem,
   deletePrepItem,
   type PrepItem,
   type CategoryOption,
-} from '@/lib/prepItemService'
+} from '@/lib/services/prepItemService'
 
 export function usePrepItemRowState({
   items,

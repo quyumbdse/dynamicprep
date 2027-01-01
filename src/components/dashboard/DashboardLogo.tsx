@@ -1,6 +1,6 @@
 'use client'
 
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 
 export function DashboardLogo({
   lang = 'en',

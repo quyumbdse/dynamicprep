@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import { type BatchItem } from '@/components/expiry/ExpiryBatchCard'
 
 export function getDaysRemaining(dateStr: string): number {

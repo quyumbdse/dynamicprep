@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
 import { WasteLogItemRow } from '@/components/waste/WasteLogItemRow'
-import { type WasteLogEntry, type WasteReasonCode } from '@/lib/wasteLogService'
-import { UI } from '@/lib/uiClasses'
+import { type WasteLogEntry, type WasteReasonCode } from '@/lib/services/wasteLogService'
+import { UI } from '@/lib/core/uiClasses'
 
 export function WasteLogsHistorySection({
   logs,

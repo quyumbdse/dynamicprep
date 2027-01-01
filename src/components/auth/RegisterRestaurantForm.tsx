@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useAuth } from '@/lib/AuthContext'
+import { useAuth } from '@/lib/context/AuthContext'
 
 export function RegisterRestaurantForm({
   lang = 'en',

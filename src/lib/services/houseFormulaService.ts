@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import { type ActiveFormula } from '@/components/recipes/HouseFormulaWorkspace'
 
 export const DEFAULT_HOUSE_FORMULAS: ActiveFormula[] = [

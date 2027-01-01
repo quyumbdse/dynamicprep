@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { RecipeCard, type Recipe } from '@/components/recipes/RecipeCard'
 import { CreateRecipeCardForm } from '@/components/recipes/CreateRecipeCardForm'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export function RecipeCardsSection({
   recipes,

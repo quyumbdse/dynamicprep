@@ -3,8 +3,8 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { TopAppNav } from '@/components/layout/TopAppNav'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

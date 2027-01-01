@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { createClient } from '@/lib/core/supabase'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export const EU_ALLERGENS = [
   'Gluten',

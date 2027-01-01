@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 
 export type OwnerProfile = {
   email: string

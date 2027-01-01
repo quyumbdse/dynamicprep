@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { CATEGORY_ICONS, UNIT_ICONS } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { CATEGORY_ICONS, UNIT_ICONS } from '@/lib/config/iconRegistry'
 
 export type PrepItem = {
   id: string

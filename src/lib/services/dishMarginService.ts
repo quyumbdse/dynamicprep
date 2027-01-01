@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import { type MenuProduct } from '@/components/products/DishMarginCard'
 import { type PrepOption } from '@/components/products/DishAddForm'
 

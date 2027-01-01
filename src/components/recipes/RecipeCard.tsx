@@ -1,14 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import { EU_ALLERGENS } from '@/components/recipes/CreateRecipeCardForm'
 import { PlatingVisualizer } from '@/components/shared/PlatingVisualizer'
-import { polishDishPhoto } from '@/lib/polishDishPhoto'
+import { polishDishPhoto } from '@/lib/utils/polishDishPhoto'
 import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export type Recipe = {
   id: string

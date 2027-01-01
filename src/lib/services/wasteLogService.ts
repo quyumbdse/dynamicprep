@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { suggestIconForText } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { suggestIconForText } from '@/lib/config/iconRegistry'
 
 export type WasteReasonCode = 'over_prep' | 'expired' | 'dropped_mistake'
 

@@ -1,9 +1,9 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
+import { createClient } from '@/lib/core/supabase'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
 
 export type Restaurant = {
   id: string

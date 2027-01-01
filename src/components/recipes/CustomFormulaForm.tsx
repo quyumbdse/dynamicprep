@@ -1,16 +1,16 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { KITCHEN_STATIONS, STORAGE_ZONES } from '@/lib/kitchenConfig'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { KITCHEN_STATIONS, STORAGE_ZONES } from '@/lib/config/kitchenConfig'
 import {
   RECIPE_ICON_POOL,
   RECIPE_ICON_SUGGESTIONS,
   findUniqueConflict,
   getAvailableIcons,
   extractLeadingIcon,
-} from '@/lib/iconRegistry'
-import { getUnifiedKitchenIngredients, type UnifiedIngredient } from '@/lib/kitchenIngredients'
+} from '@/lib/config/iconRegistry'
+import { getUnifiedKitchenIngredients, type UnifiedIngredient } from '@/lib/services/kitchenIngredients'
 import {
   buildInitialIngredientRows,
   calculateFormulaTotals,
@@ -18,12 +18,12 @@ import {
   type EditableFormula,
   type RatioRow,
   type SimpleIngredientRow,
-} from '@/lib/formulaService'
+} from '@/lib/services/formulaService'
 import { IconNameCombobox } from '@/components/shared/IconNameCombobox'
 import { FormulaIngredientsEditor } from '@/components/recipes/FormulaIngredientsEditor'
 import { KitchenStationPicker, FormulaStorageFields } from '@/components/recipes/FormulaStorageFields'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export type { EditableFormula, RatioRow }
 

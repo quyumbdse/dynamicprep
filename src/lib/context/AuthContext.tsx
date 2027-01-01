@@ -1,12 +1,12 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import {
   registerOwnerAndRestaurant,
   type RegisterOwnerInput,
-} from '@/lib/restaurantAuthService'
-import type { AppRole } from '@/lib/permissions'
+} from '@/lib/services/restaurantAuthService'
+import type { AppRole } from '@/lib/core/permissions'
 
 const SUPER_ADMIN_EMAILS = ['admin@dynamicprep.dk', 'founder@dynamicprep.dk']
 

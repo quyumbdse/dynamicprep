@@ -1,16 +1,16 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { suggestIconForText } from '@/lib/iconRegistry'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { suggestIconForText } from '@/lib/config/iconRegistry'
 import {
   fetchTomorrowPrepStatuses,
   toggleTomorrowPrepAction,
   lockAdjustedParLevel,
   getTomorrowDateStr,
-} from '@/lib/smartPrepActionService'
-import { UI } from '@/lib/uiClasses'
+} from '@/lib/services/smartPrepActionService'
+import { UI } from '@/lib/core/uiClasses'
 
 export type SmartPrepPlanRow = {
   id: string

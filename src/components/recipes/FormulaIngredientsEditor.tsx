@@ -1,11 +1,11 @@
 'use client'
 
 import { useRef } from 'react'
-import { type UnifiedIngredient } from '@/lib/kitchenIngredients'
-import { createIngredientRow, type SimpleIngredientRow } from '@/lib/formulaService'
+import { type UnifiedIngredient } from '@/lib/services/kitchenIngredients'
+import { createIngredientRow, type SimpleIngredientRow } from '@/lib/services/formulaService'
 import { IngredientCombobox } from '@/components/shared/IngredientCombobox'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export function FormulaIngredientsEditor({
   lang = 'en',

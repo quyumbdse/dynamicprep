@@ -1,14 +1,14 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   fetchSmartPrepSuggestions,
   applySuggestedParLevel,
   type ParLevelSuggestion,
-} from '@/lib/smartPrepAdvisorService'
-import { UI } from '@/lib/uiClasses'
+} from '@/lib/services/smartPrepAdvisorService'
+import { UI } from '@/lib/core/uiClasses'
 
 export function SmartPrepAdvisorCard() {
   const { lang } = useLanguage()

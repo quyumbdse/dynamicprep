@@ -1,16 +1,16 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { useAuth } from '@/lib/AuthContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useLanguage } from '@/lib/LanguageContext'
-import { getPermissions } from '@/lib/permissions'
+import { useAuth } from '@/lib/context/AuthContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { getPermissions } from '@/lib/core/permissions'
 import {
   getOwnerProfile,
   saveOwnerProfile,
   uploadProfileAvatar,
   type OwnerProfile,
-} from '@/lib/ownerProfileService'
+} from '@/lib/services/ownerProfileService'
 
 export function OwnerProfileCard() {
   const { userEmail, role } = useAuth()

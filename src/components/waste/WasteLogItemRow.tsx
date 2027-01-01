@@ -1,18 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { useAuth } from '@/lib/AuthContext'
-import { useLanguage } from '@/lib/LanguageContext'
-import { getPermissions } from '@/lib/permissions'
+import { useAuth } from '@/lib/context/AuthContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { getPermissions } from '@/lib/core/permissions'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 import {
   resolveWasteItemIcon,
   updateWasteLogEntry,
   deleteWasteLogEntry,
   type WasteLogEntry,
   type WasteReasonCode,
-} from '@/lib/wasteLogService'
+} from '@/lib/services/wasteLogService'
 
 export type { WasteLogEntry }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 
 const RESTAURANT_ID = '11111111-1111-1111-1111-111111111111'
 

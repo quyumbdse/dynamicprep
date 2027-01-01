@@ -1,6 +1,6 @@
-import { createClient } from '@/lib/supabase'
-import { type CategoryOption } from '@/lib/prepItemService'
-import { CATEGORY_ICONS } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { type CategoryOption } from '@/lib/services/prepItemService'
+import { CATEGORY_ICONS } from '@/lib/config/iconRegistry'
 
 export async function ensureAndCreateCategory(
   restaurantId: string,

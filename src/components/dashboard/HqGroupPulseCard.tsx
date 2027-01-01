@@ -1,8 +1,8 @@
 'use client'
 
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { UI } from '@/lib/uiClasses'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { UI } from '@/lib/core/uiClasses'
 
 export function HqGroupPulseCard({ hqTotals }: { hqTotals: Record<string, number> }) {
   const { lang } = useLanguage()

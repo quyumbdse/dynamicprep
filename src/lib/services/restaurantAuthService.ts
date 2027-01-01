@@ -1,5 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 
 export type RegisterOwnerInput = {
   restaurantName: string

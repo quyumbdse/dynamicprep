@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { inferPresetStorage } from '@/lib/iconRegistry'
+import { createClient } from '@/lib/core/supabase'
+import { inferPresetStorage } from '@/lib/config/iconRegistry'
 
 export function getTomorrowDateStr(): string {
   const d = new Date()

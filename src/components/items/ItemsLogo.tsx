@@ -1,7 +1,7 @@
 'use client'
 
-import { APP_SECTIONS } from '@/lib/appLabels'
-import { ITEM_FIELD_LABELS } from '@/lib/prepItemService'
+import { APP_SECTIONS } from '@/lib/config/appLabels'
+import { ITEM_FIELD_LABELS } from '@/lib/services/prepItemService'
 
 export function ItemsLogo({
   lang = 'en',

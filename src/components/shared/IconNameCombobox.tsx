@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
 import {
   getCustomIcons,
   saveCustomIcon,
@@ -14,7 +14,7 @@ import {
   EXTRA_ICON_SUGGESTIONS,
   type IconNamedItem,
   type CustomIconEntry,
-} from '@/lib/iconRegistry'
+} from '@/lib/config/iconRegistry'
 
 export function IconNameCombobox({
   scope,

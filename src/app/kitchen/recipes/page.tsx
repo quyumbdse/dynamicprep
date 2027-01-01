@@ -1,13 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   getDishRecipes,
   deleteDishRecipe,
   type Recipe,
-} from '@/lib/recipeService'
+} from '@/lib/services/recipeService'
 import {
   RecipeCardsSection,
   BatchPrepCalculator,
@@ -15,7 +15,7 @@ import {
   HouseRecipeLogo,
 } from '@/components/recipes'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export default function AllergenRecipePage() {
   const { lang } = useLanguage()

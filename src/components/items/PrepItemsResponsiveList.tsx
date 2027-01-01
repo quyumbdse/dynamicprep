@@ -1,6 +1,6 @@
 'use client'
 
-import { type PrepItem, type CategoryOption } from '@/lib/prepItemService'
+import { type PrepItem, type CategoryOption } from '@/lib/services/prepItemService'
 import { usePrepItemRowState } from '@/components/items/usePrepItemRowState'
 import { PrepItemMobileCards } from '@/components/items/PrepItemMobileCards'
 import { PrepItemDesktopTable } from '@/components/items/PrepItemDesktopTable'

@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   getPrepItems,
   createPrepItem,
@@ -11,8 +11,8 @@ import {
   CATEGORY_ICONS,
   type PrepItem,
   type CategoryOption,
-} from '@/lib/prepItemService'
-import { getCategoryIcon } from '@/lib/iconRegistry'
+} from '@/lib/services/prepItemService'
+import { getCategoryIcon } from '@/lib/config/iconRegistry'
 import {
   ItemsLogo,
   AddPrepItemForm,
@@ -20,7 +20,7 @@ import {
 } from '@/components/items'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export default function ItemsAndPricePage() {
   const { lang } = useLanguage()

@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { usePageNavAction } from '@/lib/NavActionContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { usePageNavAction } from '@/lib/context/NavActionContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   DishMarginLogo,
   DishMarginCard,
@@ -16,9 +16,9 @@ import {
   deleteMenuProductById,
   computeLinkedWasteDkk,
   type DishWasteEntry,
-} from '@/lib/dishMarginService'
+} from '@/lib/services/dishMarginService'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export default function BossProductMatrixPage() {
   const { lang } = useLanguage()

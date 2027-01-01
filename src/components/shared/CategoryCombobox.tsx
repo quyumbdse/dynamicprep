@@ -6,8 +6,8 @@ import {
   CATEGORY_ICON_SUGGESTIONS,
   findUniqueConflict,
   getAvailableIcons,
-} from '@/lib/iconRegistry'
-import { type CategoryOption } from '@/lib/prepItemService'
+} from '@/lib/config/iconRegistry'
+import { type CategoryOption } from '@/lib/services/prepItemService'
 
 export function CategoryCombobox({
   categories,

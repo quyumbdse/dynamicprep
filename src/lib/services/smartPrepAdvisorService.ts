@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { resolveWasteItemIcon } from '@/lib/wasteLogService'
+import { createClient } from '@/lib/core/supabase'
+import { resolveWasteItemIcon } from '@/lib/services/wasteLogService'
 
 export type ParLevelSuggestion = {
   itemId: string

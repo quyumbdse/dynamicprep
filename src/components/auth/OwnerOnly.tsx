@@ -1,8 +1,8 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useAuth } from '@/lib/AuthContext'
-import { getRecipePermissions, type RecipePermissions } from '@/lib/permissions'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getRecipePermissions, type RecipePermissions } from '@/lib/core/permissions'
 
 export function OwnerOnly({
   permission = 'canEditRecipe',

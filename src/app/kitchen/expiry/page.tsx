@@ -8,16 +8,16 @@ import {
   ExpiryActiveBatchesSection,
   type BatchItem,
 } from '@/components/expiry'
-import { useLanguage } from '@/lib/LanguageContext'
-import { usePageNavAction } from '@/lib/NavActionContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { usePageNavAction } from '@/lib/context/NavActionContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/config/kitchenConfig'
 import { PageHeader } from '@/components/ui/PageHeader'
 import {
   fetchExpiryRadarData,
   getDaysRemaining,
   updateBatchAndNotify,
-} from '@/lib/expiryService'
+} from '@/lib/services/expiryService'
 
 export default function CreativeExpiryRadarPage() {
   const { lang } = useLanguage()

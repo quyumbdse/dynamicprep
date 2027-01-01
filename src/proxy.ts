@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
-import { verifyPinToken } from '@/lib/pinSession'
+import { verifyPinToken } from '@/lib/core/pinSession'
 
 const SUPER_ADMIN_EMAILS = ['admin@dynamicprep.dk', 'founder@dynamicprep.dk']
 

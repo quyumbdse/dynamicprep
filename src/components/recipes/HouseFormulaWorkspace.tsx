@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { OwnerOnly } from '@/components/auth/OwnerOnly'
 import { type EditableFormula } from '@/components/recipes/CustomFormulaForm'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export type ActiveFormula = {
   id: string

@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { KITCHEN_STATIONS, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { KITCHEN_STATIONS, mergeUniqueOptions } from '@/lib/config/kitchenConfig'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export type SidebarFormula = {
   id: string

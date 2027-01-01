@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { createClient } from '@/lib/supabase'
-import { useLanguage } from '@/lib/LanguageContext'
-import { usePageNavAction } from '@/lib/NavActionContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { createClient } from '@/lib/core/supabase'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { usePageNavAction } from '@/lib/context/NavActionContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   DashboardLogo,
   DashboardAnalytics,
@@ -14,7 +14,7 @@ import {
   HqGroupPulseCard,
 } from '@/components/dashboard'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 type PrepItem = {
   id: string

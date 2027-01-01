@@ -1,16 +1,16 @@
 'use client'
 
 import { useState, useRef, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
 import {
   addCustomKitchenIngredient,
   deleteCustomKitchenIngredient,
   type UnifiedIngredient,
-} from '@/lib/kitchenIngredients'
-import { isLabelSimilar } from '@/lib/iconRegistry'
+} from '@/lib/services/kitchenIngredients'
+import { isLabelSimilar } from '@/lib/config/iconRegistry'
 
 export function IngredientCombobox({
   items,

@@ -1,8 +1,8 @@
 'use client'
 
 import { type ReactNode } from 'react'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { UI } from '@/lib/uiClasses'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { UI } from '@/lib/core/uiClasses'
 
 export function PageHeader({
   logo,

@@ -1,8 +1,8 @@
 'use client'
 
-import { useLanguage } from '@/lib/LanguageContext'
-import { suggestIconForText } from '@/lib/iconRegistry'
-import { UI } from '@/lib/uiClasses'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { suggestIconForText } from '@/lib/config/iconRegistry'
+import { UI } from '@/lib/core/uiClasses'
 
 export type MenuProduct = {
   id: string

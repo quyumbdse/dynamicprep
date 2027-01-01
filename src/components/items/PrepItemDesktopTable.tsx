@@ -1,15 +1,15 @@
 'use client'
 
-import { useLanguage } from '@/lib/LanguageContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
-import { UI } from '@/lib/uiClasses'
-import { UNIT_ICONS } from '@/lib/iconRegistry'
+import { UI } from '@/lib/core/uiClasses'
+import { UNIT_ICONS } from '@/lib/config/iconRegistry'
 import {
   ITEM_UNITS,
   ITEM_FIELD_LABELS,
   type PrepItem,
   type CategoryOption,
-} from '@/lib/prepItemService'
+} from '@/lib/services/prepItemService'
 import { type PrepItemRowController } from '@/components/items/usePrepItemRowState'
 
 export function PrepItemDesktopTable({

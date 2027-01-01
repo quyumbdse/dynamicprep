@@ -2,9 +2,9 @@
 
 import { ExpiryBatchCard, type BatchItem } from '@/components/expiry/ExpiryBatchCard'
 import { ExpiryZoneFilterBar } from '@/components/expiry/ExpiryZoneFilterBar'
-import { getDaysRemaining } from '@/lib/expiryService'
-import { useLanguage } from '@/lib/LanguageContext'
-import { UI } from '@/lib/uiClasses'
+import { getDaysRemaining } from '@/lib/services/expiryService'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { UI } from '@/lib/core/uiClasses'
 
 export function ExpiryActiveBatchesSection({
   batches,

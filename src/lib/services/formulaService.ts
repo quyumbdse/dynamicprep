@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase'
-import { type UnifiedIngredient } from '@/lib/kitchenIngredients'
+import { createClient } from '@/lib/core/supabase'
+import { type UnifiedIngredient } from '@/lib/services/kitchenIngredients'
 
 export type RatioRow = {
   item: string

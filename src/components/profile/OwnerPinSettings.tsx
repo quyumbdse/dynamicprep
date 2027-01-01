@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useLanguage } from '@/lib/LanguageContext'
-import { updateRestaurantPin } from '@/lib/restaurantAuthService'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { updateRestaurantPin } from '@/lib/services/restaurantAuthService'
 
 export function OwnerPinSettings() {
   const { activeRestaurant } = useRestaurant()

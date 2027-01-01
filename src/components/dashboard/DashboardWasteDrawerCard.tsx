@@ -2,15 +2,15 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
 import {
   fetchWastePageData,
   type WasteLogEntry,
   type WasteReasonCode,
-} from '@/lib/wasteLogService'
+} from '@/lib/services/wasteLogService'
 import { WasteLogItemRow } from '@/components/waste'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export function DashboardWasteDrawerCard() {
   const { lang } = useLanguage()

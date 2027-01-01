@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
-import { ITEM_CATEGORIES, CATEGORY_ICONS } from '@/lib/prepItemService'
+import { ITEM_CATEGORIES, CATEGORY_ICONS } from '@/lib/services/prepItemService'
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!

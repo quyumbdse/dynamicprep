@@ -1,17 +1,17 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { UNIT_ICONS } from '@/lib/iconRegistry'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { UNIT_ICONS } from '@/lib/config/iconRegistry'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 import {
   createWasteLogEntry,
   resolveWasteItemIcon,
   type WastePrepItem,
   type WasteReasonCode,
-} from '@/lib/wasteLogService'
+} from '@/lib/services/wasteLogService'
 
 export function WasteItemLoggerForm({
   items,

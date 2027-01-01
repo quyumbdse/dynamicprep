@@ -1,6 +1,6 @@
 'use client'
 
-import { getStorageIcon } from '@/lib/iconRegistry'
+import { getStorageIcon } from '@/lib/config/iconRegistry'
 
 export type BatchItem = {
   id: string

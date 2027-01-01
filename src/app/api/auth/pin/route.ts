@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { signPinToken } from '@/lib/pinSession'
+import { signPinToken } from '@/lib/core/pinSession'
 import { cookies } from 'next/headers'
-import { verifyPinToken } from '@/lib/pinSession'
+import { verifyPinToken } from '@/lib/core/pinSession'
 
 export async function POST(req: Request) {
   const { pin, restaurantId } = await req.json()

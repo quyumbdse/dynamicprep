@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { type RegistryBatchPreset } from '@/lib/iconRegistry'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { type RegistryBatchPreset } from '@/lib/config/iconRegistry'
 
 export function ItemNameAutocomplete({
   value,

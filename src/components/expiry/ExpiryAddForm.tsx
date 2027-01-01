@@ -2,22 +2,22 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useAuth } from '@/lib/AuthContext'
-import { getPermissions } from '@/lib/permissions'
-import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
+import { createClient } from '@/lib/core/supabase'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { getPermissions } from '@/lib/core/permissions'
+import { STORAGE_ZONES, mergeUniqueOptions } from '@/lib/config/kitchenConfig'
 import {
   getStorageIcon,
   extractLeadingIcon,
   suggestIconForText,
   getBatchPresetsFromRegistry,
   type RegistryBatchPreset,
-} from '@/lib/iconRegistry'
+} from '@/lib/config/iconRegistry'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 function getFutureDate(days: number): string {
   const d = new Date()

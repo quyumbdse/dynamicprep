@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { LanguageProvider } from '@/lib/LanguageContext'
-import { AuthProvider } from '@/lib/AuthContext'
-import { RestaurantProvider } from '@/lib/RestaurantContext'
-import { NavActionProvider } from '@/lib/NavActionContext'
+import { LanguageProvider } from '@/lib/context/LanguageContext'
+import { AuthProvider } from '@/lib/context/AuthContext'
+import { RestaurantProvider } from '@/lib/context/RestaurantContext'
+import { NavActionProvider } from '@/lib/context/NavActionContext'
 import { AppShell } from '@/components/layout/AppShell'
 
 export const metadata: Metadata = {

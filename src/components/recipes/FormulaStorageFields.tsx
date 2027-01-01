@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { KITCHEN_STATIONS, STORAGE_ZONES, mergeUniqueOptions } from '@/lib/kitchenConfig'
-import { getStorageIcon, getStationIcon } from '@/lib/iconRegistry'
+import { KITCHEN_STATIONS, STORAGE_ZONES, mergeUniqueOptions } from '@/lib/config/kitchenConfig'
+import { getStorageIcon, getStationIcon } from '@/lib/config/iconRegistry'
 import { DynamicSelect } from '@/components/shared/DynamicSelect'
 import { FormField } from '@/components/ui/FormField'
-import { UI } from '@/lib/uiClasses'
+import { UI } from '@/lib/core/uiClasses'
 
 export function KitchenStationPicker({
   value,

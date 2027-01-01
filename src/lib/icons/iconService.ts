@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase'
+import { createClient } from '@/lib/core/supabase'
 import {
   RECIPE_ICON_POOL,
   RECIPE_ICON_SUGGESTIONS,

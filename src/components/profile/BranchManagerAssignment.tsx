@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { useAuth } from '@/lib/AuthContext'
-import { useLanguage } from '@/lib/LanguageContext'
-import { getPermissions } from '@/lib/permissions'
-import { provisionBranchManager, removeBranchManager } from '@/lib/restaurantAuthService'
+import { createClient } from '@/lib/core/supabase'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { getPermissions } from '@/lib/core/permissions'
+import { provisionBranchManager, removeBranchManager } from '@/lib/services/restaurantAuthService'
 
 export function BranchManagerAssignment() {
   const supabase = createClient()

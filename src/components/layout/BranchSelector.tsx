@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useLanguage } from '@/lib/LanguageContext'
-import { useAuth } from '@/lib/AuthContext'
-import { useRestaurant } from '@/lib/RestaurantContext'
-import { getPermissions } from '@/lib/permissions'
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useAuth } from '@/lib/context/AuthContext'
+import { useRestaurant } from '@/lib/context/RestaurantContext'
+import { getPermissions } from '@/lib/core/permissions'
 
 export function BranchSelector({ mobile = false }: { mobile?: boolean }) {
   const { lang } = useLanguage()
